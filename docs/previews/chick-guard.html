@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>預覽牆：小雞保衛戰</title>
+<style>
+body{margin:0;padding:24px;background:#f2ebe1;font-family:-apple-system,"PingFang TC",sans-serif;color:#3a2c33}
+h1{margin:0 0 4px;font-size:22px}.lead{margin:0 0 16px;font-size:13px;line-height:1.6;max-width:1150px}
+h2{font-size:15px;margin:18px 0 8px}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+.c{background:#fff;border-radius:14px;padding:6px 6px 4px;text-align:center;font-size:12px}
+.wall{display:flex;gap:22px;flex-wrap:wrap}.cell{width:280px}.cell h3{font-size:14px;margin:0 0 6px}.cell p{font-size:12px;margin:6px 2px 0;line-height:1.5;color:#6d5d4d}
+.phone{width:280px;height:560px;border:8px solid #3a2c33;border-radius:32px;overflow:hidden;position:relative;background:#fffaf0;box-sizing:content-box}
+.phone svg{position:absolute;inset:0}
+</style></head><body>
+<h1>預覽牆：小雞保衛戰（第二款）</h1>
+<p class="lead">玩法：用手指畫一條線，放開後線會受重力掉落；蜂窩飛出蜜蜂追著小雞，撐過倒數就過關。墨水用得越少星星越多。關卡會加平台、岩漿、多隻小雞、尖刺、可推動的箱子。角色原創：小雞「啾啾」頭頂半個蛋殼；蜜蜂圓滾滾、皺眉鼓臉頰。下面的關卡畫面是示意，實際用物理引擎。</p>
+<h2>小雞：待機／眨眼／害怕（被追）／過關開心／被叮到</h2><div class="row" id="chicks"></div>
+<h2>蜜蜂：翅膀兩格（遊戲中依飛行方向左右翻）　蜂窩</h2><div class="row" id="bees"></div>
+<h2>64px 實際大小</h2><div class="row" id="small"></div>
+<h2>遊戲畫面</h2><div class="wall" id="wall"></div>
+<script src="../../chick-guard/js/chars.js"></script>
+<script>
+const C = Guard.chars, url = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+function put(id, items, h) { const r = document.getElementById(id); for (const [s, cap] of items) { const d = document.createElement('div'); d.className = 'c'; const i = new Image(); i.src = url(s); i.style.height = h + 'px'; d.append(i); if (cap) { const t = document.createElement('div'); t.textContent = cap; d.append(t); } r.append(d); } }
+put('chicks', [[C.chick('idle'), '待機'], [C.chick('idle', true), '眨眼'], [C.chick('scared', false, 0.06), '害怕'], [C.chick('happy', false, 0.25), '開心'], [C.chick('hurt'), '被叮']], 150);
+put('bees', [[C.bee(0), '翅膀 1'], [C.bee(1), '翅膀 2'], [C.bee(0, false), '不生氣版'], [C.hive(0), '蜂窩']], 120);
+put('small', [[C.chick('idle')], [C.chick('scared')], [C.bee(0)], [C.bee(1)], [C.bee(0)], [C.hive()]], 64);
+
+// ---- 示意畫面 ----
+const img = (s, x, y, w, h, flip) => `<image href="${url(s)}" x="${x}" y="${y}" width="${w}" height="${h}" ${flip ? `transform="translate(${2 * x + w} 0) scale(-1 1)"` : ''}/>`;
+const paper = `<defs><pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse"><circle cx="10" cy="10" r="1.4" fill="#e6dccb"/></pattern></defs><rect width="280" height="560" fill="#fffaf0"/><rect width="280" height="560" fill="url(#dots)"/>`;
+const ground = (y, x0 = 0, x1 = 280) => `<rect x="${x0}" y="${y}" width="${x1 - x0}" height="${560 - y}" fill="#c98b5e" stroke="#3a2c33" stroke-width="4"/><rect x="${x0}" y="${y}" width="${x1 - x0}" height="14" fill="#7ccf6a" stroke="#3a2c33" stroke-width="4"/>`;
+const lava = y => `<path d="M0 ${y} q20 -10 40 0 t40 0 t40 0 t40 0 t40 0 t40 0 t40 0 V560 H0Z" fill="#ff7a2f" stroke="#3a2c33" stroke-width="4"/><path d="M10 ${y + 30} q30 -14 60 0 M120 ${y + 50} q30 -14 60 0 M200 ${y + 26} q30 -14 50 0" fill="none" stroke="#ffd34d" stroke-width="6" stroke-linecap="round"/>`;
+const hud = (sec, ink) => `<g font-family="-apple-system,PingFang TC" font-weight="900"><rect x="12" y="14" width="66" height="30" rx="15" fill="#3a2c33" opacity=".8"/><text x="45" y="35" fill="#fff" font-size="15" text-anchor="middle">第 3 關</text>
+  <rect x="96" y="20" width="120" height="16" rx="8" fill="#fff" stroke="#3a2c33" stroke-width="3"/><rect x="99" y="23" width="${114 * ink}" height="10" rx="5" fill="#5aa9ff"/><text x="156" y="54" font-size="11" text-anchor="middle" fill="#3a2c33">墨水</text>
+  ${sec ? `<circle cx="248" cy="30" r="20" fill="#fff" stroke="#3a2c33" stroke-width="4"/><text x="248" y="37" font-size="20" text-anchor="middle" fill="#e2445f">${sec}</text>` : ''}</g>`;
+const line = d => `<path d="${d}" fill="none" stroke="#3a2c33" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>`;
+const bees = pts => pts.map(([x, y, f]) => img(C.bee(f ? 1 : 0), x, y, 34, 25, x < 140)).join('');
+const label = (t, y, size = 30, fill = '#fff') => `<text x="140" y="${y}" text-anchor="middle" font-family="-apple-system,PingFang TC" font-weight="900" font-size="${size}" fill="${fill}" stroke="#3a2c33" stroke-width="7" paint-order="stroke">${t}</text>`;
+const btn = (t, y, gold) => `<rect x="60" y="${y}" width="160" height="44" rx="14" fill="${gold ? '#ffd94a' : '#fff'}" stroke="#3a2c33" stroke-width="4"/><text x="140" y="${y + 29}" text-anchor="middle" font-family="-apple-system,PingFang TC" font-weight="900" font-size="17" fill="#3a2c33">${t}</text>`;
+const shield = 'M92 400 C80 330 100 290 142 286 C186 284 204 330 192 398';
+const cells = [
+  { t: '① 畫線', p: '手指按住畫線，上方墨水條會減少。放開手指，線變成實體並開始倒數。',
+    s: paper + ground(400) + img(C.hive(), 196, 70, 70, 70) + img(C.chick('idle'), 100, 318, 84, 84) + line(shield) + '<circle cx="192" cy="398" r="16" fill="#5aa9ff" opacity=".35"/>' + hud(0, 0.55) + label('畫一條線保護小雞！', 520, 17) },
+  { t: '② 蜜蜂來了', p: '倒數 10 秒，蜜蜂從蜂窩飛出來追小雞，撞到線會彈開。小雞在線裡發抖。',
+    s: paper + ground(400) + img(C.hive(), 196, 70, 70, 70) + line(shield) + img(C.chick('scared', false, 0.1), 100, 318, 84, 84) +
+      bees([[150, 240, 0], [190, 250, 1], [70, 270, 1], [210, 300, 0], [40, 330, 0], [120, 220, 1], [230, 200, 0], [170, 180, 1], [60, 230, 0]]) + hud(7, 0.45) },
+  { t: '③ 岩漿關：線會掉下去', p: '小雞站在小平台上，下面是岩漿；線受重力往下掉，要畫成能卡住平台的形狀。',
+    s: paper + lava(440) + '<rect x="80" y="380" width="120" height="180" fill="#c98b5e" stroke="#3a2c33" stroke-width="4"/><rect x="80" y="380" width="120" height="14" fill="#7ccf6a" stroke="#3a2c33" stroke-width="4"/>' + img(C.hive(), 20, 60, 64, 64) + line('M70 380 C66 316 98 292 140 290 C184 290 214 318 210 380') + img(C.chick('scared', false, 0.3), 98, 298, 84, 84) + bees([[40, 200, 0], [90, 180, 1], [150, 230, 0], [220, 260, 1], [30, 280, 1]]) + hud(4, 0.3) },
+  { t: '④ 兩隻小雞', p: '兩隻在不同平台，一條線要護住兩隻，或乾脆把蜂窩出口擋住。',
+    s: paper + ground(420, 0, 110) + ground(420, 170, 280) + img(C.hive(), 108, 64, 64, 64) + img(C.chick('idle'), 18, 350, 72, 72) + img(C.chick('idle', true), 190, 350, 72, 72) + '<path d="M118 150 C118 178 162 178 162 150" fill="none" stroke="#3a2c33" stroke-width="9" stroke-linecap="round" stroke-dasharray="2 14"/>' + hud(0, 0.8) + label('提示：堵住出口也可以', 520, 15) },
+  { t: '⑤ 過關', p: '撐到 0 秒，蜜蜂飛回蜂窩。墨水剩越多星星越多；存檔記錄每關星數。',
+    s: paper + ground(400) + img(C.hive(), 196, 70, 70, 70) + line(shield) + img(C.chick('happy', false, 0.25), 100, 306, 84, 84) + '<rect width="280" height="560" fill="rgba(43,28,51,.35)"/>' + label('過關！', 200, 40) + '<text x="140" y="250" text-anchor="middle" font-size="34">⭐⭐⭐</text>' + btn('下一關', 400, true) + btn('重玩', 456) },
+  { t: '⑥ 失敗', p: '小雞被叮到就失敗，可以馬上重畫。',
+    s: paper + ground(400) + img(C.hive(), 196, 70, 70, 70) + line('M60 300 C90 296 130 296 160 302') + img(C.chick('hurt'), 100, 318, 84, 84) + bees([[110, 300, 1], [150, 320, 0], [80, 340, 0]]) + '<rect width="280" height="560" fill="rgba(43,28,51,.35)"/>' + label('被叮到了！', 200, 34) + btn('再試一次', 400, true) + btn('看提示', 456) },
+];
+document.getElementById('wall').innerHTML = cells.map(c => `<div class="cell"><h3>${c.t}</h3><div class="phone"><svg viewBox="0 0 280 560" width="280" height="560">${c.s}</svg></div><p>${c.p}</p></div>`).join('');
+</script></body></html>
