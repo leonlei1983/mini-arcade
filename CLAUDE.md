@@ -29,6 +29,6 @@
 - `docs/`：各遊戲設計與預覽。
 
 ## 模組地圖
-- 新遊戲放哪：一款一個子資料夾 `<slug>/`（自己的 `index.html` 與 js），再到 `games.js` 加一筆；遊戲之間不互相 import。
+- 新遊戲放哪：一款一個子資料夾 `<slug>/`（自己的 `index.html` 與 js），再到 `games.js` 加一筆（能玩的要有封面截圖 `cover`，`tests/lobby.test.js` 會擋）；遊戲之間不互相 import。
 - 共用程式放 `shared/`（目前是存檔模組 `shared/save.js`）；只有兩款以上真的要用才搬進來。
 - 一個檔只管一個系統（場景、輸入、關卡資料、UI…），新系統開新檔，不往大檔尾端加。

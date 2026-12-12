@@ -1,0 +1,24 @@
+// 大廳檢查：node tests/lobby.test.js
+// 使用者 12-12：「大廳遊戲入口都需要有截圖，這樣比較知道是什麼遊戲」→ 能玩的遊戲一定要有封面圖，沒有就擋。
+const fs = require('fs');
+const path = require('path');
+const assert = require('assert');
+const ROOT = path.join(__dirname, '..');
+globalThis.window = {};
+require(path.join(ROOT, 'games.js'));
+const games = globalThis.window.ARCADE_GAMES;
+
+let n = 0;
+for (const g of games) {
+  assert.ok(g.slug && g.title && g.desc, `games.js 每筆要有 slug、title、desc：${JSON.stringify(g)}`);
+  assert.ok(fs.existsSync(path.join(ROOT, g.slug, 'index.html')), `${g.slug}/index.html 不存在`);
+  if (g.status === 'play') {
+    assert.ok(g.cover, `${g.slug} 沒有封面（games.js 的 cover）。用 node tools/shoot-covers.js ${g.slug} 截一張`);
+    const file = path.join(ROOT, g.cover.split('?')[0]);
+    assert.ok(fs.existsSync(file), `${g.slug} 的封面 ${g.cover} 不存在`);
+    assert.ok(fs.statSync(file).size > 5000, `${g.cover} 太小，可能截壞了`);
+    assert.ok(fs.statSync(file).size < 400000, `${g.cover} 太大（大廳要快），請降低品質或尺寸`);
+  }
+  n++;
+}
+console.log(`lobby：${n} 款遊戲，能玩的都有封面 ✓`);

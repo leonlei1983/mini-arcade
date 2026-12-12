@@ -33,9 +33,12 @@
   }
   a.card:hover, a.card:focus-visible { transform: translateY(-3px); box-shadow: 0 10px 24px rgba(0,0,0,.10); }
   .card .cover {
-    height: 120px; display: flex; align-items: flex-end; padding: 12px 14px;
-    color: #fff; font-weight: 800; font-size: 22px; text-shadow: 0 2px 0 rgba(0,0,0,.2);
+    position: relative; aspect-ratio: 390 / 242; display: flex; align-items: flex-end; padding: 12px 14px;
+    color: #fff; font-weight: 800; font-size: 22px; text-shadow: 0 2px 4px rgba(0,0,0,.45); background-size: cover; background-position: center;
   }
+  .card .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .card .cover::after { content: ''; position: absolute; inset: 0; background: linear-gradient(transparent 50%, rgba(0,0,0,.45)); }
+  .card .cover span { position: relative; z-index: 1; }
   .card .body { padding: 12px 14px 14px; }
   .card .desc { margin: 0 0 10px; color: var(--sub); font-size: 14px; line-height: 1.5; }
   .tags { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -61,8 +64,9 @@
     const cover = document.createElement('div');
     cover.className = 'cover';
     cover.style.background = `linear-gradient(135deg, ${g.color}, ${g.color}cc)`;
-    cover.textContent = g.title;
-    if (!playable) { const b = document.createElement('span'); b.className = 'badge'; b.textContent = '製作中'; cover.append(b); }
+    if (g.cover) { const img = document.createElement('img'); img.src = './' + g.cover; img.alt = ''; img.loading = 'lazy'; cover.append(img); }
+    const name = document.createElement('span'); name.textContent = g.title; cover.append(name);
+    if (!playable) { const b = document.createElement('span'); b.className = 'badge'; b.textContent = '製作中'; b.style.marginLeft = 'auto'; cover.append(b); }
     const body = document.createElement('div');
     body.className = 'body';
     const p = document.createElement('p'); p.className = 'desc'; p.textContent = g.desc;

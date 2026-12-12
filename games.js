@@ -1,5 +1,6 @@
 // 大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。
 // status: 'play'（可以玩）| 'soon'（製作中，卡片不能點）
+// cover: 封面截圖（能玩的遊戲必填，tests/lobby.test.js 會擋；用 node tools/shoot-covers.js <slug> 截）
 window.ARCADE_GAMES = [
   {
     slug: 'runner',
@@ -8,5 +9,15 @@ window.ARCADE_GAMES = [
     tags: ['跑酷', '射擊', '人數門'],
     color: '#2f7cf6',
     status: 'play',
+    cover: 'runner/cover.jpg?v=1',
+  },
+  {
+    slug: 'cat-guard',
+    title: '黑貓保衛戰',
+    desc: '畫一條線把黑貓罩起來，擋住蜂窩飛出來的蜜蜂，撐過倒數就過關。墨水用越少星星越多。',
+    tags: ['畫線', '物理', '解謎'],
+    color: '#ff6b9a',
+    status: 'play',
+    cover: 'cat-guard/cover.jpg?v=1',
   },
 ];
