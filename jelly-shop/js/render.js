@@ -154,8 +154,8 @@
     function render(g, dt, t, ui) {
       // 鏡頭
       cam.x += (g.hero.x - cam.x) * Math.min(1, dt * 6);
-      const lift = Math.min(H / k * 0.32, g.hero.stack.length * 8);
-      cam.y += (g.hero.y - 60 - lift - cam.y) * Math.min(1, dt * 6);
+      // 只看人物位置，不管背包疊多高（使用者：疊高會把人物突然拉到下面，很不協調）
+      cam.y += (g.hero.y - 60 - cam.y) * Math.min(1, dt * 6);
       const vw = W / k, vh = H / k;
       // 鏡頭：center＝角色永遠在畫面中間（地圖外畫草地）；clamp＝到地圖邊就停（原本的）
       const center = ui && ui.camCenter;
