@@ -26,6 +26,13 @@
       for (let i = 0; i < 6; i++) deco.push({ key: 'tree', x: 100 + r() * 700, y: 40 + r() * 250 });
     })();
 
+    // 底部安全區（iPhone 底部橫條）：CSS 變數讀不到 env()，用看不見的元素量
+    let probe = null;
+    function safeBottom() {
+      if (!probe) { probe = document.createElement('div'); probe.style.cssText = 'position:absolute;visibility:hidden;padding-bottom:env(safe-area-inset-bottom)'; document.body.append(probe); }
+      return parseFloat(getComputedStyle(probe).paddingBottom) || 0;
+    }
+
     function resize() {
       dpr = Math.min(2.5, window.devicePixelRatio || 1);
       W = canvas.clientWidth; H = canvas.clientHeight;
@@ -237,10 +244,13 @@
       // 搖桿（畫面座標）
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const js = ui && ui.joy;
+      // 搖桿圓圈固定畫在畫面下方正中間（手指按哪裡都能控制，圓圈不擋手指附近的畫面）
       if (js && js.active) {
-        ctx.globalAlpha = 0.5; ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(js.ox, js.oy, 44, 0, 7); ctx.fill(); ctx.stroke();
-        ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(js.ox + (js.kx || 0) * 40, js.oy + (js.ky || 0) * 40, 22, 0, 7); ctx.fill(); ctx.stroke();
+        const bx = W / 2, by = H - Math.max(18, safeBottom()) - 70;
+        const m = Math.hypot(js.kx || 0, js.ky || 0), kx = m > 1 ? js.kx / m : (js.kx || 0), ky = m > 1 ? js.ky / m : (js.ky || 0);
+        ctx.globalAlpha = 0.45; ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(bx, by, 44, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(bx + kx * 36, by + ky * 36, 22, 0, 7); ctx.fill(); ctx.stroke();
         ctx.globalAlpha = 1;
       }
     }
