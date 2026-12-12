@@ -4,9 +4,9 @@ window.ARCADE_GAMES = [
   {
     slug: 'runner',
     title: '公路小隊',
-    desc: '小隊沿公路衝刺、自動開火，穿過加減門壯大隊伍，打倒終點的大魔王。',
+    desc: '小隊沿著棧橋衝刺、自動開火，穿過加減門壯大隊伍，打倒終點的紫帽將軍。',
     tags: ['跑酷', '射擊', '人數門'],
     color: '#2f7cf6',
-    status: 'soon',
+    status: 'play',
   },
 ];

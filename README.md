@@ -15,6 +15,7 @@ for f in /Users/leon.lei/workspace/mini-arcade/tests/*.test.js; do node "$f" || 
 |---|---|
 | `index.html`、`games.js` | 大廳首頁與遊戲清單 |
 | `<slug>/` | 每款遊戲一個資料夾（例 `runner/`） |
+| `runner/js/` | 公路小隊：`level.js` 關卡、`sim.js` 邏輯（純邏輯，node 可測）、`chars.js` 角色 SVG、`art.js` 場景道具與烘焙、`render.js` 畫面、`audio.js` 音效、`main.js` 畫面切換與存檔 |
 | `shared/save.js` | 共用存檔（localStorage、版本號、升級備份、多分頁、進度碼） |
 | `tests/` | node 測試 |
 | `docs/` | 設計文件、預覽牆 |
@@ -23,7 +24,7 @@ for f in /Users/leon.lei/workspace/mini-arcade/tests/*.test.js; do node "$f" || 
 ## 遊戲
 | slug | 名稱 | 狀態 |
 |---|---|---|
-| `runner` | 公路小隊（跑酷射擊） | 製作中 |
+| `runner` | 公路小隊（跑酷射擊，10 關＋升級商店） | 第一版可以玩 |
 
 ## 資料
 - 存檔只在玩家瀏覽器的 localStorage，key 是 `mini-arcade.<slug>.save`；升級前備份在 `mini-arcade.<slug>.backup.v<舊版>`。
@@ -32,4 +33,6 @@ for f in /Users/leon.lei/workspace/mini-arcade/tests/*.test.js; do node "$f" || 
 ## 授權表
 | 項目 | 用途 | 授權 | 可商用 |
 |---|---|---|---|
-| （目前無外部套件或素材） | | | |
+| 角色、場景、道具 | 手寫 SVG（`runner/js/chars.js`、`art.js`），本專案原創 | 自有 | 可 |
+| 音效 | WebAudio 即時合成（`runner/js/audio.js`），沒有音檔 | 自有 | 可 |
+| Playwright（只在本機測試用，不隨網頁發布） | 瀏覽器自動測試 | Apache-2.0 | 可 |
