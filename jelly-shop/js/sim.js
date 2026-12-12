@@ -21,13 +21,13 @@
   // 可以解鎖的東西（依順序出現；同時最多顯示 2 個）
   const PADS = [
     { id: 'turret1', name: '糖果砲塔', cost: 15, x: 300, y: 995, build: { kind: 'turret', x: 300, y: 905 } },
-    { id: 'bag1', name: '大背包', cost: 30, x: 160, y: 1300, desc: '可以多背 10 個' },
+    { id: 'bag1', name: '大背包', cost: 30, x: 160, y: 1300, desc: '可以背 25 個' },
     { id: 'oven', name: '第二個烤爐', cost: 50, x: 140, y: 1050, desc: '廚房做得更快' },
     { id: 'helper1', name: '幫手兔', cost: 90, x: 450, y: 1420, desc: '自動把布丁搬到櫃台' },
     { id: 'turret2', name: '糖果砲塔', cost: 110, x: 600, y: 995, build: { kind: 'turret', x: 600, y: 905 } },
     { id: 'price', name: '布丁升級', cost: 160, x: 760, y: 1300, desc: '每個布丁多賺 1 金幣' },
     { id: 'field2', name: '開放後山', cost: 200, x: 450, y: 372, desc: '大史萊姆，掉更多果凍' },
-    { id: 'bag2', name: '超大背包', cost: 240, x: 160, y: 1400, desc: '再多背 15 個' },
+    { id: 'bag2', name: '超大背包', cost: 240, x: 160, y: 1400, desc: '可以背 50 個！' },
     { id: 'helper2', name: '第二隻幫手兔', cost: 290, x: 300, y: 1420 },
     { id: 'turret3', name: '後山砲塔', cost: 350, x: 450, y: 250, build: { kind: 'turret', x: 450, y: 200 }, need: 'field2' },
   ];
@@ -35,7 +35,7 @@
   // 全部解鎖後：可以一直升級的格子（續玩用），價格每級 ×1.5
   const REPEAT = [
     { id: 'rep_price', name: '布丁漲價', base: 180, x: 760, y: 1300, desc: '每個布丁多賺 1 金幣' },
-    { id: 'rep_bag', name: '背包加大', base: 150, x: 160, y: 1300, desc: '可以多背 5 個' },
+    { id: 'rep_bag', name: '背包加大', base: 150, x: 160, y: 1300, desc: '可以多背 10 個' },
     { id: 'rep_turret', name: '砲塔加速', base: 170, x: 450, y: 1420, desc: '砲塔射得更快' },
   ];
   const repCost = (g, r) => Math.round(r.base * Math.pow(1.5, g.levels[r.id] || 0));
@@ -63,15 +63,16 @@
     if (sv.unlocked) g.unlocked = Object.assign({}, sv.unlocked);
     if (sv.levels) g.levels = Object.assign({}, sv.levels);
     if (sv.hero && typeof sv.hero.x === 'number') { g.hero.x = sv.hero.x; g.hero.y = sv.hero.y; }
-    if (Array.isArray(sv.stack)) g.hero.stack = sv.stack.filter(s => s === 'jelly' || s === 'pudding').slice(0, 60);
+    if (Array.isArray(sv.stack)) g.hero.stack = sv.stack.filter(s => s === 'jelly' || s === 'pudding').slice(0, 400);
     for (const id of Object.keys(g.unlocked)) applyUnlock(g, id, true);
     for (let i = 0; i < 5; i++) spawnSlime(g, 'field1');
     return g;
   }
 
   // ---------- 解鎖 ----------
-  const capOf = g => 10 + (g.unlocked.bag1 ? 10 : 0) + (g.unlocked.bag2 ? 15 : 0) + 5 * (g.levels.rep_bag || 0);
+  const capOf = g => 10 + (g.unlocked.bag1 ? 15 : 0) + (g.unlocked.bag2 ? 25 : 0) + 10 * (g.levels.rep_bag || 0);
   const priceOf = g => 2 + (g.unlocked.price ? 1 : 0) + (g.levels.rep_price || 0);
+  const progressOf = g => Object.keys(g.unlocked).length + Object.values(g.levels).reduce((a, b) => a + b, 0);
   const cookTime = g => g.unlocked.oven ? 0.18 : 0.4;
 
   function applyUnlock(g, id, silent) {
@@ -272,20 +273,26 @@
       }
     }
 
-    // 顧客：排隊、買布丁、付錢、離開
+    // 顧客：排隊、買布丁、付錢、離開。店越大（解鎖＋升級越多）來得越快、排越長、買越多
+    const prog = progressOf(g);
     g.custT -= dt;
     const waiting = g.customers.filter(c => c.state !== 'leave');
-    if (g.custT <= 0 && waiting.length < 8) { g.custT = 0.8 + g.rand() * 0.7; g.customers.push({ x: MAP.spawn.x, y: MAP.spawn.y, kind: 1 + Math.floor(g.rand() * 3), want: 1 + Math.floor(g.rand() * 3), got: 0, state: 'walk', dir: -1, t: 0 }); }
+    if (g.custT <= 0 && waiting.length < 8 + Math.min(6, Math.floor(prog / 2))) {
+      g.custT = (0.8 + g.rand() * 0.7) * Math.max(0.3, Math.pow(0.9, prog));
+      g.customers.push({ x: MAP.spawn.x, y: MAP.spawn.y, kind: 1 + Math.floor(g.rand() * 3), want: 1 + Math.floor(g.rand() * (3 + prog / 3)), got: 0, state: 'walk', dir: -1, t: 0 });
+    }
+    const buyT = Math.max(0.05, 0.15 * Math.pow(0.9, prog));
     let slot = 0;
     for (const c of g.customers) {
       if (c.state === 'leave') { const dx = MAP.exit.x + 120 - c.x, dy = MAP.exit.y - c.y, d = Math.hypot(dx, dy); c.x += dx / d * 200 * dt; c.y += dy / d * 200 * dt; c.dir = dx > 0 ? 1 : -1; continue; }
-      const tx = MAP.queue.x, ty = MAP.queue.y + slot * MAP.queue.dy;
+      const col = Math.floor(slot / 6), row = slot % 6;
+      const tx = MAP.queue.x + col * 46, ty = MAP.queue.y + (col % 2 ? 5 - row : row) * MAP.queue.dy;
       const dx = tx - c.x, dy = ty - c.y, d = Math.hypot(dx, dy);
       c.moving = d > 4;
       if (c.moving) { c.x += dx / d * Math.min(d / dt, 200) * dt; c.y += dy / d * Math.min(d / dt, 200) * dt; if (Math.abs(dx) > 1) c.dir = dx > 0 ? 1 : -1; }
       if (slot === 0 && !c.moving) {
         c.t += dt;
-        if (c.t > 0.15 && g.shelf > 0) {
+        if (c.t > buyT && g.shelf > 0) {
           c.t = 0; g.shelf--; c.got++;
           g.cashPile += priceOf(g); g.served++;
           g.flying.push({ kind: 'pudding', x: MAP.counter.x, y: MAP.counter.y - 40, toXY: c, t: 0 });

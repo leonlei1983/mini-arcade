@@ -116,11 +116,18 @@
     }
 
     // ---------- 堆疊 ----------
-    function stackOn(list, x, y, dir) {
+    // 背上的一疊：間距約一個道具高，越上面晃越大；走路時整疊往後傾（廣告那種越疊越高的爽感）
+    let lean = 0;
+    function stackOn(list, x, y, dir, moving) {
+      const now = performance.now() / 1000;
+      if (moving !== undefined) lean += ((moving ? -dir : 0) - lean) * 0.08;
+      let yy = y - 34;
       for (let i = 0; i < list.length; i++) {
         const key = list[i], a = art[key]; if (!a) continue;
-        const wob = Math.sin(i * 0.5 + performance.now() / 260) * Math.min(6, i * 0.25);
-        sprite(key, 0, x - dir * 14 + wob, y - 34 - i * (a.h * 0.55), false, 0.9);
+        const f = i / 50;
+        const wob = Math.sin(now * 3.2 - i * 0.12) * (2 + f * 14) + (moving !== undefined ? lean : 0) * f * f * 60;
+        sprite(key, 0, x - dir * 14 + wob, yy, false, 0.95);
+        yy -= a.h * 0.86;
       }
     }
     function pile(key, n, x, y, perCol, cols) {
@@ -136,7 +143,8 @@
     function render(g, dt, t, ui) {
       // 鏡頭
       cam.x += (g.hero.x - cam.x) * Math.min(1, dt * 6);
-      cam.y += (g.hero.y - 60 - cam.y) * Math.min(1, dt * 6);
+      const lift = Math.min(H / k * 0.32, g.hero.stack.length * 8);
+      cam.y += (g.hero.y - 60 - lift - cam.y) * Math.min(1, dt * 6);
       const vw = W / k, vh = H / k;
       const cx = Math.max(vw / 2 - 60, Math.min(M.w - vw / 2 + 60, cam.x)), cy = Math.max(vh / 2 - 120, Math.min(M.h - vh / 2 + 60, cam.y));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -175,12 +183,12 @@
       const h = g.hero;
       list.push({ y: h.y, draw: () => {
         shadow(h.x, h.y, 22);
-        stackOn(h.stack, h.x, h.y, h.dir);
+        stackOn(h.stack, h.x, h.y, h.dir, h.moving);
         if (h.atkAnim > 0) sprite('hero_attack', Math.min(2, Math.floor((0.3 - h.atkAnim) / 0.1)), h.x, h.y, h.dir < 0);
         else if (h.moving) sprite('hero_walk', Math.floor(t * 9), h.x, h.y, h.dir < 0);
         else sprite('hero_idle', (t % 3) > 2.85 ? 1 : 0, h.x, h.y, h.dir < 0);
         const cap = S.capOf(g);
-        if (h.stack.length >= cap) label('滿了！', h.x, h.y - 96 - h.stack.length * 9, 15, '#ffd94a');
+        if (h.stack.length >= cap) label('滿了！', h.x + 46, h.y - 70, 16, '#ffd94a');
       } });
       // 前排圍欄（小店兩側與下方）一起排序
       list.push({ y: sh.y1, draw: () => fenceLine(sh.x0, sh.y1, M.queue.x - 50, sh.y1) });

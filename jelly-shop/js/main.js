@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const S = window.Shop;
-  const BUILD = 'v3 · 2026-12-12';
+  const BUILD = 'v4 · 2026-12-12';
   const $ = id => document.getElementById(id);
 
   // ---------- 存檔 ----------
@@ -61,6 +61,7 @@
     $('stats').innerHTML = `解鎖 <b>${n}</b> / ${S.PADS.length}　打倒史萊姆 <b>${game.killed}</b><br>賣出布丁 <b>${game.served}</b>　每個 <b>${S.priceOf(game)}</b> 金幣` + (lv ? '<br>續玩升級 <b>' + lv + '</b> 次' : '');
     $('btnMute').textContent = D.muted ? '音效：關' : '音效：開';
     $('codeOut').value = store.exportCode(); $('codeIn').value = ''; $('codeMsg').textContent = '';
+    $('btnReset').classList.remove('armed'); $('btnReset').textContent = '重新開始';
     $('menu').classList.remove('hidden');
   }
   $('btnMenu').onclick = () => { audio.play.click(); openMenu(); };
@@ -69,6 +70,19 @@
   $('btnCopy').onclick = async () => {
     try { await navigator.clipboard.writeText($('codeOut').value); $('codeMsg').textContent = '已複製，貼到備忘錄存起來吧！'; }
     catch (e) { $('codeOut').select(); $('codeMsg').textContent = '請長按上面的文字，手動複製。'; }
+  };
+  // 重新開始：按兩次才算數；舊進度另存一份（mini-arcade.jelly-shop.before-reset）以防按錯
+  $('btnReset').onclick = () => {
+    const b = $('btnReset');
+    if (!b.classList.contains('armed')) {
+      b.classList.add('armed'); b.textContent = '確定要從頭玩？再按一次';
+      clearTimeout(b.tm); b.tm = setTimeout(() => { b.classList.remove('armed'); b.textContent = '重新開始'; }, 3000);
+      return;
+    }
+    try { localStorage.setItem('mini-arcade.jelly-shop.before-reset', JSON.stringify(S.serialize(game))); } catch (e) { /* 空間不足也照樣重來 */ }
+    game = S.createGame(null, Date.now() % 100000);
+    persist(true);
+    location.reload();
   };
   $('btnImport').onclick = () => {
     try { store.importCode($('codeIn').value); $('codeMsg').textContent = '匯入成功！'; setTimeout(() => location.reload(), 600); }
@@ -114,9 +128,11 @@
   S.art.loadAll(theme, Math.min(2.5, window.devicePixelRatio || 1) * 1.3).then(art => {
     renderer = S.createRenderer(canvas, art, theme);
     $('loading').classList.add('hidden'); $('hud').classList.remove('hidden');
+    if (D.game && (D.game.served || D.game.killed)) toast('歡迎回來，接著上次的進度');
     requestAnimationFrame(frame);
   }).catch(err => { console.error(err); $('loading').innerHTML = '<div class="title-sm">載入失敗，請重新整理</div>'; });
 
   // 給測試用
-  window.__shop = { get game() { return game; }, store, input: () => input(), setJoy(x, y) { joy.dx = x; joy.dy = y; }, persist };
+  window.__shop = { get game() { return game; }, store, input: () => input(), setJoy(x, y) { joy.dx = x; joy.dy = y; }, persist,
+    load(sv) { game = S.createGame(sv, 1); } };
 })();

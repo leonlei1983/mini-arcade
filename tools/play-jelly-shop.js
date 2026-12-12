@@ -57,6 +57,14 @@ const dx=t.x-h.x,dy=t.y-h.y,d=Math.hypot(dx,dy);return d<6?{x:0,y:0}:{x:dx/d,y:d
   console.log('unlocked after reload', JSON.stringify(st2));
   await page.tap('#btnMenu'); await page.waitForTimeout(300);
   await page.screenshot({ path: OUT + '6-menu.png' });
+  // 重新開始：按一次不會重來，按兩次才會；舊進度有備份
+  await page.tap('#btnReset'); await page.waitForTimeout(200);
+  const still = await page.evaluate(() => Object.keys(window.__shop.game.unlocked).length);
+  await page.tap('#btnReset');
+  await page.waitForSelector('#hud:not(.hidden)', { timeout: 15000 });
+  await page.waitForTimeout(300);
+  const after = await page.evaluate(() => ({ unlocked: Object.keys(window.__shop.game.unlocked).length, backup: !!localStorage.getItem('mini-arcade.jelly-shop.before-reset') }));
+  console.log('reset: after 1 tap unlocked', still, '→ after 2 taps', JSON.stringify(after));
   console.log('console errors', errs.length ? errs : 'none');
   await browser.close();
 })().catch(e => { console.error(e); process.exit(1); });
