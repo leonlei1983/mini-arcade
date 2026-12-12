@@ -149,10 +149,9 @@
     // ---------- 主畫面 ----------
     function render(g, dt, t, ui) {
       // 鏡頭
-      // 鏡頭緊跟主角；主角固定在畫面約 68% 高（不隨背包高度移動，不然撿東西畫面會自己動）
-      cam.x = g.hero.x;
-      cam.y = g.hero.y - (H / k) * 0.18;
-
+      cam.x += (g.hero.x - cam.x) * Math.min(1, dt * 6);
+      const lift = Math.min(H / k * 0.32, g.hero.stack.length * 8);
+      cam.y += (g.hero.y - 60 - lift - cam.y) * Math.min(1, dt * 6);
       const vw = W / k, vh = H / k;
       const cx = Math.max(vw / 2 - 60, Math.min(M.w - vw / 2 + 60, cam.x)), cy = Math.max(vh / 2 - 120, Math.min(M.h - vh / 2 + 60, cam.y));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -244,13 +243,12 @@
       // 搖桿（畫面座標）
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const js = ui && ui.joy;
-      // 搖桿圓圈固定畫在畫面下方正中間（手指按哪裡都能控制，圓圈不擋手指附近的畫面）
+      // 搖桿圓圈固定畫在畫面下方正中間（手指按哪裡都能控制，圓圈不擋手指附近的畫面）；操作方式不變
       if (js && js.active) {
-        const bx = W / 2, by = H - Math.max(18, safeBottom()) - 70;
-        const m = Math.hypot(js.kx || 0, js.ky || 0), kx = m > 1 ? js.kx / m : (js.kx || 0), ky = m > 1 ? js.ky / m : (js.ky || 0);
+        const bx = W / 2, by = H - Math.max(18, safeBottom()) - 72;
         ctx.globalAlpha = 0.45; ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(bx, by, 44, 0, 7); ctx.fill(); ctx.stroke();
-        ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(bx + kx * 36, by + ky * 36, 22, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(bx, by, 52, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(bx + js.dx * 52, by + js.dy * 52, 24, 0, 7); ctx.fill(); ctx.stroke();
         ctx.globalAlpha = 1;
       }
     }
