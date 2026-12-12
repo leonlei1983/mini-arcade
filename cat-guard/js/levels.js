@@ -26,6 +26,9 @@
       solution: D(200, 500, 64) },
     { name: '靠牆', hint: '線的一頭可以搭在矮牆上', hive: { x: 80, y: 110 }, cats: [cat(320, 560)], statics: [ground(), wall(385, 470, 30, 90)], bees: 16, timer: 9, ink: 600,
       solution: [[250, 552], [250, 520], [254, 495], [266, 478], [290, 466], [330, 462], [372, 462], [392, 462]] },
+    // 使用者 12-12 分享的參考 GIF：狗在窄洞底，畫一團線塞住洞口（原創版：黑貓、自己的版面）
+    { name: '地洞', hint: '把洞口堵起來，蜜蜂就進不去', hive: { x: 330, y: 110 }, cats: [cat(200, 600)], statics: [ground(480, 0, 162), ground(480, 238, 400), ground(600, 162, 238)], bees: 16, timer: 9, ink: 600,
+      solution: [[166, 510], [234, 510]] },
     { name: '兩隻一起', hint: '一個大拱門罩住兩隻', hive: { x: 200, y: 100 }, cats: [cat(160, 560), cat(240, 560)], statics: [ground()], bees: 16, timer: 9, ink: 900,
       solution: D(200, 560, 112) },
     { name: '窄窄的柱子', hint: '線的兩腳可以垂在柱子兩邊', hive: { x: 320, y: 110 }, cats: [cat(200, 480)], statics: [lava(630), pillar(200, 480, 84)], bees: 16, timer: 9, ink: 700,
@@ -44,6 +47,8 @@
       solution: D(240, 560, 64) },
     { name: '三隻貓', hint: '可以把蜂窩圈起來', hive: { x: 200, y: 140 }, cats: [cat(70, 560), cat(200, 560), cat(330, 560)], statics: [ground()], bees: 18, timer: 10, ink: 520,
       solution: ring(200, 130, 54) },
+    { name: '兩個洞', hint: '一條線可以同時蓋住兩個洞', hive: { x: 200, y: 120 }, cats: [cat(70, 600), cat(330, 600)], statics: [ground(480, 0, 32), ground(480, 108, 292), ground(480, 368, 400), ground(600, 32, 108), ground(600, 292, 368)], bees: 18, timer: 10, ink: 520,
+      solution: [[14, 468], [386, 468]] },
     { name: '小島', hive: { x: 320, y: 110 }, cats: [cat(130, 470)], statics: [lava(600), pillar(130, 470, 150), pillar(330, 560, 100)], bees: 20, timer: 10, ink: 600,
       solution: D(130, 470, 60) },
     { name: '天花板蜂窩', hive: { x: 200, y: 70 }, cats: [cat(120, 560), cat(280, 560)], statics: [ground(), wall(200, 300, 24, 260)], bees: 20, timer: 11, ink: 900,

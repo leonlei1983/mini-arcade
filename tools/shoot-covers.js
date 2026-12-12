@@ -22,9 +22,9 @@ const SHOTS = {
     clipY: 485,
     async go(page) {
       await page.waitForSelector('#title:not(.hidden)', { timeout: 15000 });
-      await page.evaluate(() => window.__cat.start(9));
+      await page.evaluate(() => window.__cat.start(window.Guard.LEVELS.findIndex(l => l.name === '岩漿池') + 1));
       await page.waitForTimeout(300);
-      const pts = await page.evaluate(() => window.Guard.LEVELS[8].solution.map(([x, y]) => window.__cat.toPage(x, y)));
+      const pts = await page.evaluate(() => window.Guard.LEVELS.find(l => l.name === '岩漿池').solution.map(([x, y]) => window.__cat.toPage(x, y)));
       await page.mouse.move(pts[0].x, pts[0].y); await page.mouse.down();
       for (const p of pts.slice(1)) await page.mouse.move(p.x, p.y, { steps: 3 });
       await page.mouse.up();

@@ -3,7 +3,7 @@
   'use strict';
   const G = window.Guard;
   const M = window.Matter;
-  const BUILD = 'v1 · 2026-12-12';
+  const BUILD = 'v2 · 2026-12-12';
   const N = G.LEVELS.length;
   const $ = id => document.getElementById(id);
 
@@ -82,10 +82,20 @@
     D.plays++; store.save({ progress: false });
     const lv = G.LEVELS[level - 1];
     $('banner').innerHTML = '畫一條線保護黑貓！' + (lv.hint ? `<small>${lv.hint}</small>` : '');
+    placeBanner(lv);
     $('banner').classList.remove('hidden');
     $('hudTimer').classList.add('hidden');
     $('hudLevel').textContent = `第 ${level} 關`;
     show(null);
+  }
+
+  // 提示文字放在這關空的高度（避開蜂窩、貓、提示線）
+  function placeBanner(lv) {
+    const busy = [lv.hive.y, ...lv.cats.map(c => c.y), ...(lv.solution || []).map(p => p[1])];
+    const y = [380, 300, 440, 220, 520].find(y => busy.every(b => Math.abs(b - y) > 70)) || 380;
+    const r = canvas.getBoundingClientRect();
+    $('banner').style.top = (renderer.toScreen(0, y).y - 20) + 'px';
+    $('banner').style.bottom = 'auto';
   }
 
   function finish() {

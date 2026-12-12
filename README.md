@@ -17,7 +17,7 @@ for f in /Users/leon.lei/workspace/mini-arcade/tests/*.test.js; do node "$f" || 
 | `index.html`、`games.js` | 大廳首頁與遊戲清單 |
 | `<slug>/` | 每款遊戲一個資料夾（例 `runner/`） |
 | `<slug>/cover.jpg` | 大廳卡片的封面截圖（`tools/shoot-covers.js` 產生） |
-| `cat-guard/js/` | 黑貓保衛戰：`world.js` 物理與規則（純邏輯，node 可測）、`levels.js` 16 關（每關附解法線）、`chars.js` 角色 SVG、`art.js` 烘焙、`render.js` 畫面、`audio.js` 音效、`main.js` 畫面切換、畫線輸入與存檔 |
+| `cat-guard/js/` | 黑貓保衛戰：`world.js` 物理與規則（純邏輯，node 可測）、`levels.js` 18 關（每關附解法線）、`chars.js` 角色 SVG、`art.js` 烘焙、`render.js` 畫面、`audio.js` 音效、`main.js` 畫面切換、畫線輸入與存檔 |
 | `cat-guard/vendor/` | Matter.js 0.20.0（物理引擎，原檔未修改） |
 | `runner/js/` | 公路小隊：`level.js` 關卡、`sim.js` 邏輯（純邏輯，node 可測）、`chars.js` 角色 SVG、`art.js` 場景道具與烘焙、`render.js` 畫面、`audio.js` 音效、`main.js` 畫面切換與存檔 |
 | `shared/save.js` | 共用存檔（localStorage、版本號、升級備份、多分頁、進度碼） |
@@ -29,7 +29,7 @@ for f in /Users/leon.lei/workspace/mini-arcade/tests/*.test.js; do node "$f" || 
 | slug | 名稱 | 狀態 |
 |---|---|---|
 | `runner` | 公路小隊（跑酷射擊，10 關＋升級商店） | 第一版可以玩 |
-| `cat-guard` | 黑貓保衛戰（畫線保護，16 關，墨水越少星星越多） | 第一版可以玩 |
+| `cat-guard` | 黑貓保衛戰（畫線保護，18 關，墨水越少星星越多） | 第一版可以玩 |
 
 ## 資料
 - 存檔只在玩家瀏覽器的 localStorage，key 是 `mini-arcade.<slug>.save`；升級前備份在 `mini-arcade.<slug>.backup.v<舊版>`。

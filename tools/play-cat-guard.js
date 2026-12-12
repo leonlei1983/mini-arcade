@@ -48,7 +48,7 @@ async function drawSolution(page, level) {
   console.log('unlocked after reload', saved);
 
   // 岩漿關：畫解法、截兩秒後的畫面（大廳封面用）
-  const LV = +(process.env.LV || 9);
+  const LV = +(process.env.LV || 0) || await page.evaluate(() => window.Guard.LEVELS.findIndex(l => l.name === '岩漿池') + 1);
   await page.evaluate(lv => window.__cat.start(lv), LV);
   await page.waitForTimeout(300);
   await drawSolution(page, LV);
