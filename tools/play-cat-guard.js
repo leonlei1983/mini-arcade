@@ -7,15 +7,9 @@ const URL = process.argv[2] || 'file:///Users/leon.lei/workspace/mini-arcade/cat
 const W = +(process.env.W || 390), H = +(process.env.H || 844);
 
 async function drawSolution(page, level) {
-  const m = await page.evaluate(lv => {
-    const c = document.getElementById('view').getBoundingClientRect();
-    const k = Math.min(c.width / 400, c.height / 700);
-    return { x: c.left + (c.width - 400 * k) / 2, y: c.top + (c.height - 700 * k) / 2, k, pts: window.Guard.LEVELS[lv - 1].solution };
-  }, level);
-  const P = ([x, y]) => [m.x + x * m.k, m.y + y * m.k];
-  const [x0, y0] = P(m.pts[0]);
-  await page.mouse.move(x0, y0); await page.mouse.down();
-  for (const p of m.pts.slice(1)) { const [x, y] = P(p); await page.mouse.move(x, y, { steps: 3 }); }
+  const pts = await page.evaluate(lv => window.Guard.LEVELS[lv - 1].solution.map(([x, y]) => window.__cat.toPage(x, y)), level);
+  await page.mouse.move(pts[0].x, pts[0].y); await page.mouse.down();
+  for (const p of pts.slice(1)) await page.mouse.move(p.x, p.y, { steps: 3 });
   await page.mouse.up();
 }
 

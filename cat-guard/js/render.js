@@ -12,16 +12,26 @@
     let W = 0, H = 0, dpr = 1, k = 1, ox = 0, oy = 0;
     const fx = [];   // 特效粒子
 
+    // 瀏海高度：CSS 變數裡的 env() 讀不到數字，用一個看不見的元素量
+    let probe = null;
+    function safeTop() {
+      if (!probe) { probe = document.createElement('div'); probe.style.cssText = 'position:absolute;visibility:hidden;padding-top:env(safe-area-inset-top)'; document.body.append(probe); }
+      return parseFloat(getComputedStyle(probe).paddingTop) || 0;
+    }
+
     function resize() {
       dpr = Math.min(2.5, window.devicePixelRatio || 1);
       W = canvas.clientWidth; H = canvas.clientHeight;
       canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-      k = Math.min(W / G.W, H / G.H);
-      ox = (W - G.W * k) / 2; oy = (H - G.H * k) / 2;
+      // 上面留一條給 HUD（按鈕、墨水條），關卡不會被蓋住
+      const top = Math.min(58, H * 0.08) + safeTop();
+      k = Math.min(W / G.W, (H - top) / G.H);
+      ox = (W - G.W * k) / 2; oy = top + (H - top - G.H * k) / 2;
     }
     resize();
 
     const toWorld = (px, py) => ({ x: (px - ox) / k, y: (py - oy) / k });
+    const toScreen = (x, y) => ({ x: ox + x * k, y: oy + y * k });   // 測試用：關卡座標 → canvas 內的 CSS px
 
     function bg() {
       ctx.fillStyle = COL.paper; ctx.fillRect(-ox / k - 2, -oy / k - 2, W / k + 4, H / k + 4);
@@ -192,7 +202,7 @@
       drawFx(dt);
     }
 
-    return { render, resize, toWorld, addFx, get scale() { return k; } };
+    return { render, resize, toWorld, toScreen, addFx, get scale() { return k; } };
   }
 
   G.createRenderer = createRenderer;

@@ -19,19 +19,14 @@ const SHOTS = {
   },
   // 黑貓保衛戰：岩漿關，畫好拱門、蜜蜂飛過來
   'cat-guard': {
-    clipY: 455,
+    clipY: 485,
     async go(page) {
       await page.waitForSelector('#title:not(.hidden)', { timeout: 15000 });
       await page.evaluate(() => window.__cat.start(9));
       await page.waitForTimeout(300);
-      const m = await page.evaluate(() => {
-        const c = document.getElementById('view').getBoundingClientRect();
-        const k = Math.min(c.width / 400, c.height / 700);
-        return { x: c.left + (c.width - 400 * k) / 2, y: c.top + (c.height - 700 * k) / 2, k, pts: window.Guard.LEVELS[8].solution };
-      });
-      const P = ([x, y]) => [m.x + x * m.k, m.y + y * m.k];
-      await page.mouse.move(...P(m.pts[0])); await page.mouse.down();
-      for (const p of m.pts.slice(1)) await page.mouse.move(...P(p), { steps: 3 });
+      const pts = await page.evaluate(() => window.Guard.LEVELS[8].solution.map(([x, y]) => window.__cat.toPage(x, y)));
+      await page.mouse.move(pts[0].x, pts[0].y); await page.mouse.down();
+      for (const p of pts.slice(1)) await page.mouse.move(p.x, p.y, { steps: 3 });
       await page.mouse.up();
       await page.waitForTimeout(2300);
     },

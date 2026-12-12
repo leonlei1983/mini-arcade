@@ -44,7 +44,7 @@
       solution: D(240, 560, 64) },
     { name: '三隻貓', hint: '可以把蜂窩圈起來', hive: { x: 200, y: 140 }, cats: [cat(70, 560), cat(200, 560), cat(330, 560)], statics: [ground()], bees: 18, timer: 10, ink: 520,
       solution: ring(200, 130, 54) },
-    { name: '小島', hive: { x: 320, y: 110 }, cats: [cat(130, 470)], statics: [lava(600), pillar(130, 470, 130), pillar(330, 560, 100)], bees: 20, timer: 10, ink: 600,
+    { name: '小島', hive: { x: 320, y: 110 }, cats: [cat(130, 470)], statics: [lava(600), pillar(130, 470, 150), pillar(330, 560, 100)], bees: 20, timer: 10, ink: 600,
       solution: D(130, 470, 60) },
     { name: '天花板蜂窩', hive: { x: 200, y: 70 }, cats: [cat(120, 560), cat(280, 560)], statics: [ground(), wall(200, 300, 24, 260)], bees: 20, timer: 11, ink: 900,
       solution: ring(200, 62, 52) },

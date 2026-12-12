@@ -18,6 +18,6 @@ window.ARCADE_GAMES = [
     tags: ['畫線', '物理', '解謎'],
     color: '#ff6b9a',
     status: 'play',
-    cover: 'cat-guard/cover.jpg?v=1',
+    cover: 'cat-guard/cover.jpg?v=2',
   },
 ];

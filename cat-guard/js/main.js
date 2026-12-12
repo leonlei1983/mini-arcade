@@ -10,7 +10,7 @@
   // ---------- 存檔 ----------
   let playing = false, pendingReload = false;
   const store = ArcadeSave.open({
-    prefix: 'catguard', version: 1,
+    prefix: 'cat-guard', version: 1,
     defaults: () => ({ unlocked: 1, stars: {}, muted: false, plays: 0, cleared: false }),
     onExternalProgress: () => { if (playing) pendingReload = true; else location.reload(); },
   });
@@ -51,7 +51,7 @@
       box.append(b);
     }
     $('btnStart').textContent = `開始 第 ${selLevel} 關`;
-    $('backupTip').classList.toggle('hidden', !store.needsBackupReminder() || !!sessionStorage.getItem('catguard.tipLater'));
+    $('backupTip').classList.toggle('hidden', !store.needsBackupReminder() || !!sessionStorage.getItem('cat-guard.tipLater'));
   }
   function goTitle() {
     if (pendingReload) { location.reload(); return; }
@@ -102,7 +102,7 @@
     $('resTitle').textContent = win ? (lvNo === N ? '全部破關！' : '過關！') : why;
     $('resStars').innerHTML = win ? [1, 2, 3].map(i => `<span class="${i <= stars ? '' : 'off'}">⭐</span>`).join('') : '';
     const used = Math.round(game.inkUsed / game.inkMax * 100);
-    $('resCard').innerHTML = win ? `用了 <b>${used}%</b> 的墨水<br><small>墨水用得越少，星星越多</small>` : `撐了 <b>${(G.LEVELS[lvNo - 1].timer || 10) - Math.ceil(game.timeLeft)}</b> 秒<br><small>線要把蜜蜂擋在外面</small>`;
+    $('resCard').innerHTML = win ? `用了 <b>${used}%</b> 的墨水<br><small>${stars < 3 ? '再省一點墨水就能拿 3 星' : '墨水用得很省！'}</small>` : `撐了 <b>${(G.LEVELS[lvNo - 1].timer || 10) - Math.ceil(game.timeLeft)}</b> 秒<br><small>線要把蜜蜂擋在外面</small>`;
     const hasNext = win && lvNo < N;
     $('btnNext').classList.toggle('hidden', !hasNext);
     $('btnAgain').textContent = win ? '再玩一次' : '再試一次';
@@ -170,7 +170,7 @@
   $('btnHome').onclick = goTitle;
   $('btnCode').onclick = openCode;
   $('btnTipBackup').onclick = () => { openCode(); copyCode(); $('backupTip').classList.add('hidden'); };
-  $('btnTipLater').onclick = () => { sessionStorage.setItem('catguard.tipLater', '1'); $('backupTip').classList.add('hidden'); };
+  $('btnTipLater').onclick = () => { sessionStorage.setItem('cat-guard.tipLater', '1'); $('backupTip').classList.add('hidden'); };
   $('btnCopy').onclick = copyCode;
   $('btnImport').onclick = () => {
     try {
@@ -246,5 +246,9 @@
   });
 
   // 給測試用
-  window.__cat = { get game() { return game; }, start, store, get art() { return art; } };
+  window.__cat = {
+    get game() { return game; }, start, store, get art() { return art; },
+    // 關卡座標 → 頁面座標（測試用滑鼠畫線）
+    toPage(x, y) { const r = canvas.getBoundingClientRect(), p = renderer.toScreen(x, y); return { x: r.left + p.x, y: r.top + p.y }; },
+  };
 })();

@@ -29,7 +29,11 @@
       inkMax: level.ink || 700, inkUsed: 0,
       statics: [], cats: [], bees: [], lines: [], boxes: [], hive: null,
       drawing: null, events: [], spawned: 0, spawnT: 0, beeCount: level.bees || 18,
+      par: 0,
     };
+    // 參考墨水量＝關卡附的解法線長度
+    if (level.solution) for (let i = 1; i < level.solution.length; i++) g.par += Math.hypot(level.solution[i][0] - level.solution[i - 1][0], level.solution[i][1] - level.solution[i - 1][1]);
+    if (!g.par) g.par = g.inkMax * 0.4;
 
     // ---------- 場景 ----------
     for (const s of level.statics || []) {
@@ -76,7 +80,8 @@
 
     g.extendLine = function (x, y) {
       const d = g.drawing;
-      if (!d || d.blocked || g.phase !== 'draw') return;
+      // 墨水用完才整條停住；撞到東西只是停在邊上，手指回到空的地方會接著畫（不然擦到牆就整筆廢掉）
+      if (!d || d.noInk || g.phase !== 'draw') return;
       const last = d.pts[d.pts.length - 1];
       let p = { x, y };
       let dist = Math.hypot(p.x - last.x, p.y - last.y);
@@ -87,8 +92,12 @@
         const q = { x: last.x + (p.x - last.x) * i / steps, y: last.y + (p.y - last.y) * i / steps };
         const prev = d.pts[d.pts.length - 1];
         const seg = Math.hypot(q.x - prev.x, q.y - prev.y);
-        if (g.inkUsed + seg > g.inkMax) { d.blocked = true; g.events.push({ type: 'noInk' }); return; }
-        if (!canDrawAt(q) || Query.ray(solids(), prev, q, LINE_W).length) { d.blocked = true; g.events.push({ type: 'blocked' }); return; }
+        if (g.inkUsed + seg > g.inkMax) { d.noInk = d.blocked = true; g.events.push({ type: 'noInk' }); return; }
+        if (!canDrawAt(q) || Query.ray(solids(), prev, q, LINE_W).length) {
+          if (!d.blocked) g.events.push({ type: 'blocked' });
+          d.blocked = true; return;
+        }
+        d.blocked = false;
         d.pts.push(q); g.inkUsed += seg;
       }
     };
@@ -282,8 +291,9 @@
 
     g.stars = function () {
       if (g.phase !== 'win') return 0;
-      const f = g.inkUsed / g.inkMax;
-      return f <= 0.4 ? 3 : f <= 0.7 ? 2 : 1;
+      // 以這關的參考解法用的墨水為準：跟參考差不多省就 3 星
+      const f = g.inkUsed / g.par;
+      return f <= 1.25 ? 3 : f <= 1.8 ? 2 : 1;
     };
 
     // 測試與提示用：直接用一串點畫線

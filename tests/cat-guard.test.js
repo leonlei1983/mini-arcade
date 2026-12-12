@@ -20,7 +20,8 @@ console.log('cat-guard');
 G.LEVELS.forEach((lv, i) => {
   const wins = [1, 2, 3].map(seed => run(lv, lv.solution, seed));
   const idle = run(lv, [[8, 8], [30, 8]], 1);
-  const ok = wins.every(r => r.phase === 'win') && idle.phase === 'lose';
+  // 參考解法一定要拿得到 3 星（星數門檻以解法的墨水量為準）
+  const ok = wins.every(r => r.phase === 'win' && r.stars === 3) && idle.phase === 'lose' && wins[0].ink <= lv.ink;
   if (!ok) failed++;
   console.log(`  ${ok ? '✓' : '✗'} 第 ${String(i + 1).padStart(2)} 關 ${lv.name}：解法 ${wins.map(r => r.phase + (r.why ? '(' + r.why + ')' : '')).join('/')}，墨水 ${wins[0].ink}/${wins[0].inkMax}，${wins[0].stars} 星；不畫 → ${idle.phase}${idle.why ? '(' + idle.why + ')' : ''} @${idle.t}s`);
 });

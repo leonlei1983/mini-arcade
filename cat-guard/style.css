@@ -46,15 +46,15 @@ body { font-family: var(--font); color: var(--ink); user-select: none; -webkit-u
 
 #hud { position: absolute; inset: 0; pointer-events: none; padding: max(10px, env(safe-area-inset-top)) 12px 0; }
 #hud button { pointer-events: auto; }
-.hud-row { display: flex; gap: 8px; align-items: center; }
+.hud-row { display: flex; gap: 6px; align-items: center; height: 38px; }
 .ink { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11px; font-weight: 800; color: rgba(58,44,51,.7); }
 .ink .bar { width: 100%; max-width: 160px; height: 12px; border-radius: 8px; background: #fff; border: 3px solid var(--ink); overflow: hidden; }
 .ink .bar i { display: block; height: 100%; width: 100%; background: var(--blue); transition: width .08s; }
 .ink .bar i.low { background: var(--red); }
 .timer { width: 46px; height: 46px; border-radius: 50%; background: #fff; border: 4px solid var(--ink); display: flex; align-items: center; justify-content: center;
   font-weight: 900; font-size: 22px; color: var(--red); }
-.hud-tools { position: absolute; right: 12px; top: calc(max(10px, env(safe-area-inset-top)) + 56px); display: flex; flex-direction: column; gap: 8px; }
-.banner { position: absolute; left: 0; right: 0; top: 30%; text-align: center; font-size: 24px; font-weight: 900; color: #fff;
+.timer { position: absolute; right: 12px; top: calc(max(10px, env(safe-area-inset-top)) + 48px); }
+.banner { position: absolute; left: 0; right: 0; bottom: max(7%, calc(env(safe-area-inset-bottom) + 24px)); text-align: center; font-size: 24px; font-weight: 900; color: #fff;
   -webkit-text-stroke: 6px var(--ink); paint-order: stroke fill; animation: bob 1.6s ease-in-out infinite; }
 .banner small { display: block; font-size: 15px; margin-top: 6px; -webkit-text-stroke: 4px var(--ink); }
 @keyframes bob { 50% { transform: translateY(-6px); } }
