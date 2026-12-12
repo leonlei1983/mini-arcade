@@ -13,12 +13,21 @@
   const eyesScared = (x1, x2, y) => `<path d="M${x1 - 8} ${y - 5} l12 5 -12 5 M${x2 + 8} ${y - 5} l-12 5 12 5" fill="none" ${S(4.5)}/>`;
   const cheeks = (x1, x2, y, k = 1) => `<ellipse cx="${x1}" cy="${y}" rx="${11 * k}" ry="${6 * k}" fill="#ff8fb1" opacity=".6"/><ellipse cx="${x2}" cy="${y}" rx="${11 * k}" ry="${6 * k}" fill="#ff8fb1" opacity=".6"/>`;
 
-  const PAL = { body: '#ffd84d', bodyDk: '#f2b930', bodyLt: '#fff3b0', beak: '#ff9a3c', shell: '#fffaf0', shellDk: '#e8dcc4', feet: '#ff9a3c' };
+  // 小雞色盤：跟黃色的蜜蜂、蜂窩拉開距離（使用者 12-12：小雞不要也是黃色）
+  const BASE = { beak: '#ff9a3c', shell: '#fffaf0', shellDk: '#e8dcc4', feet: '#ff9a3c' };
+  const PALS = {
+    yellow: Object.assign({ name: '黃（原本）', body: '#ffd84d', bodyDk: '#f2b930', bodyLt: '#fff3b0' }, BASE),
+    pink:   Object.assign({ name: '草莓粉', body: '#ffb3c7', bodyDk: '#f28aa6', bodyLt: '#ffe3ec' }, BASE),
+    sky:    Object.assign({ name: '天空藍', body: '#9fd8ff', bodyDk: '#6bb8ee', bodyLt: '#dff3ff' }, BASE),
+    mint:   Object.assign({ name: '薄荷綠', body: '#9fe8c4', bodyDk: '#6cc99c', bodyLt: '#e0fbef' }, BASE),
+    lilac:  Object.assign({ name: '薰衣草紫', body: '#cdb8ff', bodyDk: '#a68ced', bodyLt: '#efe8ff' }, BASE),
+  };
+  let PAL = PALS.pink;
 
   // ---------- 小雞 ----------
   // mood: 'idle' | 'scared' | 'happy' | 'hurt'；shut：閉眼（眨眼）；t：0..1 動作相位（發抖、跳）
-  function chick(mood = 'idle', shut = false, t = 0) {
-    const c = PAL;
+  function chick(mood = 'idle', shut = false, t = 0, pal) {
+    const c = pal || PAL;
     const shake = mood === 'scared' ? Math.sin(t * Math.PI * 8) * 3 : 0;
     const hop = mood === 'happy' ? Math.abs(Math.sin(t * Math.PI * 2)) * 14 : 0;
     const wing = mood === 'happy' ? -25 - Math.abs(Math.sin(t * Math.PI * 2)) * 25 : mood === 'scared' ? 18 : 0;
@@ -96,5 +105,5 @@
       </g>`);
   }
 
-  G.chars = { O, PAL, chick, bee, hive };
+  G.chars = { O, PALS, get PAL() { return PAL; }, setPal(k) { PAL = PALS[k] || PAL; }, chick, bee, hive };
 })(typeof window !== 'undefined' ? window : globalThis);

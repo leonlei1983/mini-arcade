@@ -11,6 +11,7 @@ h2{font-size:15px;margin:18px 0 8px}.row{display:flex;gap:10px;flex-wrap:wrap;al
 </style></head><body>
 <h1>預覽牆：小雞保衛戰（第二款）</h1>
 <p class="lead">玩法：用手指畫一條線，放開後線會受重力掉落；蜂窩飛出蜜蜂追著小雞，撐過倒數就過關。墨水用得越少星星越多。關卡會加平台、岩漿、多隻小雞、尖刺、可推動的箱子。角色原創：小雞「啾啾」頭頂半個蛋殼；蜜蜂圓滾滾、皺眉鼓臉頰。下面的關卡畫面是示意，實際用物理引擎。</p>
+<h2>小雞顏色候選（跟黃色蜜蜂放在一起看）</h2><div class="wall" id="colors"></div>
 <h2>小雞：待機／眨眼／害怕（被追）／過關開心／被叮到</h2><div class="row" id="chicks"></div>
 <h2>蜜蜂：翅膀兩格（遊戲中依飛行方向左右翻）　蜂窩</h2><div class="row" id="bees"></div>
 <h2>64px 實際大小</h2><div class="row" id="small"></div>
@@ -19,6 +20,13 @@ h2{font-size:15px;margin:18px 0 8px}.row{display:flex;gap:10px;flex-wrap:wrap;al
 <script>
 const C = Guard.chars, url = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
 function put(id, items, h) { const r = document.getElementById(id); for (const [s, cap] of items) { const d = document.createElement('div'); d.className = 'c'; const i = new Image(); i.src = url(s); i.style.height = h + 'px'; d.append(i); if (cap) { const t = document.createElement('div'); t.textContent = cap; d.append(t); } r.append(d); } }
+const cmp = k => { const P = C.PALS[k]; return `<div class="cell" style="width:220px"><h3>${P.name}</h3><div class="phone" style="width:220px;height:300px"><svg viewBox="0 0 220 300" width="220" height="300"><rect width="220" height="300" fill="#fffaf0"/><rect y="230" width="220" height="70" fill="#c98b5e" stroke="#3a2c33" stroke-width="4"/><rect y="230" width="220" height="12" fill="#7ccf6a" stroke="#3a2c33" stroke-width="4"/>` +
+  `<image href="${url(C.hive())}" x="150" y="10" width="60" height="60"/>` +
+  [[20,70,0],[70,40,1],[120,90,0],[30,140,1],[150,120,0]].map(([x,y,f]) => `<image href="${url(C.bee(f))}" x="${x}" y="${y}" width="40" height="30"/>`).join('') +
+  `<path d="M40 230 C34 170 60 140 110 138 C160 140 186 170 180 230" fill="none" stroke="#3a2c33" stroke-width="9" stroke-linecap="round"/>` +
+  `<image href="${url(C.chick('scared', false, 0.1, P))}" x="66" y="146" width="88" height="88"/></svg></div>` +
+  `<div class="row" style="margin-top:6px">${['idle','happy','hurt'].map(m => `<img style="height:64px" src="${url(C.chick(m, false, 0.25, P))}">`).join('')}</div></div>`; };
+document.getElementById('colors').innerHTML = ['yellow','pink','sky','mint','lilac'].map(cmp).join('');
 put('chicks', [[C.chick('idle'), '待機'], [C.chick('idle', true), '眨眼'], [C.chick('scared', false, 0.06), '害怕'], [C.chick('happy', false, 0.25), '開心'], [C.chick('hurt'), '被叮']], 150);
 put('bees', [[C.bee(0), '翅膀 1'], [C.bee(1), '翅膀 2'], [C.bee(0, false), '不生氣版'], [C.hive(0), '蜂窩']], 120);
 put('small', [[C.chick('idle')], [C.chick('scared')], [C.bee(0)], [C.bee(1)], [C.bee(0)], [C.hive()]], 64);
