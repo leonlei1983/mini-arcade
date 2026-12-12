@@ -33,6 +33,28 @@ const dx=t.x-h.x,dy=t.y-h.y,d=Math.hypot(dx,dy);return d<6?{x:0,y:0}:{x:dx/d,y:d
   const y1 = await page.evaluate(() => window.__shop.game.hero.y);
   console.log('joystick moved hero up by', Math.round(y0 - y1));
 
+  // 搖桿手感：拉短拉長速度要一樣；拉很遠再往回一點點要立刻反向
+  async function dragSpeed(dist) {
+    const g0 = await page.evaluate(() => ({ x: window.__shop.game.hero.x, y: window.__shop.game.hero.y }));
+    await page.mouse.move(W / 2, H * 0.75); await page.mouse.down();
+    await page.mouse.move(W / 2 - dist, H * 0.75, { steps: 4 });
+    const t0 = Date.now(); await page.waitForTimeout(500);
+    const g1 = await page.evaluate(() => ({ x: window.__shop.game.hero.x, y: window.__shop.game.hero.y }));
+    await page.mouse.up(); await page.waitForTimeout(150);
+    return Math.hypot(g1.x - g0.x, g1.y - g0.y) / ((Date.now() - t0) / 1000);
+  }
+  const vShort = await dragSpeed(16), vLong = await dragSpeed(140);
+  console.log('speed short drag', Math.round(vShort), 'long drag', Math.round(vLong), 'ratio', (vShort / vLong).toFixed(2));
+  await page.mouse.move(W / 2 - 100, H * 0.75); await page.mouse.down();
+  await page.mouse.move(W / 2 + 100, H * 0.75, { steps: 6 });   // 往右拉很遠
+  await page.waitForTimeout(200);
+  const xa = await page.evaluate(() => window.__shop.game.hero.x);
+  await page.mouse.move(W / 2 + 50, H * 0.75, { steps: 2 });    // 手指往回 50px
+  await page.waitForTimeout(300);
+  const xb = await page.evaluate(() => window.__shop.game.hero.x);
+  await page.mouse.up();
+  console.log('reverse after 50px back: hero moved', Math.round(xb - xa), '(負的＝已經往左)');
+
   // 機器人快轉（直接跑邏輯，畫面照常畫）
   await page.evaluate(BOT);
   async function fastForward(sec) {

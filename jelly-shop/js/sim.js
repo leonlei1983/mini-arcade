@@ -175,7 +175,7 @@
     if (h.atkT <= 0) {
       let best = null, bd = ATTACK_R;
       for (const s of g.slimes) { const d = dist(h, s); if (d < bd) { bd = d; best = s; } }
-      if (best) { h.atkT = ATTACK_CD; h.atkAnim = 0.3; h.dir = best.x >= h.x ? 1 : -1; hitSlime(g, best, 1); }
+      if (best) { h.atkT = ATTACK_CD; h.atkAnim = 0.3; if (!h.moving) h.dir = best.x >= h.x ? 1 : -1; hitSlime(g, best, 1); }
     }
 
     // 史萊姆：慢慢晃，偶爾跳一下

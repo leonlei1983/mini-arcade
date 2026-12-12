@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const S = window.Shop;
-  const BUILD = 'v4 · 2026-12-12';
+  const BUILD = 'v5 · 2026-12-12';
   const $ = id => document.getElementById(id);
 
   // ---------- 存檔 ----------
@@ -35,10 +35,13 @@
   canvas.addEventListener('pointermove', e => {
     if (!joy.active || e.pointerId !== joy.id) return;
     const r = canvas.getBoundingClientRect();
-    let dx = (e.clientX - r.left - joy.ox) / 52, dy = (e.clientY - r.top - joy.oy) / 52;
-    const m = Math.hypot(dx, dy);
-    if (m > 1) { dx /= m; dy /= m; }
-    joy.dx = dx; joy.dy = dy;
+    // 浮動搖桿：手指拉超過圓圈，中心跟著手指走（反向時立刻轉向，不用先拉回原點）
+    const px = e.clientX - r.left, py = e.clientY - r.top, R = 40;
+    let vx = px - joy.ox, vy = py - joy.oy, m = Math.hypot(vx, vy);
+    if (m > R) { joy.ox = px - vx / m * R; joy.oy = py - vy / m * R; vx = px - joy.ox; vy = py - joy.oy; m = R; }
+    // 只看方向、不看拉多遠：超過 8px 就全速（速度固定，手指抖動不會忽快忽慢）
+    if (m < 8) { joy.dx = joy.dy = 0; } else { joy.dx = vx / m; joy.dy = vy / m; }
+    joy.kx = vx / R; joy.ky = vy / R;
   });
   const endJoy = e => { if (e.pointerId === joy.id) { joy.active = false; joy.dx = joy.dy = 0; } };
   canvas.addEventListener('pointerup', endJoy);
