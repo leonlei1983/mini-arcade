@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>公路小隊 角色預覽</title>
+<style>body{margin:0;padding:20px 24px;background:linear-gradient(#ffc27a,#f39aa8 45%,#b58ae8);font-family:-apple-system,"PingFang TC",sans-serif;color:#3a2c33}
+h1{margin:0 0 4px;font-size:22px}p.lead{margin:0 0 10px;font-size:13px}
+h2{margin:16px 0 6px;font-size:15px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end}
+.cell{background:rgba(255,255,255,.28);border-radius:12px;padding:4px;text-align:center;font-size:11px}
+.road{background:#e9c48f;border-radius:12px;padding:10px;display:flex;gap:2px;align-items:flex-end;flex-wrap:wrap}</style></head>
+<body>
+<h1>公路小隊：角色預覽（v2，照 spell-xmas 的可愛規則）</h1>
+<p class="lead">粗描邊＋平塗＋一筆高光＋腮紅；頭大身小、眼睛偏低、嘴小；兇的用皺眉和鼓臉頰，不畫牙齒。</p>
+<div id="out"></div>
+<script src="../../runner/js/chars.js"></script>
+<script>
+const C = Runner.chars, out = document.getElementById('out');
+const url = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+function row(title, items, size, cls) {
+  const h = document.createElement('h2'); h.textContent = title; out.append(h);
+  const r = document.createElement('div'); r.className = cls || 'row'; out.append(r);
+  for (const [svg, cap] of items) {
+    const d = document.createElement('div'); d.className = cls ? '' : 'cell';
+    const i = new Image(); i.src = url(svg); i.style.height = size + 'px'; d.append(i);
+    if (cap && !cls) { const c = document.createElement('div'); c.textContent = cap; d.append(c); }
+    r.append(d);
+  }
+}
+row('我方小兵：正面（標題、撿隊員）', C.poses.allyIdle.map((p, i) => [C.allyFront(p), i === 4 ? '眨眼' : '待機 ' + (i + 1)]), 150);
+row('我方小兵：背面跑步 4 格＋開槍 4 格（遊戲中）', [...C.poses.allyRun.map((p, i) => [C.allyBack(p), '跑 ' + (i + 1)]), ...C.poses.allyShoot.map((p, i) => [C.allyBack(p), '開槍 ' + (i + 1)])], 120);
+row('敵方小兵：衝刺 4 格', C.poses.enemyRun.map((p, i) => [C.enemyFront(p), '衝 ' + (i + 1)]), 120);
+row('大魔王：待機＋砸地', [[C.bossFront({ t: 0, mode: 'idle' }), '待機'], ...[0.3, 0.55, 0.7, 0.85].map(t => [C.bossFront({ t, mode: 'slam' }), '砸地 ' + t])], 220);
+const crowd = [];
+for (let i = 0; i < 14; i++) crowd.push([C.allyBack(C.poses.allyRun[i % 4]), '']);
+for (let i = 0; i < 14; i++) crowd.push([C.enemyFront(C.poses.enemyRun[i % 4]), '']);
+row('實際大小（64px，模擬路上一群）', crowd, 64, 'road');
+</script></body></html>
