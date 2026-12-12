@@ -1,0 +1,18 @@
+# 參考素材（別人的廣告影片/動圖，不進 git）
+refs/
+# session 筆記
+.remember/
+# 系統、暫存
+.DS_Store
+*.log
+.run/
+# 媒體檔與大圖（遊戲需要的小素材放 assets/ 並在 README 授權表登記後用 git add -f）
+*.mp4
+*.mov
+*.gif
+*.wav
+*.mp3
+docs/previews/*.png
+# 金鑰
+.env
+*.key
