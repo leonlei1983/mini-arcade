@@ -31,6 +31,18 @@ const SHOTS = {
       await page.waitForTimeout(2300);
     },
   },
+  // 果凍點心舖：機器人快轉幾分鐘，店裡有砲塔、顧客排隊、主角背著果凍
+  'jelly-shop': {
+    clipY: 330,
+    async go(page) {
+      await page.waitForSelector('#hud:not(.hidden)', { timeout: 15000 });
+      await page.evaluate(require('fs').readFileSync(require('path').join(__dirname, 'play-jelly-shop.js'), 'utf8').match(/const BOT = `([\s\S]*?)`;/)[1]);
+      await page.evaluate(() => { const S = window.Shop, g = window.__shop.game; for (let i = 0; i < 60 * 200; i++) { S.step(g, 1 / 60, window.__bot(g)); g.events.length = 0; } });
+      // 停在店門口附近、背著果凍的時候截
+      await page.evaluate(() => { const S = window.Shop, g = window.__shop.game; for (let i = 0; i < 60 * 60; i++) { S.step(g, 1 / 60, window.__bot(g)); g.events.length = 0; if (g.hero.stack.length >= 7 && g.hero.y > 880 && g.hero.y < 1000) break; } });
+      await page.waitForTimeout(800);
+    },
+  },
 };
 
 (async () => {

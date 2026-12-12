@@ -20,4 +20,13 @@ window.ARCADE_GAMES = [
     status: 'play',
     cover: 'cat-guard/cover.jpg?v=2',
   },
+  {
+    slug: 'jelly-shop',
+    title: '果凍點心舖',
+    desc: '出門敲果凍史萊姆，把果凍做成布丁賣給小動物，賺金幣解鎖砲塔、幫手兔，把小店越開越大。',
+    tags: ['經營', '收集', '放置'],
+    color: '#ff8fb8',
+    status: 'play',
+    cover: 'jelly-shop/cover.jpg?v=1',
+  },
 ];

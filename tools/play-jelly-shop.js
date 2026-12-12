@@ -1,0 +1,62 @@
+// 果凍點心舖瀏覽器實測：手機 390x844。真的用手指拖曳搖桿走一段，再用機器人快轉幾分鐘，截圖、檢查存檔與主控台錯誤。
+// 用法：OUT=/tmp/shots node tools/play-jelly-shop.js [網址]
+const { chromium } = require(process.env.PLAYWRIGHT || '/Users/leon.lei/workspace/shadowCraft/frontend/node_modules/playwright');
+const OUT = (process.env.OUT || require('os').tmpdir()) + '/';
+const URL = process.argv[2] || 'file:///Users/leon.lei/workspace/mini-arcade/jelly-shop/index.html';
+const W = +(process.env.W || 390), H = +(process.env.H || 844);
+
+// 跟 tests/jelly-shop.test.js 一樣的機器人（在頁面裡跑）
+const BOT = `(function(){const S=window.Shop,M=S.MAP;window.__bot=function(g){const h=g.hero,cap=S.capOf(g);const jelly=h.stack.filter(s=>s==='jelly').length,pud=h.stack.filter(s=>s==='pudding').length;let t;const pad=S.visiblePads(g).find(p=>g.wallet>0&&g.wallet+(g.paid[p.id]||0)>=p.cost);
+if(pud>0)t=M.cIn;else if(pad)t=pad;else if(g.cashPile>=6)t=M.cash;else if(g.kitchenOut>=4&&h.stack.length<cap&&jelly===0)t=M.kOut;else if(jelly>=Math.min(cap,8)||(jelly>0&&Math.hypot(h.x-M.kIn.x,h.y-M.kIn.y)<40))t=M.kIn;else{const it=g.items.filter(i=>i.age>.4).sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y));const s=g.slimes.slice().sort((a,b)=>Math.hypot(a.x-h.x,a.y-h.y)-Math.hypot(b.x-h.x,b.y-h.y))[0];t=it[0]||s||M.kIn;}
+const inS=h.y>M.shop.y0,tS=t.y>M.shop.y0;if(inS!==tS&&Math.abs(h.x-450)>30)t={x:450,y:inS?M.shop.y0+30:M.shop.y0-30};else if(inS!==tS)t={x:450,y:t.y};const i2=h.y<M.fence2y,t2=t.y<M.fence2y;if(i2!==t2&&Math.abs(h.x-450)>30)t={x:450,y:i2?M.fence2y-30:M.fence2y+30};
+const dx=t.x-h.x,dy=t.y-h.y,d=Math.hypot(dx,dy);return d<6?{x:0,y:0}:{x:dx/d,y:dy/d};};})()`;
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on('console', m => { if (m.type() === 'error' || m.type() === 'warning') errs.push(m.type() + ': ' + m.text()); });
+  page.on('pageerror', e => errs.push('pageerror: ' + e.message));
+  await page.goto(URL);
+  await page.waitForSelector('#hud:not(.hidden)', { timeout: 15000 });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: OUT + '1-start.png' });
+
+  // 真的拖曳搖桿往上走 1.2 秒
+  const y0 = await page.evaluate(() => window.__shop.game.hero.y);
+  await page.mouse.move(W / 2, H * 0.7); await page.mouse.down();
+  await page.mouse.move(W / 2, H * 0.7 - 60, { steps: 5 });
+  await page.waitForTimeout(1200);
+  await page.screenshot({ path: OUT + '2-joystick.png' });
+  await page.mouse.up();
+  const y1 = await page.evaluate(() => window.__shop.game.hero.y);
+  console.log('joystick moved hero up by', Math.round(y0 - y1));
+
+  // 機器人快轉（直接跑邏輯，畫面照常畫）
+  await page.evaluate(BOT);
+  async function fastForward(sec) {
+    await page.evaluate(sec => { const S = window.Shop, g = window.__shop.game; for (let i = 0; i < sec * 60; i++) { S.step(g, 1 / 60, window.__bot(g)); g.events.length = 0; } }, sec);
+    await page.waitForTimeout(400);
+  }
+  await fastForward(45);
+  await page.screenshot({ path: OUT + '3-field.png' });
+  // 走到廚房前截一張
+  await fastForward(60);
+  await page.screenshot({ path: OUT + '4-shop.png' });
+  await fastForward(240);
+  await page.screenshot({ path: OUT + '5-later.png' });
+  const st = await page.evaluate(() => { const g = window.__shop.game; return { unlocked: Object.keys(g.unlocked), wallet: g.wallet, served: g.served, tutorial: g.tutorial }; });
+  console.log('after ~6 min', JSON.stringify(st));
+
+  // 存檔：存 → 重新載入 → 解鎖還在
+  await page.evaluate(() => window.__shop.persist(true));
+  await page.reload();
+  await page.waitForSelector('#hud:not(.hidden)', { timeout: 15000 });
+  const st2 = await page.evaluate(() => Object.keys(window.__shop.game.unlocked));
+  console.log('unlocked after reload', JSON.stringify(st2));
+  await page.tap('#btnMenu'); await page.waitForTimeout(300);
+  await page.screenshot({ path: OUT + '6-menu.png' });
+  console.log('console errors', errs.length ? errs : 'none');
+  await browser.close();
+})().catch(e => { console.error(e); process.exit(1); });

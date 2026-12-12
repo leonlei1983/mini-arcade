@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#a9dd8c">
+<title>果凍點心舖 · mini-arcade</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<div id="game">
+  <canvas id="view"></canvas>
+
+  <div id="hud" class="hidden">
+    <div class="hud-row">
+      <a class="chip icon" href="../" aria-label="回大廳">←</a>
+      <div class="chip coin" id="hudCoins">🪙 0</div>
+      <div class="chip" id="hudBag">背包 0/10</div>
+      <button class="chip icon" id="btnMenu" aria-label="選單">☰</button>
+    </div>
+    <div class="goal" id="goal"></div>
+  </div>
+
+  <div id="loading" class="screen"><div class="title-sm">載入中…</div></div>
+
+  <div id="menu" class="screen dim hidden">
+    <div class="panel">
+      <div class="panel-head"><b id="menuTitle">果凍點心舖</b><button class="chip icon" id="btnMenuClose" aria-label="關閉">✕</button></div>
+      <div class="stats" id="stats"></div>
+      <button class="btn ghost" id="btnMute">音效：開</button>
+      <p class="small">進度只存在這台裝置的瀏覽器。把進度碼存起來（貼到備忘錄），換手機或清除資料後可以貼回來。</p>
+      <textarea id="codeOut" readonly rows="3"></textarea>
+      <button class="btn primary" id="btnCopy">複製進度碼</button>
+      <textarea id="codeIn" rows="2" placeholder="從別的裝置帶進度：把進度碼貼在這裡"></textarea>
+      <button class="btn ghost" id="btnImport">匯入進度</button>
+      <div class="msg" id="codeMsg" role="status"></div>
+      <a class="btn ghost" href="../">回大廳</a>
+      <div class="build" id="build"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+</div>
+
+<script src="../shared/save.js?v=1"></script>
+<script src="js/theme.js?v=1"></script>
+<script src="js/sim.js?v=1"></script>
+<script src="js/art.js?v=1"></script>
+<script src="js/render.js?v=1"></script>
+<script src="js/audio.js?v=1"></script>
+<script src="js/main.js?v=1"></script>
+</body>
+</html>

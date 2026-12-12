@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>預覽牆：果凍點心舖 美術</title>
+<style>
+body{margin:0;padding:20px;background:#f2ebe1;font-family:-apple-system,"PingFang TC",sans-serif;color:#3a2c33}
+h1{margin:0 0 4px;font-size:22px}.lead{margin:0 0 12px;font-size:13px;line-height:1.6;max-width:1200px}
+h2{font-size:15px;margin:16px 0 6px}
+.grid{display:flex;flex-wrap:wrap;gap:10px}
+.sp{background:#fff;border-radius:12px;padding:6px 8px;font-size:11px}
+.sp b{font-size:12px}.sp .r{display:flex;gap:6px;align-items:flex-end;margin-top:4px;padding:4px;border-radius:8px}
+.sp .r img{display:block}
+#scene{display:block;border:6px solid #3a2c33;border-radius:18px;background:#fff}
+#pal{display:flex;gap:8px;flex-wrap:wrap}.sw{font-size:11px;text-align:center}.sw i{display:block;width:70px;height:28px;border-radius:8px;border:3px solid #3a2c33}
+</style></head><body>
+<h1>預覽牆：果凍點心舖（素材全覽）</h1>
+<p class="lead">每個 sprite 的每一格：上排是實際大小的 2 倍、下排是 1 倍（手機上的真實大小）。背景是遊戲地面色。最下面是小場景示意（放大 1.5 倍顯示）：圍欄左邊野地有史萊姆，圍欄內有廚房、櫃台、砲塔、主角背著 8 個果凍、3 位顧客排隊、金幣堆、虛線解鎖格。</p>
+<div id="pal"></div>
+<h2>全部 sprite</h2><div class="grid" id="grid"></div>
+<h2>小場景</h2><svg id="scene" width="1200" height="705" viewBox="0 0 800 470"></svg>
+<script src="../../jelly-shop/js/theme.js"></script>
+<script>
+const T = Shop.theme, url = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+document.getElementById('pal').innerHTML = Object.entries(T.colors).map(([k, c]) => `<div class="sw"><i style="background:${c}"></i>${k} ${c}</div>`).join('');
+const grid = document.getElementById('grid');
+for (const [k, sp] of Object.entries(T.sprites)) {
+  const [w, h] = sp.size, d = document.createElement('div'); d.className = 'sp';
+  const row = sc => `<div class="r" style="background:${k === 'slime1' || k === 'slime2' ? T.colors.field : T.colors.ground}">` + sp.frames.map(f => `<img src="${url(f)}" width="${w * sc}" height="${h * sc}">`).join('') + '</div>';
+  d.innerHTML = `<b>${k}</b> ${w}×${h}・${sp.frames.length} 格${row(2)}${row(1)}`;
+  grid.append(d);
+}
+// ---- 小場景（邏輯座標 800×470）----
+const C = T.colors;
+function put(key, fi, x, y, flip, sc = 1) {
+  const sp = T.sprites[key], w = sp.size[0] * sc, h = sp.size[1] * sc, X = x - sp.anchor[0] * w, Y = y - sp.anchor[1] * h;
+  return `<image href="${url(sp.frames[fi % sp.frames.length])}" x="${X}" y="${Y}" width="${w}" height="${h}" ${flip ? `transform="translate(${2 * x} 0) scale(-1 1)"` : ''}/>`;
+}
+const items = [];   // [y, svg] 依 y 排序（越下面越前面）
+const add = (y, s) => items.push([y, s]);
+let bg = `<rect width="800" height="470" fill="${C.field}"/>`;
+for (let i = 0; i < 26; i++) bg += `<path d="M${(i * 53) % 140 + 6} ${(i * 97) % 450 + 10} l3 -7 l3 7" fill="none" stroke="#7ab267" stroke-width="2.5" stroke-linecap="round"/>`;
+bg += `<rect x="150" y="0" width="650" height="470" fill="${C.grass}"/>`;
+bg += `<rect x="205" y="40" width="570" height="400" rx="26" fill="${C.ground}" stroke="#e8cfa6" stroke-width="4"/>`;
+bg += `<rect x="560" y="300" width="80" height="170" fill="${C.path}"/>`;
+for (let y = 310; y < 470; y += 26) bg += `<rect x="568" y="${y}" width="28" height="18" rx="5" fill="#fbe9cf"/><rect x="604" y="${y + 8}" width="28" height="18" rx="5" fill="#fbe9cf"/>`;
+// 圍欄（左邊一排）
+let fence = `<rect x="146" y="16" width="8" height="444" rx="3" fill="${C.fence}" stroke="#3a2c33" stroke-width="2.5"/>`;
+for (let y = 14; y < 460; y += 30) fence += `<rect x="141" y="${y}" width="18" height="24" rx="7" fill="${C.fence}" stroke="#3a2c33" stroke-width="2.5"/><path d="M145 ${y + 6} h10" stroke="#f6c08e" stroke-width="3" stroke-linecap="round"/>`;
+// 虛線解鎖格（金幣圖示＋數字點點）
+const lock = (x, y) => `<rect x="${x - 34}" y="${y - 24}" width="68" height="48" rx="10" fill="rgba(255,255,255,.35)" stroke="#3a2c33" stroke-width="3" stroke-dasharray="8 6"/>` + put('coin', 0, x, y + 4, false, 1.4);
+bg += lock(330, 380) + lock(250, 300);
+add(190, put('kitchen', 1, 330, 190));
+add(250, put('counter', 0, 600, 250));
+[[572, 0], [600, 0], [628, 0]].forEach(([x]) => add(251, put('pudding', 0, x, 214)));
+add(330, put('turret', 1, 190, 330));
+add(300, put('candy', 0, 128, 300));
+add(110, put('tree', 0, 730, 120)); add(95, put('tree', 0, 250, 95)); add(440, put('tree', 0, 760, 460));
+add(400, put('bush', 0, 700, 410)); add(150, put('bush', 0, 480, 80)); add(420, put('bush', 0, 230, 440));
+// 主角背 8 個果凍（疊在背後，頭後面往上）
+let stack = ''; for (let i = 0; i < 8; i++) stack += put('jelly', 0, 420, 300 - i * 13);
+add(320, stack + put('hero_walk', 0, 430, 320));
+// 幫手兔搬 3 個布丁
+let pst = ''; for (let i = 0; i < 3; i++) pst += put('pudding', 0, 504, 200 - i * 14);
+add(240, put('helper', 1, 506, 240) + pst);
+// 顧客排隊（面向櫃台：往上走，畫成朝左）
+add(300, put('customer1', 1, 600, 300)); add(345, put('customer2', 0, 602, 345)); add(390, put('customer3', 0, 598, 390));
+// 史萊姆（野地）
+add(110, put('slime1', 0, 60, 110)); add(214, put('slime1', 1, 118, 214)); add(300, put('slime2', 0, 70, 300, true)); add(400, put('slime1', 0, 40, 400)); add(450, put('slime2', 1, 110, 450, true));
+// 金幣堆
+const pile = (x, y, n) => { let s = ''; for (let i = 0; i < n; i++) s += put('coin', 0, x + (i % 2) * 2, y - i * 5); return s; };
+add(300, pile(680, 300, 6)); add(301, pile(700, 306, 3)); add(410, pile(460, 410, 4));
+add(215, put('hero_attack', 1, 50, 215));
+items.sort((a, b) => a[0] - b[0]);
+document.getElementById('scene').innerHTML = bg + fence + items.map(i => i[1]).join('');
+</script></body></html>
