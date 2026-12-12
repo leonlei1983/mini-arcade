@@ -24,6 +24,10 @@
       }
       for (let i = 0; i < 10; i++) deco.push({ key: 'bush', x: 100 + r() * 700, y: 345 + r() * 520 });
       for (let i = 0; i < 6; i++) deco.push({ key: 'tree', x: 100 + r() * 700, y: 40 + r() * 250 });
+      // 地圖外圍的樹林（鏡頭置中時看得到），讓邊界像森林而不是空地
+      for (let y = -300; y < M.h + 300; y += 70) for (const side of [-1, 1]) for (let j = 0; j < 3; j++)
+        deco.push({ key: r() < 0.7 ? 'tree' : 'bush', x: side < 0 ? -25 - j * 70 - r() * 30 : M.w + 25 + j * 70 + r() * 30, y: y + r() * 40 });
+      for (let x = -200; x < M.w + 200; x += 70) for (const yy of [-40, -110, M.h + 60, M.h + 130]) deco.push({ key: r() < 0.7 ? 'tree' : 'bush', x: x + r() * 30, y: yy + r() * 30 });
     })();
 
     // 底部安全區（iPhone 底部橫條）：CSS 變數讀不到 env()，用看不見的元素量
@@ -62,7 +66,7 @@
 
     // ---------- 地面 ----------
     function drawGround(g) {
-      ctx.fillStyle = C.field; ctx.fillRect(-200, -200, M.w + 400, M.h + 400);
+      ctx.fillStyle = C.field; ctx.fillRect(-900, -900, M.w + 1800, M.h + 1800);
       // 野地上的小草點
       ctx.fillStyle = 'rgba(58,44,51,.06)';
       for (let y = 0; y < M.h; y += 46) for (let x = (y / 46 % 2) * 23; x < M.w; x += 46) ctx.fillRect(x, y, 4, 4);
@@ -75,7 +79,7 @@
       ctx.fillStyle = C.path; rr(M.gate.x0 + 8, sh.y0 - 140, M.gate.x1 - M.gate.x0 - 16, 160, 18); ctx.fill();
       // 後山還沒開放：蓋一層霧
       if (!g.unlocked.field2) {
-        ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(-200, -200, M.w + 400, M.fence2y + 200);
+        ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(-900, -900, M.w + 1800, M.fence2y + 900);
         label('🔒 後山', M.w / 2, 140, 30);
       }
     }
@@ -153,7 +157,9 @@
       const lift = Math.min(H / k * 0.32, g.hero.stack.length * 8);
       cam.y += (g.hero.y - 60 - lift - cam.y) * Math.min(1, dt * 6);
       const vw = W / k, vh = H / k;
-      const cx = Math.max(vw / 2 - 60, Math.min(M.w - vw / 2 + 60, cam.x)), cy = Math.max(vh / 2 - 120, Math.min(M.h - vh / 2 + 60, cam.y));
+      // 鏡頭：center＝角色永遠在畫面中間（地圖外畫草地）；clamp＝到地圖邊就停（原本的）
+      const center = ui && ui.camCenter;
+      const cx = center ? cam.x : Math.max(vw / 2 - 60, Math.min(M.w - vw / 2 + 60, cam.x)), cy = center ? cam.y : Math.max(vh / 2 - 120, Math.min(M.h - vh / 2 + 60, cam.y));
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = C.field; ctx.fillRect(0, 0, W, H);
       ctx.translate(W / 2, H / 2); ctx.scale(k, k); ctx.translate(-cx, -cy);
@@ -243,12 +249,14 @@
       // 搖桿（畫面座標）
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const js = ui && ui.joy;
-      // 搖桿圓圈固定畫在畫面下方正中間（手指按哪裡都能控制，圓圈不擋手指附近的畫面）；操作方式不變
-      if (js && js.active) {
+      // 搖桿圓圈固定畫在畫面下方正中間。固定控制器模式：一直顯示（告訴玩家要按這裡）
+      const fj = ui && ui.fixedJoy;
+      if ((js && js.active) || fj) {
         const bx = W / 2, by = H - Math.max(18, safeBottom()) - 72;
-        ctx.globalAlpha = 0.45; ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+        const on = js && js.active;
+        ctx.globalAlpha = on ? 0.5 : 0.3; ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
         ctx.beginPath(); ctx.arc(bx, by, 52, 0, 7); ctx.fill(); ctx.stroke();
-        ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(bx + js.dx * 52, by + js.dy * 52, 24, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.globalAlpha = on ? 0.9 : 0.5; ctx.beginPath(); ctx.arc(bx + (on ? (js.kx || 0) : 0) * 52, by + (on ? (js.ky || 0) : 0) * 52, 24, 0, 7); ctx.fill(); ctx.stroke();
         ctx.globalAlpha = 1;
       }
     }
@@ -260,7 +268,7 @@
       if (e.type === 'sell') texts.push({ text: '+' + e.price, x: M.cash.x, y: M.cash.y - 50, size: 18, color: '#ffe066', life: 0.8 });
     }
 
-    return { render, resize, onEvent };
+    return { render, resize, onEvent, safeBottom };
   }
 
   S.createRenderer = createRenderer;

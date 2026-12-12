@@ -2,13 +2,13 @@
 (function () {
   'use strict';
   const S = window.Shop;
-  const BUILD = 'v7 · 2026-12-12';
+  const BUILD = 'v8 · 2026-12-12';
   const $ = id => document.getElementById(id);
 
   // ---------- 存檔 ----------
   const store = ArcadeSave.open({
     prefix: 'jelly-shop', version: 1,
-    defaults: () => ({ game: null, muted: false }),
+    defaults: () => ({ game: null, muted: false, control: 'fixed', camera: 'center' }),
     onExternalProgress: () => location.reload(),
   });
   const D = store.data;
@@ -25,22 +25,37 @@
   // ---------- 搖桿 ----------
   const joy = { active: false, id: null, ox: 0, oy: 0, dx: 0, dy: 0 };
   const keys = {};
+  // 兩種控制方式（選單可切換）：
+  //  fixed：固定控制器，只有按在畫面下方圓圈裡才算；拉超過圓圈，小圓點停在邊上（照樣全速）
+  //  float：原本的，按畫面任何地方都行，中心是按下去的位置
+  // 速度：圓心附近 12% 是死區，之後線性放大到 100%（通用的「放射狀死區」做法，邊界不會突然跳）
+  const JR = 52, DEAD = 0.12;
+  function joyBase() { const c = canvas.getBoundingClientRect(); return { x: c.width / 2, y: c.height - Math.max(18, renderer ? renderer.safeBottom() : 0) - 72 }; }
+  function setVec(vx, vy) {
+    const d = Math.hypot(vx, vy) / JR;
+    const mag = Math.max(0, Math.min(1, (d - DEAD) / (1 - DEAD)));
+    joy.kx = d > 1 ? vx / (d * JR) : vx / JR; joy.ky = d > 1 ? vy / (d * JR) : vy / JR;   // 小圓點位置（畫圖用）
+    if (mag <= 0) { joy.dx = joy.dy = 0; return; }
+    joy.dx = vx / (d * JR) * mag; joy.dy = vy / (d * JR) * mag;
+  }
   canvas.addEventListener('pointerdown', e => {
     audio.unlock();
     if (joy.active) return;
-    const r = canvas.getBoundingClientRect();
-    Object.assign(joy, { active: true, id: e.pointerId, ox: e.clientX - r.left, oy: e.clientY - r.top, dx: 0, dy: 0 });
+    const r = canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
+    if (D.control === 'fixed') {
+      const b = joyBase();
+      if (Math.hypot(px - b.x, py - b.y) > JR + 34) return;   // 不在圓圈附近：不算
+      Object.assign(joy, { active: true, id: e.pointerId, ox: b.x, oy: b.y });
+    } else Object.assign(joy, { active: true, id: e.pointerId, ox: px, oy: py });
+    setVec(px - joy.ox, py - joy.oy);
     canvas.setPointerCapture(e.pointerId);
   });
   canvas.addEventListener('pointermove', e => {
     if (!joy.active || e.pointerId !== joy.id) return;
     const r = canvas.getBoundingClientRect();
-    let dx = (e.clientX - r.left - joy.ox) / 52, dy = (e.clientY - r.top - joy.oy) / 52;
-    const m = Math.hypot(dx, dy);
-    if (m > 1) { dx /= m; dy /= m; }
-    joy.dx = dx; joy.dy = dy;
+    setVec(e.clientX - r.left - joy.ox, e.clientY - r.top - joy.oy);
   });
-  const endJoy = e => { if (e.pointerId === joy.id) { joy.active = false; joy.dx = joy.dy = 0; } };
+  const endJoy = e => { if (e.pointerId === joy.id) { joy.active = false; joy.dx = joy.dy = joy.kx = joy.ky = 0; } };
   canvas.addEventListener('pointerup', endJoy);
   canvas.addEventListener('pointercancel', endJoy);
   const KEYMAP = { ArrowLeft: 'l', a: 'l', ArrowRight: 'r', d: 'r', ArrowUp: 'u', w: 'u', ArrowDown: 'd', s: 'd' };
@@ -60,10 +75,17 @@
     const n = Object.keys(game.unlocked).length, lv = Object.values(game.levels).reduce((a, b) => a + b, 0);
     $('stats').innerHTML = `解鎖 <b>${n}</b> / ${S.PADS.length}　打倒史萊姆 <b>${game.killed}</b><br>賣出布丁 <b>${game.served}</b>　每個 <b>${S.priceOf(game)}</b> 金幣` + (lv ? '<br>續玩升級 <b>' + lv + '</b> 次' : '');
     $('btnMute').textContent = D.muted ? '音效：關' : '音效：開';
+    renderSettings();
     $('codeOut').value = store.exportCode(); $('codeIn').value = ''; $('codeMsg').textContent = '';
     $('btnReset').classList.remove('armed'); $('btnReset').textContent = '重新開始';
     $('menu').classList.remove('hidden');
   }
+  function renderSettings() {
+    $('btnControl').textContent = D.control === 'fixed' ? '控制：固定在下方圓圈' : '控制：按畫面任何地方';
+    $('btnCamera').textContent = D.camera === 'center' ? '鏡頭：角色永遠在中間' : '鏡頭：到地圖邊會停住';
+  }
+  $('btnControl').onclick = () => { D.control = D.control === 'fixed' ? 'float' : 'fixed'; store.save({ progress: false }); renderSettings(); };
+  $('btnCamera').onclick = () => { D.camera = D.camera === 'center' ? 'clamp' : 'center'; store.save({ progress: false }); renderSettings(); };
   $('btnMenu').onclick = () => { audio.play.click(); openMenu(); };
   $('btnMenuClose').onclick = () => $('menu').classList.add('hidden');
   $('btnMute').onclick = () => { D.muted = !D.muted; audio.setMuted(D.muted); store.save({ progress: false }); $('btnMute').textContent = D.muted ? '音效：關' : '音效：開'; };
@@ -120,7 +142,7 @@
     if (gt !== lastGoal) { $('goal').textContent = gt; lastGoal = gt; }
     $('hudCoins').textContent = '🪙 ' + game.wallet;
     $('hudBag').textContent = `背包 ${game.hero.stack.length}/${S.capOf(game)}`;
-    renderer.render(game, dt, clock, { goal, joy });
+    renderer.render(game, dt, clock, { goal, joy, fixedJoy: D.control === 'fixed' ? joyBase() : null, camCenter: D.camera === 'center' });
   }
   window.addEventListener('resize', () => renderer && renderer.resize());
 
@@ -133,6 +155,6 @@
   }).catch(err => { console.error(err); $('loading').innerHTML = '<div class="title-sm">載入失敗，請重新整理</div>'; });
 
   // 給測試用
-  window.__shop = { get game() { return game; }, store, input: () => input(), setJoy(x, y) { joy.dx = x; joy.dy = y; }, persist,
+  window.__shop = { get game() { return game; }, store, input: () => input(), setJoy(x, y) { joy.dx = x; joy.dy = y; }, setControl(c, cam) { D.control = c; if (cam) D.camera = cam; }, persist,
     load(sv) { game = S.createGame(sv, 1); } };
 })();
