@@ -21,19 +21,27 @@
   // 可以解鎖的東西（依順序出現；同時最多顯示 2 個）
   const PADS = [
     { id: 'turret1', name: '糖果砲塔', cost: 15, x: 300, y: 995, build: { kind: 'turret', x: 300, y: 905 } },
-    { id: 'bag1', name: '大背包', cost: 25, x: 160, y: 1300, desc: '可以多背 10 個' },
-    { id: 'oven', name: '第二個烤爐', cost: 40, x: 140, y: 1050, desc: '廚房做得更快' },
-    { id: 'helper1', name: '幫手兔', cost: 60, x: 450, y: 1420, desc: '自動把布丁搬到櫃台' },
-    { id: 'turret2', name: '糖果砲塔', cost: 80, x: 600, y: 995, build: { kind: 'turret', x: 600, y: 905 } },
-    { id: 'price', name: '布丁升級', cost: 100, x: 760, y: 1300, desc: '每個布丁多賺 1 金幣' },
-    { id: 'field2', name: '開放後山', cost: 120, x: 450, y: 372, desc: '大史萊姆，掉更多果凍' },
-    { id: 'bag2', name: '超大背包', cost: 150, x: 160, y: 1400, desc: '再多背 15 個' },
-    { id: 'helper2', name: '第二隻幫手兔', cost: 170, x: 300, y: 1420 },
-    { id: 'turret3', name: '後山砲塔', cost: 200, x: 450, y: 250, build: { kind: 'turret', x: 450, y: 200 }, need: 'field2' },
+    { id: 'bag1', name: '大背包', cost: 30, x: 160, y: 1300, desc: '可以多背 10 個' },
+    { id: 'oven', name: '第二個烤爐', cost: 50, x: 140, y: 1050, desc: '廚房做得更快' },
+    { id: 'helper1', name: '幫手兔', cost: 90, x: 450, y: 1420, desc: '自動把布丁搬到櫃台' },
+    { id: 'turret2', name: '糖果砲塔', cost: 110, x: 600, y: 995, build: { kind: 'turret', x: 600, y: 905 } },
+    { id: 'price', name: '布丁升級', cost: 160, x: 760, y: 1300, desc: '每個布丁多賺 1 金幣' },
+    { id: 'field2', name: '開放後山', cost: 200, x: 450, y: 372, desc: '大史萊姆，掉更多果凍' },
+    { id: 'bag2', name: '超大背包', cost: 240, x: 160, y: 1400, desc: '再多背 15 個' },
+    { id: 'helper2', name: '第二隻幫手兔', cost: 290, x: 300, y: 1420 },
+    { id: 'turret3', name: '後山砲塔', cost: 350, x: 450, y: 250, build: { kind: 'turret', x: 450, y: 200 }, need: 'field2' },
   ];
 
-  const HERO_SPEED = 260, ATTACK_R = 74, ATTACK_CD = 0.42, MAGNET_R = 95, PAD_R = 44;
-  const SLIME = { slime1: { hp: 3, drop: [2, 3], speed: 26 }, slime2: { hp: 7, drop: [4, 6], speed: 20 } };
+  // 全部解鎖後：可以一直升級的格子（續玩用），價格每級 ×1.5
+  const REPEAT = [
+    { id: 'rep_price', name: '布丁漲價', base: 180, x: 760, y: 1300, desc: '每個布丁多賺 1 金幣' },
+    { id: 'rep_bag', name: '背包加大', base: 150, x: 160, y: 1300, desc: '可以多背 5 個' },
+    { id: 'rep_turret', name: '砲塔加速', base: 170, x: 450, y: 1420, desc: '砲塔射得更快' },
+  ];
+  const repCost = (g, r) => Math.round(r.base * Math.pow(1.5, g.levels[r.id] || 0));
+
+  const HERO_SPEED = 340, ATTACK_R = 92, ATTACK_CD = 0.22, MAGNET_R = 140, PAD_R = 48;
+  const SLIME = { slime1: { hp: 3, drop: [2, 3], speed: 30 }, slime2: { hp: 6, drop: [4, 6], speed: 24 } };
 
   function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
   const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
@@ -47,12 +55,13 @@
       wallet: 0, kitchenIn: 0, kitchenOut: 0, cookT: 0, shelf: 0, cashPile: 0,
       paid: {}, unlocked: {}, slimes: [], items: [], bullets: [], customers: [], helpers: [], turrets: [],
       spawnT: 0, custT: 0, served: 0, killed: 0, flying: [],
-      xferT: 0, tutorial: 0,
+      xferT: 0, tutorial: 0, levels: {},
     };
     // 讀存檔（只讀需要的欄位）
     for (const k of ['wallet', 'kitchenIn', 'kitchenOut', 'shelf', 'cashPile', 'served', 'killed', 'tutorial']) if (typeof sv[k] === 'number') g[k] = sv[k];
     if (sv.paid) g.paid = Object.assign({}, sv.paid);
     if (sv.unlocked) g.unlocked = Object.assign({}, sv.unlocked);
+    if (sv.levels) g.levels = Object.assign({}, sv.levels);
     if (sv.hero && typeof sv.hero.x === 'number') { g.hero.x = sv.hero.x; g.hero.y = sv.hero.y; }
     if (Array.isArray(sv.stack)) g.hero.stack = sv.stack.filter(s => s === 'jelly' || s === 'pudding').slice(0, 60);
     for (const id of Object.keys(g.unlocked)) applyUnlock(g, id, true);
@@ -61,11 +70,17 @@
   }
 
   // ---------- 解鎖 ----------
-  const capOf = g => 10 + (g.unlocked.bag1 ? 10 : 0) + (g.unlocked.bag2 ? 15 : 0);
-  const priceOf = g => 2 + (g.unlocked.price ? 1 : 0);
-  const cookTime = g => g.unlocked.oven ? 0.6 : 1.2;
+  const capOf = g => 10 + (g.unlocked.bag1 ? 10 : 0) + (g.unlocked.bag2 ? 15 : 0) + 5 * (g.levels.rep_bag || 0);
+  const priceOf = g => 2 + (g.unlocked.price ? 1 : 0) + (g.levels.rep_price || 0);
+  const cookTime = g => g.unlocked.oven ? 0.18 : 0.4;
 
   function applyUnlock(g, id, silent) {
+    const r = REPEAT.find(r => r.id === id);
+    if (r) {
+      g.levels[id] = (g.levels[id] || 0) + 1; g.paid[id] = 0;
+      if (!silent) g.events.push({ type: 'unlock', id, x: r.x, y: r.y, name: r.name + ' Lv.' + g.levels[id] });
+      return;
+    }
     const p = PADS.find(p => p.id === id);
     if (!p) return;
     g.unlocked[id] = true;
@@ -84,6 +99,8 @@
       out.push(p);
       if (out.length >= 2) break;
     }
+    // 主線都解鎖完 → 續玩：三個無限升級格
+    if (!out.length && PADS.every(p => g.unlocked[p.id])) for (const r of REPEAT) out.push({ id: r.id, name: r.name + ' Lv.' + ((g.levels[r.id] || 0) + 1), cost: repCost(g, r), x: r.x, y: r.y, desc: r.desc, repeat: true });
     return out;
   }
 
@@ -169,10 +186,10 @@
       if (d > 3) { const sp = SLIME[s.kind].speed; s.x += dx / d * sp * dt; s.y += dy / d * sp * dt; s.dir = dx >= 0 ? 1 : -1; }
     }
     g.spawnT += dt;
-    if (g.spawnT > 1.6) {
+    if (g.spawnT > 0.7) {
       g.spawnT = 0;
-      if (g.slimes.filter(s => s.field === 'field1').length < 7) spawnSlime(g, 'field1');
-      if (g.unlocked.field2 && g.slimes.filter(s => s.field === 'field2').length < 5) spawnSlime(g, 'field2');
+      if (g.slimes.filter(s => s.field === 'field1').length < 10) spawnSlime(g, 'field1');
+      if (g.unlocked.field2 && g.slimes.filter(s => s.field === 'field2').length < 7) spawnSlime(g, 'field2');
     }
 
     // 砲塔
@@ -181,7 +198,7 @@
       if (t.cd <= 0) {
         let best = null, bd = 270;
         for (const s of g.slimes) { const d = dist(t, s); if (d < bd) { bd = d; best = s; } }
-        if (best) { t.cd = 0.75; t.fire = 0.15; g.bullets.push({ x: t.x, y: t.y - 50, target: best, life: 2 }); g.events.push({ type: 'shoot', x: t.x, y: t.y }); }
+        if (best) { t.cd = 0.4 * Math.pow(0.85, g.levels.rep_turret || 0); t.fire = 0.15; g.bullets.push({ x: t.x, y: t.y - 50, target: best, life: 2 }); g.events.push({ type: 'shoot', x: t.x, y: t.y }); }
       }
     }
     for (let i = g.bullets.length - 1; i >= 0; i--) {
@@ -189,14 +206,14 @@
       if (!g.slimes.includes(b.target) || b.life <= 0) { g.bullets.splice(i, 1); continue; }
       const dx = b.target.x - b.x, dy = b.target.y - 14 - b.y, d = Math.hypot(dx, dy);
       if (d < 14) { hitSlime(g, b.target, 1); g.bullets.splice(i, 1); continue; }
-      b.x += dx / d * 420 * dt; b.y += dy / d * 420 * dt;
+      b.x += dx / d * 620 * dt; b.y += dy / d * 620 * dt;
     }
 
     // 地上的果凍：先彈一下落地，靠近就飛到背上
     for (let i = g.items.length - 1; i >= 0; i--) {
       const it = g.items[i]; it.age += dt;
       if (it.z > 0 || it.vz > 0) { it.vz -= 600 * dt; it.z = Math.max(0, it.z + it.vz * dt); if (it.z === 0) it.vz = 0; }
-      if (it.age > 0.35 && h.stack.length < cap && dist(it, h) < MAGNET_R) {
+      if (it.age > 0.2 && h.stack.length < cap && dist(it, h) < MAGNET_R) {
         g.items.splice(i, 1); h.stack.push(it.kind);
         g.flying.push({ kind: it.kind, x: it.x, y: it.y - it.z, to: 'hero', t: 0 });
         g.events.push({ type: 'pick' });
@@ -225,13 +242,13 @@
       if (!did) for (const p of visiblePads(g)) {
         if (!on(p) || g.wallet <= 0) continue;
         const left = p.cost - (g.paid[p.id] || 0);
-        const n = Math.min(g.wallet, left, Math.max(1, Math.ceil(p.cost / 30)));
+        const n = Math.min(g.wallet, left, Math.max(1, Math.ceil(p.cost / 18)));
         g.wallet -= n; g.paid[p.id] = (g.paid[p.id] || 0) + n; did = true;
         g.flying.push({ kind: 'coin', from: 'hero', toXY: p, t: 0 }); g.events.push({ type: 'pay' });
         if (g.paid[p.id] >= p.cost) applyUnlock(g, p.id);
         break;
       }
-      g.xferT = did ? 0.07 : 0;
+      g.xferT = did ? 0.035 : 0;
     }
 
     // 廚房
@@ -245,11 +262,11 @@
       const tgt = hp.mode === 'toKitchen' ? MAP.kOut : MAP.cIn;
       const dx = tgt.x - hp.x, dy = tgt.y - hp.y, d = Math.hypot(dx, dy);
       hp.moving = d > 8;
-      if (hp.moving) { hp.x += dx / d * 160 * dt; hp.y += dy / d * 160 * dt; if (Math.abs(dx) > 2) hp.dir = dx > 0 ? 1 : -1; }
+      if (hp.moving) { hp.x += dx / d * 240 * dt; hp.y += dy / d * 240 * dt; if (Math.abs(dx) > 2) hp.dir = dx > 0 ? 1 : -1; }
       else {
         hp.t = (hp.t || 0) - dt;
         if (hp.t > 0) continue;
-        hp.t = 0.15;
+        hp.t = 0.06;
         if (hp.mode === 'toKitchen') { if (g.kitchenOut > 0 && hp.stack.length < 6) { g.kitchenOut--; hp.stack.push('pudding'); } else if (hp.stack.length) hp.mode = 'toCounter'; }
         else { if (hp.stack.length && g.shelf < 40) { hp.stack.pop(); g.shelf++; } else if (!hp.stack.length) hp.mode = 'toKitchen'; }
       }
@@ -258,17 +275,17 @@
     // 顧客：排隊、買布丁、付錢、離開
     g.custT -= dt;
     const waiting = g.customers.filter(c => c.state !== 'leave');
-    if (g.custT <= 0 && waiting.length < 6) { g.custT = 2.2 + g.rand() * 1.5; g.customers.push({ x: MAP.spawn.x, y: MAP.spawn.y, kind: 1 + Math.floor(g.rand() * 3), want: 1 + Math.floor(g.rand() * 3), got: 0, state: 'walk', dir: -1, t: 0 }); }
+    if (g.custT <= 0 && waiting.length < 8) { g.custT = 0.8 + g.rand() * 0.7; g.customers.push({ x: MAP.spawn.x, y: MAP.spawn.y, kind: 1 + Math.floor(g.rand() * 3), want: 1 + Math.floor(g.rand() * 3), got: 0, state: 'walk', dir: -1, t: 0 }); }
     let slot = 0;
     for (const c of g.customers) {
-      if (c.state === 'leave') { const dx = MAP.exit.x + 120 - c.x, dy = MAP.exit.y - c.y, d = Math.hypot(dx, dy); c.x += dx / d * 110 * dt; c.y += dy / d * 110 * dt; c.dir = dx > 0 ? 1 : -1; continue; }
+      if (c.state === 'leave') { const dx = MAP.exit.x + 120 - c.x, dy = MAP.exit.y - c.y, d = Math.hypot(dx, dy); c.x += dx / d * 200 * dt; c.y += dy / d * 200 * dt; c.dir = dx > 0 ? 1 : -1; continue; }
       const tx = MAP.queue.x, ty = MAP.queue.y + slot * MAP.queue.dy;
       const dx = tx - c.x, dy = ty - c.y, d = Math.hypot(dx, dy);
       c.moving = d > 4;
-      if (c.moving) { c.x += dx / d * Math.min(d / dt, 110) * dt; c.y += dy / d * Math.min(d / dt, 110) * dt; if (Math.abs(dx) > 1) c.dir = dx > 0 ? 1 : -1; }
+      if (c.moving) { c.x += dx / d * Math.min(d / dt, 200) * dt; c.y += dy / d * Math.min(d / dt, 200) * dt; if (Math.abs(dx) > 1) c.dir = dx > 0 ? 1 : -1; }
       if (slot === 0 && !c.moving) {
         c.t += dt;
-        if (c.t > 0.45 && g.shelf > 0) {
+        if (c.t > 0.15 && g.shelf > 0) {
           c.t = 0; g.shelf--; c.got++;
           g.cashPile += priceOf(g); g.served++;
           g.flying.push({ kind: 'pudding', x: MAP.counter.x, y: MAP.counter.y - 40, toXY: c, t: 0 });
@@ -281,7 +298,7 @@
     g.customers = g.customers.filter(c => c.y < MAP.exit.y);
 
     // 飛行動畫（純視覺）
-    for (let i = g.flying.length - 1; i >= 0; i--) { g.flying[i].t += dt * 4; if (g.flying[i].t >= 1) g.flying.splice(i, 1); }
+    for (let i = g.flying.length - 1; i >= 0; i--) { g.flying[i].t += dt * 6; if (g.flying[i].t >= 1) g.flying.splice(i, 1); }
 
     // 教學進度：0 打史萊姆 → 1 放進廚房 → 2 拿布丁去櫃台 → 3 撿金幣 → 4 解鎖
     if (g.tutorial === 0 && h.stack.includes('jelly')) g.tutorial = 1;
@@ -304,9 +321,9 @@
 
   function serialize(g) {
     return { wallet: g.wallet, kitchenIn: g.kitchenIn, kitchenOut: g.kitchenOut, shelf: g.shelf, cashPile: g.cashPile, served: g.served, killed: g.killed, tutorial: g.tutorial,
-      paid: g.paid, unlocked: g.unlocked, hero: { x: Math.round(g.hero.x), y: Math.round(g.hero.y) }, stack: g.hero.stack.slice() };
+      paid: g.paid, unlocked: g.unlocked, levels: g.levels, hero: { x: Math.round(g.hero.x), y: Math.round(g.hero.y) }, stack: g.hero.stack.slice() };
   }
 
-  S.MAP = MAP; S.PADS = PADS; S.PAD_R = PAD_R;
+  S.MAP = MAP; S.PADS = PADS; S.REPEAT = REPEAT; S.PAD_R = PAD_R;
   S.createGame = create; S.step = step; S.goal = goal; S.visiblePads = visiblePads; S.serialize = serialize; S.capOf = capOf; S.priceOf = priceOf;
 })(typeof window !== 'undefined' ? window : globalThis);

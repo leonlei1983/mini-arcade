@@ -48,6 +48,13 @@ for (const p of S.PADS) assert.ok(times[p.id], `沒解鎖到 ${p.id}`);
 const total = Math.max(...Object.values(times));
 assert.ok(total > 8 * 60 && total < 40 * 60, `全部解鎖要 8～40 分鐘，現在 ${Math.round(total / 60)} 分`);
 
+// 續玩：全部解鎖後出現無限升級格，再玩 5 分鐘要升級到幾次
+assert.strictEqual(S.visiblePads(g).length, 3, '全部解鎖後要出現 3 個續玩升級格');
+for (let i = 0; i < 30 * 60 * 5; i++) { S.step(g, DT, bot(g)); g.events.length = 0; }
+const lv = Object.values(g.levels).reduce((a, b) => a + b, 0);
+console.log('  續玩 5 分鐘升級', JSON.stringify(g.levels));
+assert.ok(lv >= 2, '續玩 5 分鐘至少要升級 2 次');
+
 // 存檔讀回
 const sv = JSON.parse(JSON.stringify(S.serialize(g)));
 const g2 = S.createGame(sv, 9);

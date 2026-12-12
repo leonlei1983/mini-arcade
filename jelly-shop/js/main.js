@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const S = window.Shop;
-  const BUILD = 'v2 · 2026-12-12';
+  const BUILD = 'v3 · 2026-12-12';
   const $ = id => document.getElementById(id);
 
   // ---------- 存檔 ----------
@@ -57,8 +57,8 @@
   function openMenu() {
     persist(true);
     $('menuTitle').textContent = theme.name || '果凍點心舖';
-    const n = Object.keys(game.unlocked).length;
-    $('stats').innerHTML = `解鎖 <b>${n}</b> / ${S.PADS.length}　打倒史萊姆 <b>${game.killed}</b><br>賣出布丁 <b>${game.served}</b>　每個 <b>${S.priceOf(game)}</b> 金幣`;
+    const n = Object.keys(game.unlocked).length, lv = Object.values(game.levels).reduce((a, b) => a + b, 0);
+    $('stats').innerHTML = `解鎖 <b>${n}</b> / ${S.PADS.length}　打倒史萊姆 <b>${game.killed}</b><br>賣出布丁 <b>${game.served}</b>　每個 <b>${S.priceOf(game)}</b> 金幣` + (lv ? '<br>續玩升級 <b>' + lv + '</b> 次' : '');
     $('btnMute').textContent = D.muted ? '音效：關' : '音效：開';
     $('codeOut').value = store.exportCode(); $('codeIn').value = ''; $('codeMsg').textContent = '';
     $('menu').classList.remove('hidden');
@@ -95,7 +95,7 @@
       S.step(game, 1 / 60, inp);
       for (const e of game.events) {
         audio.onEvent(e); renderer.onEvent(e);
-        if (e.type === 'unlock') { persist(true); if (S.PADS.find(p => p.id === e.id && p.desc)) toast(S.PADS.find(p => p.id === e.id).desc); }
+        if (e.type === 'unlock') { persist(true); const p = S.PADS.concat(S.REPEAT).find(p => p.id === e.id); if (p && p.desc) toast(p.desc); if (e.id === 'turret3') setTimeout(() => toast('主線全部解鎖！接下來可以一直升級'), 1900); }
       }
       game.events.length = 0;
     }
