@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const R = window.Runner;
-  const BUILD = 'v2 · 2026-12-12';
+  const BUILD = 'v3 · 2026-12-12';
   const $ = id => document.getElementById(id);
 
   // ---------- 存檔 ----------
@@ -79,7 +79,7 @@
     if (!art) return;
     const fr = art.allyFront.frames;
     const blink = (t % 3.6) > 3.45;
-    const img = blink ? fr[4] : fr[Math.floor(t * 4) % 4];
+    const img = blink ? fr[4] : fr[Math.abs(Math.floor(t * 4)) % 4];
     heroCtx.clearRect(0, 0, 220, 220);
     const sq = 1 + Math.sin(t * 3) * 0.03;
     heroCtx.save();
@@ -243,7 +243,13 @@
   // ---------- 主迴圈 ----------
   let lastT = performance.now(), clock = 0;
   function frame(now) {
-    const dt = Math.min(0.05, (now - lastT) / 1000);
+    requestAnimationFrame(frame);   // 先排下一幀：就算這一幀出錯，遊戲也不會整個停住
+    try { tick(now); } catch (err) { console.error(err); }
+  }
+
+  function tick(now) {
+    // 第一幀的時間戳可能比載入時記下的還早 → dt 會是負的，要擋掉（不然索引變負、整個迴圈停掉）
+    const dt = Math.max(0, Math.min(0.05, (now - lastT) / 1000));
     lastT = now; clock += dt;
     if (renderer) {
       if (playing && state) {
@@ -275,7 +281,6 @@
         drawHero(clock);
       }
     }
-    requestAnimationFrame(frame);
   }
 
   function updateHud() {

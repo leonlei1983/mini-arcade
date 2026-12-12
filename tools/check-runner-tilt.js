@@ -33,7 +33,9 @@ const assert = require('assert');
   await page.waitForTimeout(200);
   assert.ok((await page.textContent('#btnControl')).includes('傾斜'));
   await page.tap('#btnStart');
-  const fire = g => page.evaluate(g => window.dispatchEvent(Object.assign(new Event('deviceorientation'), { alpha: 0, beta: 40, gamma: g })), g);
+  // 用 Chrome 的感測器覆寫（https 下瀏覽器會送真的感測值，自己 dispatch 的假事件會被蓋掉）
+  const cdp = await ctx.newCDPSession(page);
+  const fire = g => cdp.send('DeviceOrientation.setDeviceOrientationOverride', { alpha: 0, beta: 40, gamma: g });
   await fire(5); await page.waitForTimeout(400);           // 開始的角度（5 度）當正中間
   for (let i = 0; i < 10; i++) { await fire(5 + 25); await page.waitForTimeout(60); }
   const right = await page.evaluate(() => window.__runner.state.squad.x);
