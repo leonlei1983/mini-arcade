@@ -1,6 +1,6 @@
 # mini-arcade 小遊戲大廳
 
-把看到的有趣玩法做成網頁版原創小遊戲，收在同一個大廳。純靜態網頁，預計放 GitHub Pages（`leonlei1983.github.io/mini-arcade/`）。
+把看到的有趣玩法做成網頁版原創小遊戲，收在同一個大廳。純靜態網頁，放在 GitHub Pages：https://leonlei1983.github.io/mini-arcade/。
 
 ## 怎麼跑（本機）
 ```bash

@@ -21,4 +21,4 @@ description: Use when working in mini-arcade (小遊戲大廳) — adding a new 
 - 進度碼 `exportCode()` / `importCode()`；`needsBackupReminder()` 為真時在遊戲內提醒備份。
 
 ## 部署
-GitHub Pages（還沒建 repo）。建 repo、推送、開 Pages 都先問使用者。
+GitHub Pages：main 分支根目錄 → https://leonlei1983.github.io/mini-arcade/ 。推送後約 1 分鐘更新，`gh api repos/leonlei1983/mini-arcade/pages -q .status` 看到 built 再用 curl 確認。repo 是公開的：推送前確認沒有金鑰、廣告素材（refs/ 已排除）。

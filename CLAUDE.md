@@ -1,6 +1,6 @@
 # mini-arcade
 
-使用者的小遊戲大廳：使用者分享看到的遊戲玩法（多半是手機廣告），這裡做成網頁版**原創**小遊戲放進大廳。ProjectMind 專案 `mini-arcade`（Key `MINI-ARCADE`）；GitHub repo 還沒建（預計公開 repo `leonlei1983/mini-arcade` + GitHub Pages，**建 repo、第一次推送前先問使用者**）。操作知識看 skill `mini-arcade-ops`。
+使用者的小遊戲大廳：使用者分享看到的遊戲玩法（多半是手機廣告），這裡做成網頁版**原創**小遊戲放進大廳。ProjectMind 專案 `mini-arcade`（Key `MINI-ARCADE`）；GitHub 公開 repo `leonlei1983/mini-arcade`，GitHub Pages 網址 https://leonlei1983.github.io/mini-arcade/ （main 分支根目錄；使用者 12-12 同意建立並推送）。操作知識看 skill `mini-arcade-ops`。
 
 ## 何時開 Task
 - 大改動（新遊戲、新功能、跨多檔、一次做不完）動工前 `pm task add` 並 `pm now <ref>`；小改動直接做、累積後回溯建 Task；問答、查狀態不用開。
