@@ -23,23 +23,7 @@ const dx=t.x-h.x,dy=t.y-h.y,d=Math.hypot(dx,dy);return d<6?{x:0,y:0}:{x:dx/d,y:d
   await page.waitForTimeout(500);
   await page.screenshot({ path: OUT + '1-start.png' });
 
-  // 預設＝固定控制器（畫面下方圓圈）＋鏡頭置中
-  const pos = () => page.evaluate(() => ({ x: window.__shop.game.hero.x, y: window.__shop.game.hero.y }));
-  const BX = W / 2, BY = H - 90;
-  let q0 = await pos();
-  await page.mouse.move(W / 2, H * 0.4); await page.mouse.down();          // 按在圓圈外：不能動
-  await page.mouse.move(W / 2 - 60, H * 0.4, { steps: 4 }); await page.waitForTimeout(400); await page.mouse.up();
-  let q1 = await pos();
-  console.log('fixed: drag outside circle moved', Math.round(Math.hypot(q1.x - q0.x, q1.y - q0.y)), '(要 0)');
-  q0 = q1;
-  await page.mouse.move(BX, BY); await page.mouse.down();                   // 圓圈裡往左拉超過圓圈：全速、不會停
-  await page.mouse.move(BX - 150, BY, { steps: 6 }); const tf = Date.now(); await page.waitForTimeout(500);
-  q1 = await pos(); await page.mouse.up();
-  console.log('fixed: drag past circle speed', Math.round(Math.abs(q1.x - q0.x) / ((Date.now() - tf) / 1000)));
-  await page.waitForTimeout(200);
-  await page.evaluate(() => window.__shop.setControl('float'));
-
-  // 真的拖曳搖桿往上走 1.2 秒（float 模式）
+  // 真的拖曳搖桿往上走 1.2 秒
   const y0 = await page.evaluate(() => window.__shop.game.hero.y);
   await page.mouse.move(W / 2, H * 0.7); await page.mouse.down();
   await page.mouse.move(W / 2, H * 0.7 - 60, { steps: 5 });
@@ -65,11 +49,11 @@ const dx=t.x-h.x,dy=t.y-h.y,d=Math.hypot(dx,dy);return d<6?{x:0,y:0}:{x:dx/d,y:d
   await page.mouse.move(W / 2 + 100, H * 0.75, { steps: 6 });   // 往右拉很遠
   await page.waitForTimeout(200);
   const xa = await page.evaluate(() => window.__shop.game.hero.x);
-  await page.mouse.move(W / 2 + 50, H * 0.75, { steps: 2 });    // 手指往回 50px
+  await page.mouse.move(W / 2 + 20, H * 0.75, { steps: 2 });    // 手指往回 80px
   await page.waitForTimeout(300);
   const xb = await page.evaluate(() => window.__shop.game.hero.x);
   await page.mouse.up();
-  console.log('reverse after 50px back: hero moved', Math.round(xb - xa), '(負的＝已經往左)');
+  console.log('reverse after 80px back: hero moved', Math.round(xb - xa), '(負的＝圈跟著手指走、立刻反向)');
 
   // 機器人快轉（直接跑邏輯，畫面照常畫）
   await page.evaluate(BOT);

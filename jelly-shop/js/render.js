@@ -158,8 +158,7 @@
       cam.y += (g.hero.y - 60 - cam.y) * Math.min(1, dt * 6);
       const vw = W / k, vh = H / k;
       // 鏡頭：center＝角色永遠在畫面中間（地圖外畫草地）；clamp＝到地圖邊就停（原本的）
-      const center = ui && ui.camCenter;
-      const cx = center ? cam.x : Math.max(vw / 2 - 60, Math.min(M.w - vw / 2 + 60, cam.x)), cy = center ? cam.y : Math.max(vh / 2 - 120, Math.min(M.h - vh / 2 + 60, cam.y));
+      const cx = cam.x, cy = cam.y;   // 人物永遠在中間（使用者定案），地圖外畫草地與樹林
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.fillStyle = C.field; ctx.fillRect(0, 0, W, H);
       ctx.translate(W / 2, H / 2); ctx.scale(k, k); ctx.translate(-cx, -cy);
@@ -249,14 +248,11 @@
       // 搖桿（畫面座標）
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const js = ui && ui.joy;
-      // 搖桿圓圈固定畫在畫面下方正中間。固定控制器模式：一直顯示（告訴玩家要按這裡）
-      const fj = ui && ui.fixedJoy;
-      if ((js && js.active) || fj) {
-        const bx = W / 2, by = H - Math.max(18, safeBottom()) - 72;
-        const on = js && js.active;
-        ctx.globalAlpha = on ? 0.5 : 0.3; ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(bx, by, 52, 0, 7); ctx.fill(); ctx.stroke();
-        ctx.globalAlpha = on ? 0.9 : 0.5; ctx.beginPath(); ctx.arc(bx + (on ? (js.kx || 0) : 0) * 52, by + (on ? (js.ky || 0) : 0) * 52, 24, 0, 7); ctx.fill(); ctx.stroke();
+      // 控制圈：出現在手指按下的位置，拉出圈外時跟著手指走
+      if (js && js.active) {
+        ctx.globalAlpha = 0.5; ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(js.ox, js.oy, 52, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(js.ox + (js.kx || 0) * 52, js.oy + (js.ky || 0) * 52, 24, 0, 7); ctx.fill(); ctx.stroke();
         ctx.globalAlpha = 1;
       }
     }
