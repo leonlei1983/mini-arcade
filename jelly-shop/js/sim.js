@@ -32,7 +32,7 @@
     { id: 'turret3', name: '後山砲塔', cost: 200, x: 450, y: 250, build: { kind: 'turret', x: 450, y: 200 }, need: 'field2' },
   ];
 
-  const HERO_SPEED = 190, ATTACK_R = 74, ATTACK_CD = 0.42, MAGNET_R = 95, PAD_R = 44;
+  const HERO_SPEED = 260, ATTACK_R = 74, ATTACK_CD = 0.42, MAGNET_R = 95, PAD_R = 44;
   const SLIME = { slime1: { hp: 3, drop: [2, 3], speed: 26 }, slime2: { hp: 7, drop: [4, 6], speed: 20 } };
 
   function rng(seed) { let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
@@ -245,7 +245,7 @@
       const tgt = hp.mode === 'toKitchen' ? MAP.kOut : MAP.cIn;
       const dx = tgt.x - hp.x, dy = tgt.y - hp.y, d = Math.hypot(dx, dy);
       hp.moving = d > 8;
-      if (hp.moving) { hp.x += dx / d * 120 * dt; hp.y += dy / d * 120 * dt; if (Math.abs(dx) > 2) hp.dir = dx > 0 ? 1 : -1; }
+      if (hp.moving) { hp.x += dx / d * 160 * dt; hp.y += dy / d * 160 * dt; if (Math.abs(dx) > 2) hp.dir = dx > 0 ? 1 : -1; }
       else {
         hp.t = (hp.t || 0) - dt;
         if (hp.t > 0) continue;
