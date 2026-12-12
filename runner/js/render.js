@@ -27,8 +27,8 @@
       // 小隊位置的路寬約佔畫面 86%（橫向螢幕用高度限制，不讓路太寬）
       const roadPx = Math.min(W * 0.86, H * 0.62);
       F = roadPx / (ROAD() * 2) * BASE_BACK;
-      // 讓小隊站在畫面約 76% 高的位置
-      kY = (H * 0.76 - horizon) * BASE_BACK / (BASE_H * F);
+      // 讓小隊站在畫面約 66% 高的位置（下方留給手指拖曳）
+      kY = (H * 0.66 - horizon) * BASE_BACK / (BASE_H * F);
     }
 
     function proj(x, y, z) {

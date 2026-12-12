@@ -2,14 +2,15 @@
 (function () {
   'use strict';
   const R = window.Runner;
-  const BUILD = 'v1 · 2026-12-12';
+  const BUILD = 'v2 · 2026-12-12';
   const $ = id => document.getElementById(id);
 
   // ---------- 存檔 ----------
   let playing = false, pendingReload = false;
   const store = ArcadeSave.open({
-    prefix: 'runner', version: 1,
-    defaults: () => ({ unlocked: 1, coins: 0, stars: {}, up: { squad: 0, power: 0 }, muted: false, plays: 0, cleared: false }),
+    prefix: 'runner', version: 2,
+    defaults: () => ({ unlocked: 1, coins: 0, stars: {}, up: { squad: 0, power: 0 }, muted: false, plays: 0, cleared: false, control: 'drag' }),
+    migrations: { 2: d => Object.assign({ control: 'drag' }, d) },   // v2：加操控方式（拖曳／傾斜）
     onExternalProgress: () => { if (playing) pendingReload = true; else location.reload(); },
   });
   const D = store.data;
@@ -22,6 +23,8 @@
   // ---------- 畫面 ----------
   const canvas = $('view');
   const audio = R.createAudio();
+  const tilt = R.createTilt();
+  const isTouch = ('ontouchstart' in window) || (window.matchMedia && matchMedia('(pointer: coarse)').matches);
   audio.setMuted(D.muted);
   let art = null, renderer = null;
   let state = null, demo = null;
@@ -57,6 +60,8 @@
       box.append(b);
     }
     $('btnStart').textContent = `開始 第 ${selLevel} 關`;
+    $('btnControl').classList.toggle('hidden', !isTouch || !tilt.supported());
+    $('btnControl').textContent = D.control === 'tilt' ? '操控：傾斜 📱' : '操控：拖曳 ✋';
     $('backupTip').classList.toggle('hidden', !store.needsBackupReminder() || !!sessionStorage.getItem('runner.tipLater'));
   }
 
@@ -91,7 +96,13 @@
     input.targetX = 0; lastBullets = 0;
     playing = true; paused = false; resultShown = false;
     D.plays++; store.save({ progress: false });
+    const useTilt = D.control === 'tilt' && tilt.enabled;
+    $('hint').textContent = useTilt ? '← 傾斜手機移動 →' : '← 在下方左右拖曳 →';
     $('hint').classList.remove('hidden');
+    if (useTilt) {
+      setTimeout(() => tilt.calibrate(), 150);
+      setTimeout(() => { if (playing && !tilt.receiving) { toast('沒收到傾斜訊號，先改用拖曳'); } }, 1800);
+    }
     setTimeout(() => $('hint').classList.add('hidden'), 3500);
     show(null);
   }
@@ -162,7 +173,7 @@
   });
   canvas.addEventListener('pointermove', e => {
     if (!input.dragging || !renderer) return;
-    input.targetX = input.startX + renderer.pxToMeters(e.clientX - input.startPX) * 1.25;
+    input.targetX = input.startX + renderer.pxToMeters(e.clientX - input.startPX) * 1.8;
     input.targetX = Math.max(-R.ROAD_HALF, Math.min(R.ROAD_HALF, input.targetX));
   });
   const endDrag = () => { input.dragging = false; };
@@ -181,17 +192,35 @@
   function setPause(v) {
     if (!playing || resultShown) return;
     paused = v; show(v ? 'pause' : null);
+    if (!v && tilt.enabled) tilt.calibrate();
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing && !resultShown) setPause(true); });
 
   // ---------- 按鈕 ----------
-  $('btnStart').onclick = () => start(selLevel);
+  // 按鈕都是使用者點擊，iOS 的傾斜權限要在這裡要
+  async function startWithControl(level) {
+    if (D.control === 'tilt') {
+      try { await tilt.enable(); }
+      catch (e) { D.control = 'drag'; store.save({ progress: false }); toast(e.message); }
+    }
+    start(level);
+  }
+  $('btnStart').onclick = () => startWithControl(selLevel);
+  $('btnControl').onclick = async () => {
+    audio.unlock(); audio.play.click();
+    if (D.control === 'tilt') { D.control = 'drag'; tilt.disable(); }
+    else {
+      try { await tilt.enable(); D.control = 'tilt'; toast('傾斜手機左右移動，開始時的角度就是正中間'); }
+      catch (e) { toast(e.message); }
+    }
+    store.save({ progress: false }); renderTitle();
+  };
   $('btnPause').onclick = () => setPause(true);
   $('btnResume').onclick = () => setPause(false);
-  $('btnRetry').onclick = () => start(selLevel);
+  $('btnRetry').onclick = () => startWithControl(selLevel);
   $('btnQuit').onclick = goTitle;
-  $('btnNext').onclick = () => start(Math.min(R.MAX_LEVEL, selLevel + 1));
-  $('btnAgain').onclick = () => start(selLevel);
+  $('btnNext').onclick = () => startWithControl(Math.min(R.MAX_LEVEL, selLevel + 1));
+  $('btnAgain').onclick = () => startWithControl(selLevel);
   $('btnHome').onclick = goTitle;
   $('btnShop').onclick = () => { audio.unlock(); renderShop(); show('shop'); };
   $('btnShopClose').onclick = () => show('title');
@@ -221,6 +250,10 @@
         if (!paused && !resultShown) {
           const kx = (input.keys.right ? 1 : 0) - (input.keys.left ? 1 : 0);
           if (kx) input.targetX = Math.max(-R.ROAD_HALF, Math.min(R.ROAD_HALF, input.targetX + kx * 9 * dt));
+          if (D.control === 'tilt' && !input.dragging) {
+            const v = tilt.read(dt);
+            if (v != null) input.targetX = v * R.ROAD_HALF;
+          }
           let left = dt;
           while (left > 0) {
             const h = Math.min(1 / 60, left); left -= h;

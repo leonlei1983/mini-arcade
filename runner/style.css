@@ -76,4 +76,4 @@ textarea { width: 100%; font-family: ui-monospace, Menlo, monospace; font-size: 
 .up .btn { margin-left: auto; font-size: 14px; padding: 6px 12px; }
 
 .toast { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); background: #fff; border: 3px solid var(--ink); border-radius: 14px;
-  padding: 8px 14px; font-weight: 800; box-shadow: 0 4px 0 var(--ink); white-space: nowrap; z-index: 5; }
+  padding: 8px 14px; font-weight: 800; box-shadow: 0 4px 0 var(--ink); width: max-content; max-width: 88%; text-align: center; line-height: 1.5; z-index: 5; }
