@@ -248,11 +248,12 @@
       // 搖桿（畫面座標）
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const js = ui && ui.joy;
-      // 控制圈：出現在手指按下的位置，拉出圈外時跟著手指走
+      // 控制圈畫在畫面下方正中間（使用者：改回下面比較好）；手指按任何地方都能控制，小圓點顯示方向
       if (js && js.active) {
+        const bx = W / 2, by = H - Math.max(18, safeBottom()) - 72;
         ctx.globalAlpha = 0.5; ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 3;
-        ctx.beginPath(); ctx.arc(js.ox, js.oy, 52, 0, 7); ctx.fill(); ctx.stroke();
-        ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(js.ox + (js.kx || 0) * 52, js.oy + (js.ky || 0) * 52, 24, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.arc(bx, by, 52, 0, 7); ctx.fill(); ctx.stroke();
+        ctx.globalAlpha = 0.9; ctx.beginPath(); ctx.arc(bx + (js.kx || 0) * 52, by + (js.ky || 0) * 52, 24, 0, 7); ctx.fill(); ctx.stroke();
         ctx.globalAlpha = 1;
       }
     }
