@@ -12,8 +12,8 @@ description: Use when working in mini-arcade (小遊戲大廳) — adding a new 
 4. 建 `<slug>/index.html`，存檔用 `shared/save.js`（prefix = slug）。在 `games.js` 加一筆（先 `status:'soon'`，能玩再改 `'play'`）。
 5. 瀏覽器實測：桌面＋手機尺寸（直式 390×844）、觸控操作。
 
-## 本機預覽
-`run.sh start` → http://127.0.0.1:8945/ 。`run.sh test` 跑 `tests/*.test.js`（node）。
+## 本機預覽與測試
+不開伺服器：`open <路徑>/index.html` 直接用瀏覽器開；截圖用 headless Chrome 對 file:// 網址（headless 視窗最窄 500px，手機尺寸改用 devtools 模擬）。測試：`for f in tests/*.test.js; do node "$f" || break; done`。
 
 ## 存檔規則（shared/save.js）
 - `ArcadeSave.open({prefix, version, defaults, migrations})`；改結構就把 version +1 並加 migration（只新增欄位）。
