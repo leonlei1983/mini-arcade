@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>預覽牆：公路小隊</title>
+<style>
+  :root {
+    --sky1: #ffb36b; --sky2: #ff7e8a; --sky3: #8c6cf0;
+    --bridge: #e9c48f; --bridge-edge: #b98a52; --rail: #fff1d6;
+    --squad: #3fd6a4; --squad-dark: #1f9c75; --enemy: #9b5cf6; --enemy-dark: #6a35c2;
+    --plus: #2f9bff; --minus: #ff4d5e; --crate: #c98a4b; --crate-dark: #8f5a2a;
+    --ink: #2b2118; --paper: #fff8ee;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 28px; background: #f2ebe1; font-family: -apple-system, "PingFang TC", "Noto Sans TC", sans-serif; color: var(--ink); }
+  h1 { margin: 0 0 4px; font-size: 24px; }
+  .lead { margin: 0 0 22px; color: #6d5d4d; font-size: 14px; line-height: 1.6; max-width: 1100px; }
+  .wall { display: flex; flex-wrap: wrap; gap: 26px; }
+  .cell { width: 300px; }
+  .cell h2 { font-size: 14px; margin: 0 0 8px; font-weight: 700; }
+  .cell p { font-size: 12.5px; color: #6d5d4d; margin: 8px 2px 0; line-height: 1.5; }
+  .phone { width: 300px; height: 600px; border-radius: 34px; border: 8px solid #2b2118; overflow: hidden; position: relative; background: linear-gradient(var(--sky1), var(--sky2) 30%, var(--sky3) 60%); box-shadow: 0 12px 30px rgba(0,0,0,.18); }
+  .phone svg.scene { position: absolute; inset: 0; }
+  .hud { position: absolute; top: 14px; left: 12px; right: 12px; display: flex; justify-content: space-between; align-items: center; font-weight: 800; font-size: 13px; color: #fff; text-shadow: 0 1px 0 rgba(0,0,0,.35); }
+  .pill { background: rgba(43,33,24,.45); border-radius: 999px; padding: 5px 10px; }
+  .progress { position: absolute; top: 46px; left: 40px; right: 40px; height: 6px; background: rgba(255,255,255,.35); border-radius: 6px; }
+  .progress i { display: block; height: 100%; background: #fff; border-radius: 6px; }
+  .overlay { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; color: #fff; }
+  .big { font-size: 34px; font-weight: 900; letter-spacing: .04em; text-shadow: 0 3px 0 rgba(0,0,0,.25); }
+  .btn { background: #fff; color: var(--ink); border-radius: 16px; padding: 12px 34px; font-weight: 800; font-size: 17px; box-shadow: 0 4px 0 rgba(0,0,0,.2); }
+  .btn.ghost { background: rgba(255,255,255,.2); color: #fff; box-shadow: none; font-size: 14px; padding: 8px 18px; }
+  .hint { font-size: 13px; opacity: .9; }
+  .card { background: rgba(43,33,24,.55); border-radius: 18px; padding: 14px 18px; min-width: 210px; font-size: 14px; line-height: 1.9; }
+  .card b { font-size: 18px; }
+  .toast { position: absolute; left: 50%; transform: translateX(-50%); background: #fff; color: var(--ink); border-radius: 12px; padding: 6px 12px; font-size: 13px; font-weight: 800; box-shadow: 0 3px 0 rgba(0,0,0,.18); white-space: nowrap; }
+  .notes { margin-top: 30px; max-width: 1100px; font-size: 14px; line-height: 1.8; background: #fff; border-radius: 16px; padding: 18px 22px; }
+  .notes h3 { margin: 0 0 6px; font-size: 16px; }
+  .notes ul { margin: 0; padding-left: 20px; }
+  .swatches { display: flex; gap: 8px; margin: 8px 0 0; flex-wrap: wrap; }
+  .swatches span { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+  .swatches i { width: 18px; height: 18px; border-radius: 5px; display: inline-block; }
+</style>
+</head>
+<body>
+<h1>預覽牆：公路小隊（runner）— 第一階段</h1>
+<p class="lead">原創畫風：夕陽峽谷上的木棧橋，玩家是薄荷綠的「豆豆兵」，敵人是紫色果凍怪，終點是果凍大王。只參考廣告的玩法（自動射擊、數字木箱、加減門、終點魔王），角色、配色、場景都不同。下面是假畫面示意（色塊代替模型），實作會用 three.js 做 3D 低多邊形。</p>
+
+<template id="road">
+  <!-- 透視棧橋 -->
+  <polygon points="118,0 182,0 300,600 0,600" fill="var(--bridge)"/>
+  <polygon points="118,0 122,0 18,600 0,600" fill="var(--bridge-edge)"/>
+  <polygon points="178,0 182,0 300,600 282,600" fill="var(--bridge-edge)"/>
+  <g stroke="var(--bridge-edge)" stroke-width="2" opacity=".45">
+    <line x1="112" y1="40" x2="188" y2="40"/><line x1="100" y1="100" x2="200" y2="100"/>
+    <line x1="84" y1="180" x2="216" y2="180"/><line x1="64" y1="280" x2="236" y2="280"/>
+    <line x1="38" y1="400" x2="262" y2="400"/><line x1="8" y1="540" x2="292" y2="540"/>
+  </g>
+</template>
+
+<div class="wall" id="wall"></div>
+
+<div class="notes">
+  <h3>玩法（第一階段）</h3>
+  <ul>
+    <li>小隊自動往前跑、自動開火；手指／滑鼠<b>左右拖曳</b>移動整隊（鍵盤 ← → 也可以）。</li>
+    <li><b>數字木箱</b>：數字是血量，打到 0 爆開，掉出獎勵（更快的槍、散彈槍、+隊員）。木箱擋路撞到會掉隊員。</li>
+    <li><b>加減門</b>：藍門（+5、×2）加人，紅門（−3、÷2）減人；通常兩扇並排，二選一。紅門也能射擊，打夠次數會變藍（廣告常見的「把負數打成正數」）。</li>
+    <li>路上零星果凍怪會衝過來，碰到換掉一個隊員。</li>
+    <li><b>終點</b>：小隊停下，一波果凍怪潮＋果凍大王（血條），打倒就過關；隊員全滅就失敗。</li>
+    <li>關卡 1～10，越後面木箱血量越高、門越刁鑽、大王越硬。過關拿金幣。</li>
+    <li>存檔（shared/save.js）：最高關卡、金幣、各關星數。第一階段先不做商店，第二階段再加「用金幣升級起始人數／火力」。</li>
+  </ul>
+  <h3 style="margin-top:12px">配色（原創，跟廣告的藍紅士兵＋灰公路不同）</h3>
+  <div class="swatches">
+    <span><i style="background:var(--squad)"></i>豆豆兵</span>
+    <span><i style="background:var(--enemy)"></i>果凍怪</span>
+    <span><i style="background:var(--bridge)"></i>木棧橋</span>
+    <span><i style="background:var(--plus)"></i>加門</span>
+    <span><i style="background:var(--minus)"></i>減門</span>
+    <span><i style="background:var(--crate)"></i>木箱</span>
+    <span><i style="background:linear-gradient(var(--sky1),var(--sky3))"></i>夕陽天空</span>
+  </div>
+</div>
+
+<script>
+const road = document.getElementById('road').innerHTML;
+const bean = (x, y, s = 1, c = 'var(--squad)', d = 'var(--squad-dark)') =>
+  `<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="2" rx="9" ry="3" fill="rgba(0,0,0,.18)"/><rect x="-7" y="-20" width="14" height="22" rx="7" fill="${c}"/><circle cx="0" cy="-20" r="8" fill="${c}"/><rect x="-6" y="-25" width="12" height="4" rx="2" fill="${d}"/><circle cx="-3" cy="-18" r="1.6" fill="#2b2118"/><circle cx="3" cy="-18" r="1.6" fill="#2b2118"/></g>`;
+const jelly = (x, y, s = 1) =>
+  `<g transform="translate(${x},${y}) scale(${s})"><ellipse cx="0" cy="2" rx="10" ry="3" fill="rgba(0,0,0,.18)"/><path d="M-10 2 Q-11 -18 0 -20 Q11 -18 10 2 Z" fill="var(--enemy)"/><circle cx="-3.5" cy="-9" r="2" fill="#fff"/><circle cx="3.5" cy="-9" r="2" fill="#fff"/><path d="M-4 -3 Q0 -6 4 -3" stroke="#2b2118" stroke-width="1.5" fill="none"/></g>`;
+const crate = (x, y, w, n, s = 1) =>
+  `<g transform="translate(${x},${y}) scale(${s})"><rect x="${-w/2}" y="-30" width="${w}" height="30" rx="3" fill="var(--crate)" stroke="var(--crate-dark)" stroke-width="2"/><line x1="${-w/2}" y1="-15" x2="${w/2}" y2="-15" stroke="var(--crate-dark)" stroke-width="2"/><text x="0" y="-9" text-anchor="middle" font-size="16" font-weight="900" fill="#fff" stroke="#2b2118" stroke-width="3" paint-order="stroke">${n}</text></g>`;
+const gate = (x, y, w, label, plus, s = 1) =>
+  `<g transform="translate(${x},${y}) scale(${s})"><rect x="${-w/2}" y="-46" width="${w}" height="46" rx="6" fill="${plus ? 'var(--plus)' : 'var(--minus)'}" opacity=".55"/><rect x="${-w/2}" y="-46" width="${w}" height="46" rx="6" fill="none" stroke="#fff" stroke-width="2"/><text x="0" y="-16" text-anchor="middle" font-size="20" font-weight="900" fill="#fff">${label}</text></g>`;
+const bullets = (pts) => pts.map(([x, y]) => `<rect x="${x-1.5}" y="${y}" width="3" height="10" rx="1.5" fill="#fff8b0"/>`).join('');
+const squad = (cx, cy, n, s = 1) => {
+  let out = ''; const cols = Math.ceil(Math.sqrt(n));
+  for (let i = 0; i < n; i++) { const r = Math.floor(i / cols), c = i % cols; out += bean(cx + (c - (cols - 1) / 2) * 20 * s + (r % 2) * 4, cy + r * 14 * s, s); }
+  return out;
+};
+const scene = (inner) => `<svg class="scene" viewBox="0 0 300 600">${road}${inner}</svg>`;
+const hud = (lv, n, pct) => `<div class="hud"><span class="pill">第 ${lv} 關</span><span class="pill">🟢 ${n} 人</span><span class="pill">💰 120</span></div><div class="progress"><i style="width:${pct}%"></i></div>`;
+
+const cells = [
+  { t: '① 開始畫面', p: '大廳點進來的第一畫面。顯示最高關卡；點一下開始。右上角「進度碼」可備份。',
+    html: scene(squad(150, 470, 3, 1.3) + jelly(150, 140, .7) + jelly(130, 120, .6) + jelly(170, 118, .6)) +
+      `<div class="overlay" style="justify-content:flex-start;padding-top:110px"><div class="big">公路小隊</div><div class="hint">最高紀錄：第 4 關</div></div>
+       <div class="overlay" style="justify-content:flex-end;padding-bottom:70px"><div class="btn">開始 第 5 關</div><div class="btn ghost">進度碼</div><div class="hint">← 左右拖曳移動 →</div></div>` },
+  { t: '② 跑動中：木箱與加減門', p: '木箱數字＝血量；兩扇門二選一。小隊自動開火，玩家只負責左右移動。',
+    html: scene(gate(110, 150, 56, '+5', true, .8) + gate(190, 150, 56, '−3', false, .8) + crate(100, 300, 60, 48) + crate(205, 260, 50, 120, .85) + jelly(160, 230, .8) + bullets([[95, 380], [110, 350], [130, 400], [100, 330]]) + squad(115, 460, 4, 1.1)) + hud(5, 4, 35) },
+  { t: '③ 打爆木箱掉獎勵', p: '木箱打到 0 爆開，掉出武器或隊員；跑過去就撿到，頭上跳提示。',
+    html: scene(gate(150, 120, 120, '×2', true, .7) + `<g transform="translate(150,300)"><circle r="26" fill="#fff8b0" opacity=".6"/><rect x="-14" y="-6" width="28" height="10" rx="3" fill="#4a4a5a"/><rect x="4" y="-12" width="6" height="8" fill="#4a4a5a"/></g>` + squad(150, 450, 6, 1.05) + bullets([[140, 360], [160, 380], [150, 340], [170, 350], [130, 370]])) + hud(5, 6, 55) +
+      `<div class="toast" style="top:250px">散彈槍！</div>` },
+  { t: '④ 紅門被打成藍門', p: '紅門也吃子彈，數字慢慢往上加，打到變正數就成了加人門。',
+    html: scene(gate(150, 230, 120, '−1 → +2', true, .95) + bullets([[130, 280], [150, 300], [170, 285], [140, 320], [160, 330]]) + squad(150, 450, 8, 1)) + hud(5, 8, 68) +
+      `<div class="toast" style="top:170px">+1　+1　+1</div>` },
+  { t: '⑤ 終點：果凍大王', p: '小隊停下，敵人潮從前方湧來，中間是果凍大王（頂部血條）。隊員撞上敵人就一換一。',
+    html: scene(`<g transform="translate(150,175) scale(3.2)"><ellipse cx="0" cy="2" rx="10" ry="3" fill="rgba(0,0,0,.18)"/><path d="M-10 2 Q-11 -18 0 -20 Q11 -18 10 2 Z" fill="var(--enemy-dark)"/><path d="M-6 -20 L-4 -26 L0 -21 L4 -26 L6 -20 Z" fill="#ffd34d"/><circle cx="-3.5" cy="-9" r="2" fill="#fff"/><circle cx="3.5" cy="-9" r="2" fill="#fff"/><path d="M-4 -3 Q0 -6 4 -3" stroke="#2b2118" stroke-width="1.5" fill="none"/></g>` +
+      [[80,240],[110,260],[190,255],[220,240],[60,280],[240,285],[130,300],[170,305],[100,320],[200,320]].map(([x,y]) => jelly(x, y, .75)).join('') +
+      bullets([[120, 360], [150, 345], [180, 365], [135, 390], [165, 380], [150, 400]]) + squad(150, 450, 12, .95)) +
+      `<div class="hud"><span class="pill">第 5 關・終點</span><span class="pill">🟢 12 人</span></div>
+       <div style="position:absolute;top:50px;left:30px;right:30px;color:#fff;font-weight:800;font-size:12px;text-shadow:0 1px 0 rgba(0,0,0,.3)">果凍大王<div style="height:10px;background:rgba(255,255,255,.35);border-radius:6px;margin-top:4px"><div style="width:62%;height:100%;background:var(--minus);border-radius:6px"></div></div></div>` },
+  { t: '⑥ 過關結算', p: '剩下幾人換成星數與金幣。按「下一關」繼續；存檔在這時寫入。',
+    html: scene(squad(150, 430, 7, 1.2)) +
+      `<div class="overlay"><div class="big">過關！</div><div style="font-size:30px">⭐⭐⭐</div><div class="card">剩下隊員 <b>7</b><br>獲得金幣 <b>+70</b></div><div class="btn">下一關</div><div class="btn ghost">回大廳</div></div>` },
+  { t: '⑦ 失敗', p: '隊員歸零。顯示走到哪裡，一鍵重來。',
+    html: scene(jelly(130, 330, 1.2) + jelly(170, 320, 1.1) + jelly(150, 380, 1.3)) +
+      `<div class="overlay" style="background:rgba(43,33,24,.35)"><div class="big">小隊全滅</div><div class="card">走到 <b>72%</b>　差一點！</div><div class="btn">再試一次</div><div class="btn ghost">回大廳</div></div>` },
+  { t: '⑧ 提醒備份進度碼', p: '久沒來或進度累積多了才跳一次；按「複製進度碼」存起來，換裝置可貼回。',
+    html: scene(squad(150, 470, 3, 1.3)) +
+      `<div class="overlay" style="background:rgba(43,33,24,.45)"><div class="card" style="text-align:left;line-height:1.6;width:240px"><b>備份一下進度？</b><br><span style="font-size:13px">進度只存在這台裝置的瀏覽器。複製進度碼存起來，換手機或清除資料都能找回。</span></div><div class="btn">複製進度碼</div><div class="btn ghost">之後再說</div></div>` },
+];
+
+document.getElementById('wall').innerHTML = cells.map(c =>
+  `<div class="cell"><h2>${c.t}</h2><div class="phone">${c.html}</div><p>${c.p}</p></div>`).join('');
+</script>
+</body>
+</html>
