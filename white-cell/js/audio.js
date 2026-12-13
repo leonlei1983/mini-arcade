@@ -5,7 +5,7 @@
 
   function createAudio() {
     let ctx = null, master = null, muted = false;
-    const snd = root.ArcadeSound.create({ bgm: 'audio/bgm.mp3', sfxVol: 0.45 });
+    const snd = root.ArcadeSound.create({ bgm: 'audio/bgm.mp3', bgmDur: 67.200000, sfxVol: 0.45 });
     const last = {};
     function unlock() {
       snd.unlock(); ctx = snd.context(); master = snd.sfxNode();   // 共用 shared/sound.js（防爆音、背景音樂）

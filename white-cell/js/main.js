@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const C = window.Cell;
-  const BUILD = 'v2 · 2026-12-13';
+  const BUILD = 'v3 · 2026-12-13';
   const $ = id => document.getElementById(id);
 
   // ---------- 存檔（只存局外：金幣、紀錄、夥伴、聲音；一局 6 分鐘不存中途） ----------
