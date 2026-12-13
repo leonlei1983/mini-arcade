@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const C = window.Cell;
-  const BUILD = 'v3 · 2026-12-13';
+  const BUILD = 'v4 · 2026-12-13';
   const $ = id => document.getElementById(id);
 
   // ---------- 存檔（只存局外：金幣、紀錄、夥伴、聲音；一局 6 分鐘不存中途） ----------
@@ -208,7 +208,9 @@
     const b = game.boss && game.boss.hp > 0 ? game.boss : null;
     $('bossBar').classList.toggle('hidden', !b);
     if (b) { $('bossName').textContent = C.DATA.ENEMIES[b.type].name; $('bossFill').style.width = (b.hp / b.maxHp * 100).toFixed(1) + '%'; }
-    renderer.render(game, mode === 'play' || mode === 'ending' ? dt : 0, clock, { joy });
+    // 特效一律用真實時間跑：暫停（升級卡、寶箱）時閃白才會淡掉。
+    // （之前暫停時傳 0，進化閃白被凍住，升級卡後面整片白——使用者 12-13：「拿到獎勵畫面全白」）
+    renderer.render(game, dt, clock, { joy });
     if ((saveT += dt) > 5) { saveT = 0; persistRun(); }
   }
   // 標題畫面背景：一個假的小場景慢慢跑（不計分）

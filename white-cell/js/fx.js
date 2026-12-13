@@ -48,7 +48,7 @@
     }
     const shake = a => { shakeAmt = Math.min(18, Math.max(shakeAmt, a)); };
     const hitstop = t => { stopT = Math.max(stopT, t); };
-    const flash = (c, a) => { flashC = c; flashA = Math.max(flashA, a); };
+    const flash = (c, a) => { flashC = c; flashA = Math.min(0.55, Math.max(flashA, a)); };   // 上限 0.55，不會整片白
 
     // 遊戲事件 → 特效
     const GERM_COLORS = { germ_cocci: ['#7ed957', '#c8f59a'], germ_bacillus: ['#a77bff', '#dcc8ff'], germ_virus: ['#ff9a3c', '#ffd29a'], germ_mold: ['#3fc7a8', '#b6f0e1'], boss_captain: ['#8b6cff', '#ffd94a'], boss_virus: ['#ff7a2f', '#ffd94a'] };
