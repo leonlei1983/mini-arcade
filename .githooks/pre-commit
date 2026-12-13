@@ -1,0 +1,10 @@
+#!/bin/sh
+# >>> codemap (lei-tools:codemap) >>>
+# 程式索引 docs/CODEMAP.md 自動重產＋新檔缺說明提醒＋架構熱點提醒；只印、永遠不擋；CODEMAP_OFF=1 關閉。
+if [ -z "$CODEMAP_OFF" ]; then
+  for _cm in "$CODEMAP_SCRIPT" "$HOME/workspace/claude-ws/lei-marketplace/plugins/lei-tools/skills/codemap/scripts/codemap.py" $(ls -d "$HOME"/.claude/plugins/cache/*/lei-tools/*/skills/codemap/scripts/codemap.py 2>/dev/null | sort -r); do
+    [ -f "$_cm" ] && { python3 "$_cm" --hook >&2 || true; break; }
+  done
+fi
+# <<< codemap (lei-tools:codemap) <<<
+exit 0

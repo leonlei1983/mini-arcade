@@ -1,5 +1,7 @@
 # mini-arcade
 
+> 改程式前先讀 `docs/CODEMAP.md`（`codemap` 產生，commit 時自動更新），再只開要改的檔。<!-- codemap -->
+
 使用者的小遊戲大廳：使用者分享看到的遊戲玩法（多半是手機廣告），這裡做成網頁版**原創**小遊戲放進大廳。ProjectMind 專案 `mini-arcade`（Key `MINI-ARCADE`）；GitHub 公開 repo `leonlei1983/mini-arcade`，GitHub Pages 網址 https://leonlei1983.github.io/mini-arcade/ （main 分支根目錄；使用者 12-12 同意建立並推送）。操作知識看 skill `mini-arcade-ops`。
 
 ## 何時開 Task

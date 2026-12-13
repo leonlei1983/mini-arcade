@@ -1,0 +1,94 @@
+# mini-arcade 程式索引（CODEMAP）
+
+由 `codemap`（lei-tools skill）產生，勿手改；commit 時 pre-commit 自動重產（手動：`codemap.py <repo>`）。
+索引只說「哪個檔管什麼」，改之前仍要讀該檔。格式：`repo 內路徑｜行數｜檔頭說明｜頂層名稱`（依目錄分節；grep 一行即可複製路徑）。
+
+## 程式檔（48 檔）
+
+### （根目錄）
+
+- games.js｜41｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
+
+### `cat-guard/`
+
+- cat-guard/style.css｜76｜（無說明）
+
+### `cat-guard/js/`
+
+- cat-guard/js/art.js｜42｜黑貓保衛戰：把角色 SVG 烘成點陣圖（每幀畫 canvas 比每幀解析 SVG 快）
+- cat-guard/js/audio.js｜93｜黑貓保衛戰：音效（WebAudio 即時合成，不用音檔，沒有授權問題；iOS 要使用者點一下才會出聲）
+- cat-guard/js/chars.js｜112｜黑貓保衛戰：角色 SVG（照 lei-tools:svg-characters 的可愛規則：粗描邊、平塗＋高光＋腮紅、圓滾、眼睛偏低、嘴小）
+- cat-guard/js/levels.js｜61｜黑貓保衛戰：關卡資料（邏輯畫面 400 x 700）
+- cat-guard/js/main.js｜264｜黑貓保衛戰：畫面切換、畫線輸入、存檔、主迴圈
+- cat-guard/js/render.js｜209｜黑貓保衛戰：畫面（canvas 2D）。邏輯座標 400 x 700，等比縮放置中，多出來的地方延伸背景。
+- cat-guard/js/world.js｜322｜黑貓保衛戰：物理世界與規則（純邏輯，不碰 DOM；node 測試也會載入）
+
+### `jelly-shop/`
+
+- jelly-shop/style.css｜42｜（無說明）
+
+### `jelly-shop/js/`
+
+- jelly-shop/js/art.js｜53｜果凍點心舖：載入 theme.js 的素材（SVG 字串或 PNG 檔），烘成點陣圖
+- jelly-shop/js/audio.js｜37｜果凍點心舖：音效（WebAudio 即時合成，沒有音檔；iOS 要點一下才會出聲）
+- jelly-shop/js/main.js｜149｜果凍點心舖：輸入（搖桿／鍵盤）、存檔、主迴圈
+- jelly-shop/js/render.js｜272｜果凍點心舖：畫面（canvas 2D，俯視角，鏡頭跟著主角）
+- jelly-shop/js/sim.js｜336｜果凍點心舖：遊戲邏輯（純邏輯，不碰 DOM；node 測試會載入）
+- jelly-shop/js/theme.js｜343｜果凍點心舖：主題素材（換主題或換圖只改這個檔）
+
+### `runner/`
+
+- runner/style.css｜79｜（無說明）
+
+### `runner/js/`
+
+- runner/js/art.js｜115｜公路小隊：道具與場景美術＋烘焙（角色本身在 chars.js，要換角色只換那個檔）
+- runner/js/audio.js｜91｜公路小隊：音效（WebAudio 即時合成，不用音檔，沒有授權問題；iOS 要使用者點一下才會出聲）
+- runner/js/chars.js｜178｜公路小隊：角色 SVG（照 spell-xmas 的可愛規則：粗描邊、平塗＋一筆高光＋腮紅、頭大身小、眼睛偏低、嘴小）
+- runner/js/level.js｜106｜公路小隊：關卡產生（純邏輯，不碰 DOM；node 測試也會載入）
+- runner/js/main.js｜310｜公路小隊：畫面切換、輸入、存檔、商店、主迴圈
+- runner/js/render.js｜481｜公路小隊：畫面（canvas 2D 透視公路 + 烘焙好的角色圖）
+- runner/js/sim.js｜292｜公路小隊：遊戲邏輯（純邏輯，不碰 DOM；畫面與音效只讀 state 和 events）
+- runner/js/tilt.js｜64｜公路小隊：傾斜手機控制（DeviceOrientation）
+
+### `shared/`
+
+- shared/save.js｜127｜mini-arcade 共用存檔模組（localStorage，每款遊戲自己的前綴）
+- shared/sound.js｜131｜共用聲音核心（三款遊戲都用）：AudioContext、音量、壓縮器、背景音樂、防爆音
+- shared/update.js｜26｜自動檢查新版（所有遊戲共用）
+
+### `tools/`
+
+- tools/bump.js｜23｜升一款遊戲的版號：index.html 所有 ?v=、main.js 的 BUILD、version.json 一起改
+- tools/check-bgm.js｜28｜實測背景音樂：用假網址把 repo 當網站（file:// 不放音樂），點一下後 bgm 要解碼完成並循環
+- tools/check-runner-tilt.js｜55｜公路小隊：傾斜操控＋存檔 v1→v2 升級的瀏覽器檢查（手機尺寸、觸控）
+- tools/check-sound.js｜39｜瀏覽器實測聲音核心（shared/sound.js）：點畫面後聲音系統在跑；暫停（模擬鎖屏/切 App）時 live() 要是 false（不排音效）；
+- tools/check-update.js｜29｜實測「自動檢查新版」：用假網址把 repo 當網站，version.json 回比頁面新的版號，
+- tools/play-cat-guard.js｜76｜黑貓保衛戰瀏覽器實測：手機尺寸 390x844、觸控。用真的滑鼠拖曳畫出第 1 關解法，等過關，檢查存檔、主控台錯誤；再畫一關岩漿關截圖。｜drawSolution
+- tools/play-jelly-shop.js｜92｜果凍點心舖瀏覽器實測：手機 390x844。真的用手指拖曳搖桿走一段，再用機器人快轉幾分鐘，截圖、檢查存檔與主控台錯誤。
+- tools/play-runner.js｜71｜公路小隊瀏覽器實測：手機尺寸 390x844、觸控，自動玩完第 1 關，檢查角色圖、存檔、主控台錯誤。
+- tools/play-white-cell.js｜68｜白血球出動：瀏覽器實測（手機尺寸）。截圖：標題、開局、升級卡、後期混戰、王戰、結算；檢查主控台錯誤
+- tools/shoot-covers.js｜76｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
+
+### `white-cell/`
+
+- white-cell/style.css｜82｜（無說明）
+
+### `white-cell/js/`
+
+- white-cell/js/art.js｜58｜白血球出動：載入 theme.js 的素材（SVG 字串或 PNG 檔），烘成點陣圖；細菌另外烘一份白色剪影（被打中閃白用）
+- white-cell/js/audio.js｜47｜白血球出動：音效（WebAudio 即時合成；聲音核心、背景音樂、防爆音在 shared/sound.js）
+- white-cell/js/data.js｜95｜白血球出動：遊戲資料（武器、被動、進化、敵人、出怪時間表、夥伴）。調數值只改這個檔。
+- white-cell/js/fx.js｜165｜白血球出動：特效系統（打擊感／爽感，業界叫 game feel、juice）
+- white-cell/js/main.js｜256｜白血球出動：輸入（搖桿／鍵盤）、畫面切換（標題、升級卡、寶箱、暫停、結算）、存檔、主迴圈
+- white-cell/js/render.js｜171｜白血球出動：畫面（Canvas 2D）。小白永遠在畫面中間、地圖無限延伸。
+- white-cell/js/sim.js｜374｜白血球出動：遊戲邏輯（純計算，不碰畫面；node 可直接測）
+- white-cell/js/theme.js｜528｜白血球出動：主題素材（換主題或換圖只改這個檔）
+- white-cell/js/weapons.js｜175｜白血球出動：武器與夥伴的行為（數值在 data.js）
+
+## 缺檔頭說明（4）
+
+- cat-guard/style.css
+- jelly-shop/style.css
+- runner/style.css
+- white-cell/style.css
