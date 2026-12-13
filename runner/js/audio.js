@@ -5,7 +5,7 @@
 
   function createAudio() {
     let ctx = null, master = null, muted = false;
-    const snd = root.ArcadeSound.create({ bgm: 'audio/bgm.mp3', sfxVol: 0.5 });
+    const snd = root.ArcadeSound.create({ bgm: 'audio/bgm.mp3', bgmDur: 60, sfxVol: 0.5 });
     const last = {};
 
     function unlock() {

@@ -16,3 +16,6 @@ docs/previews/*.png
 # 金鑰
 .env
 *.key
+
+# 素材工廠交付的原始音檔（網頁用轉好的 mp3，用 git add -f 加入）
+*.flac

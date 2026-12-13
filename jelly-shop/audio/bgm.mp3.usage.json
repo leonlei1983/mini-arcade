@@ -1,0 +1,153 @@
+{
+ "usage": "commercial",
+ "usage_conditions": [],
+ "usage_notes": [
+  "ACE-Step 1.5 DiT：可商用",
+  "ACE-Step 1.5 LM：可商用",
+  "ACE-Step 1.5 VAE：可商用",
+  "Qwen3-Embedding：可商用"
+ ],
+ "usage_inputs": [
+  {
+   "id": "Ace-Step1.5: acestep-v15-turbo",
+   "kind": "survey"
+  },
+  {
+   "id": "Ace-Step1.5: acestep-5Hz-lm-1.7B",
+   "kind": "survey"
+  },
+  {
+   "id": "Ace-Step1.5: vae",
+   "kind": "survey"
+  },
+  {
+   "id": "Ace-Step1.5: Qwen3-Embedding-0.6B",
+   "kind": "survey"
+  }
+ ],
+ "provenance": {
+  "v": 1,
+  "kind": "music",
+  "engine": "acestep-turbo",
+  "models": [
+   {
+    "name": "acestep-v15-turbo (dit)",
+    "path": "/Users/leon.lei/workspace/ai-multimodal/music/models/Ace-Step1.5/acestep-v15-turbo",
+    "bytes": 4791666819,
+    "mtime": 1790878692.5772707,
+    "files": 2,
+    "sha256": "e27059b4995b3c253ce6e31af194ccc77cef3cefbee1acb3fb8fbffad2a46cd0"
+   },
+   {
+    "name": "acestep-5Hz-lm-1.7B (lm)",
+    "path": "/Users/leon.lei/workspace/ai-multimodal/music/models/Ace-Step1.5/acestep-5Hz-lm-1.7B",
+    "bytes": 3708521528,
+    "mtime": 1790874075.7892504,
+    "files": 1,
+    "sha256": "c1b5fd8a2412a383e4845822daa9311a81fa79c57e58a6faa2a4602efb636ed1"
+   },
+   {
+    "name": "vae (vae)",
+    "path": "/Users/leon.lei/workspace/ai-multimodal/music/models/Ace-Step1.5/vae",
+    "bytes": 337431388,
+    "mtime": 1790869264.3859289,
+    "files": 1,
+    "sha256": "fd1d17b23b97d2a3dd85ef31cce3f44d8100e869e04389566d9eaa8e5fa77586"
+   },
+   {
+    "name": "Qwen3-Embedding-0.6B (text-encoder)",
+    "path": "/Users/leon.lei/workspace/ai-multimodal/music/models/Ace-Step1.5/Qwen3-Embedding-0.6B",
+    "bytes": 1191586416,
+    "mtime": 1790870335.7890112,
+    "files": 1,
+    "sha256": "225f0cdf291e081d47ec1f684a492f5b10f04d133abdfb1d3c1c95692911b9b5"
+   }
+  ],
+  "inputs": [],
+  "params": {
+   "requested": {
+    "duration": 100.0,
+    "bpm": 120,
+    "key": "G major",
+    "language": "auto",
+    "instrumental": true,
+    "pinned": false,
+    "fit": true,
+    "kind": "generate"
+   },
+   "lyrics": null,
+   "fit": {
+    "target": 100.0,
+    "asked": 135.0,
+    "sound_end_raw": 100.0,
+    "trimmed": true,
+    "short": false
+   },
+   "autofix": null,
+   "request": {
+    "audio_duration": 135.0,
+    "batch_size": 1,
+    "audio_format": "flac",
+    "thinking": true,
+    "use_random_seed": false,
+    "seed": 1246101,
+    "lm_temperature": 0.0,
+    "bpm": 120,
+    "key_scale": "G major"
+   },
+   "sidecar_defaults": {
+    "inference_steps": 8,
+    "guidance_scale": 7.0,
+    "infer_method": "ode",
+    "shift": 3.0,
+    "use_adg": false,
+    "lm_temperature": 0.85,
+    "lm_cfg_scale": 2.5,
+    "lm_top_p": 0.9,
+    "lm_top_k": null,
+    "batch_size": 1,
+    "_source": "sidecar 預設（acestep/api/http/release_task_models.py，讀原始碼，未逐項驗證）；turbo 模型不吃 shift"
+   },
+   "dit_model": "acestep-v15-turbo",
+   "lm_model": "acestep-5Hz-lm-1.7B",
+   "thinking": true,
+   "lm_caption": "cute cheerful bouncy sweets shop music, ukulele strumming, marimba, glockenspiel bells, light fast percussion, happy and upbeat with a hopping feel, 120 bpm, instrumental, no vocals, no singing, steady even dynamics, seamless loop feeling, original composition",
+   "lm_caption_changed": false,
+   "lm_metas": {
+    "bpm": 120,
+    "keyscale": "G major",
+    "timesignature": "4",
+    "duration": 135.0,
+    "genres": "N/A"
+   },
+   "sidecar_git": "ca1e85fe9430179831e6bc6be790c332190a3866"
+  },
+  "prompt": "cute cheerful bouncy sweets shop music, ukulele strumming, marimba, glockenspiel bells, light fast percussion, happy and upbeat with a hopping feel, 120 bpm, instrumental, no vocals, no singing, steady even dynamics, seamless loop feeling, original composition",
+  "seed": 1246101,
+  "seed_source": "given",
+  "upstream": {
+   "song_id": "a71e7c64a371",
+   "seq": 203,
+   "kind": "generate",
+   "group_id": "12d8b2c3",
+   "parent_id": null,
+   "consumer": "unknown",
+   "sidecar_task_id": "c178df17-20db-4be8-bfc3-dab1bb867e84"
+  },
+  "reproducible": true,
+  "why": "有指定 seed：引擎同時把 lm_temperature 設 0，同 seed、同參數、同模型 → 同一首（實測 bit-identical，T-15；跨 sidecar／模型版本未驗證）",
+  "code": {
+   "git": "84d004e8925170629da6ac7742476f7143f975db",
+   "dirty": false
+  },
+  "comfy": null,
+  "created": "2026-12-13T02:47:55Z"
+ },
+ "sources": [
+  {
+   "module": "music",
+   "id": "a71e7c64a371"
+  }
+ ],
+ "note": "標記取自 music API 生成當下的歌曲標記（ACE-Step 純樂器）；處理（切段、3 秒等功率交叉淡化循環、整合響度 -28 LUFS、FLAC 48k 立體聲）不改標記。人聲分軌只用於品質檢查。"
+}

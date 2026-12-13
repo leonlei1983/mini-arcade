@@ -3,7 +3,7 @@
   'use strict';
   const G = window.Guard;
   const M = window.Matter;
-  const BUILD = 'v4 · 2026-12-13';
+  const BUILD = 'v5 · 2026-12-13';
   const N = G.LEVELS.length;
   const $ = id => document.getElementById(id);
 

@@ -21,7 +21,7 @@
   function create(opts) {
     opts = opts || {};
     if (shared) return shared;
-    let ctx = null, sfx = null, bgmGain = null, muted = false, bgmStarted = false;
+    let ctx = null, sfx = null, bgmGain = null, muted = false, bgmStarted = false, bgmInfo = null;
     const recent = [];
 
     function build() {
@@ -77,6 +77,14 @@
         .then(ab => new Promise((ok, no) => ctx.decodeAudioData(ab, ok, no)))
         .then(buf => {
           const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
+          // mp3 開頭有編碼器墊的約 1105 個取樣靜音；有的瀏覽器（Safari）解碼不會去掉，循環時會頓一下。
+          // 給了原曲長度 bgmDur 時，用 loopStart/loopEnd 只循環真正的那一段
+          if (opts.bgmDur) {
+            const extra = buf.duration - opts.bgmDur;
+            const start = extra > 0.005 ? Math.min(extra, 1105 / 44100) : 0;
+            src.loopStart = start; src.loopEnd = Math.min(buf.duration, start + opts.bgmDur);
+          }
+          bgmInfo = { duration: buf.duration, loopStart: src.loopStart, loopEnd: src.loopEnd };
           src.connect(bgmGain); src.start();
           applyBgmVol(2.5);
         })
@@ -84,7 +92,7 @@
     }
     function applyBgmVol(fade) {
       if (!ctx) return;
-      const v = muted ? 0 : (opts.bgmVol == null ? 0.28 : opts.bgmVol);
+      const v = muted ? 0 : (opts.bgmVol == null ? 0.8 : opts.bgmVol);   // 素材工廠交付 -28 LUFS，本身就小聲
       bgmGain.gain.cancelScheduledValues(ctx.currentTime);
       bgmGain.gain.setTargetAtTime(v, ctx.currentTime, fade || 0.15);
     }
@@ -114,6 +122,7 @@
       context: () => ctx, sfxNode: () => sfx,
       setMuted(v) { muted = !!v; applyBgmVol(); updateHint(); },
       get state() { return ctx ? ctx.state : 'none'; },
+      get bgm() { return bgmInfo; },
     };
     return shared;
   }
