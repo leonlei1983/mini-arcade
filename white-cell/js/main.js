@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const C = window.Cell;
-  const BUILD = 'v4 · 2026-12-13';
+  const BUILD = 'v5 · 2026-12-13';
   const $ = id => document.getElementById(id);
 
   // ---------- 存檔（只存局外：金幣、紀錄、夥伴、聲音；一局 6 分鐘不存中途） ----------
@@ -180,7 +180,21 @@
 
   // ---------- 主迴圈 ----------
   let lastT = performance.now(), clock = 0, acc = 0, saveT = 0;
-  function frame(now) { requestAnimationFrame(frame); try { tick(now); } catch (err) { console.error(err); } }
+  // 出錯時在畫面左下角顯示紅字（手機看不到主控台，截圖給我們看就知道哪裡壞）
+  let errShown = 0;
+  function showErr(err) {
+    console.error(err);
+    if (errShown++ > 3) return;
+    const el = $('errbox'); el.classList.remove('hidden');
+    el.textContent += `${BUILD}｜${err && err.message || err}｜${(err && err.stack || '').split('\n')[1] || ''}\n`;
+  }
+  window.addEventListener('error', e => showErr(e.error || e.message));
+  function frame(now) { requestAnimationFrame(frame); try { tick(now); } catch (err) { showErr(err); } }
+  // 手機瀏覽器有時會收回畫布的顯示記憶體（畫面整片空掉）：收回後重新烘圖、重畫
+  canvas.addEventListener('contextlost', e => { e.preventDefault(); console.warn('canvas context lost'); });
+  canvas.addEventListener('contextrestored', () => {
+    C.art.loadAll(theme, artRes()).then(art => { renderer = C.createRenderer(canvas, art, theme, fx); toast('畫面已恢復'); });
+  });
   function tick(now) {
     const dt = Math.max(0, Math.min(0.05, (now - lastT) / 1000));
     lastT = now; clock += dt;
@@ -228,8 +242,9 @@
   window.addEventListener('resize', () => renderer && renderer.resize());
 
   // ---------- 載入 ----------
+  function artRes() { return Math.min(2.5, window.devicePixelRatio || 1) * 1.15; }
   $('build').textContent = BUILD;
-  C.art.loadAll(theme, Math.min(2.5, window.devicePixelRatio || 1) * 1.15).then(art => {
+  C.art.loadAll(theme, artRes()).then(art => {
     renderer = C.createRenderer(canvas, art, theme, fx);
     $('loading').classList.add('hidden');
     renderTitle();
