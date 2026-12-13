@@ -12,6 +12,9 @@
 
     // 預先烘一張「中心亮、外面透明」的光暈圖，每種顏色一張；畫時用加色混合（lighter）＝發光感
     function glow(color) {
+      // 三碼色（#fff）要展開成六碼才能接透明度（#ffffffaa）；之前 #fff＋aa 變成無效色 #fffaa，
+      // 每格畫面丟錯、整片畫不出來（使用者 12-13 Pixel 截圖紅字抓到）
+      if (/^#[0-9a-f]{3}$/i.test(color)) color = '#' + color.slice(1).split('').map(h => h + h).join('');
       let c = glowCache.get(color);
       if (c) return c;
       c = document.createElement('canvas'); c.width = c.height = 64;

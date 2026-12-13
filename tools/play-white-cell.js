@@ -46,6 +46,8 @@ const BOT = `(sec) => {
   await page.waitForTimeout(700);
   await page.screenshot({ path: OUT + 'wc-5-boss.png' });
   console.log('fx', JSON.stringify(await page.evaluate(() => window.__cell.fx.counts())));
+  // 光暈：三碼色、六碼色都要能烘（#fff 曾經變成無效色 #fffaa，畫面整片空白）
+  await page.evaluate(() => { for (const c of ['#fff', '#ffd94a', '#5cc0ff']) window.__cell.fx.glow(c); });
   // 續玩：關頁面（pagehide）後重開，標題要有「繼續上一局」，按了接著玩
   const before = await page.evaluate(() => { window.dispatchEvent(new Event('pagehide')); const g = window.__cell.game; return { lv: g.level, t: Math.round(g.t), kills: g.kills }; });
   await page.reload(); await page.waitForSelector('#title:not(.hidden)', { timeout: 15000 });
