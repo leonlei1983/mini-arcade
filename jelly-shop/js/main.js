@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const S = window.Shop;
-  const BUILD = 'v11 · 2026-12-12';
+  const BUILD = 'v12 · 2026-12-13';
   const $ = id => document.getElementById(id);
 
   // ---------- 存檔 ----------
@@ -70,14 +70,14 @@
     $('menuTitle').textContent = theme.name || '果凍點心舖';
     const n = Object.keys(game.unlocked).length, lv = Object.values(game.levels).reduce((a, b) => a + b, 0);
     $('stats').innerHTML = `解鎖 <b>${n}</b> / ${S.PADS.length}　打倒史萊姆 <b>${game.killed}</b><br>賣出布丁 <b>${game.served}</b>　每個 <b>${S.priceOf(game)}</b> 金幣` + (lv ? '<br>續玩升級 <b>' + lv + '</b> 次' : '');
-    $('btnMute').textContent = D.muted ? '音效：關' : '音效：開';
+    $('btnMute').textContent = D.muted ? '聲音：關' : '聲音：開';
     $('codeOut').value = store.exportCode(); $('codeIn').value = ''; $('codeMsg').textContent = '';
     $('btnReset').classList.remove('armed'); $('btnReset').textContent = '重新開始';
     $('menu').classList.remove('hidden');
   }
   $('btnMenu').onclick = () => { audio.play.click(); openMenu(); };
   $('btnMenuClose').onclick = () => $('menu').classList.add('hidden');
-  $('btnMute').onclick = () => { D.muted = !D.muted; audio.setMuted(D.muted); store.save({ progress: false }); $('btnMute').textContent = D.muted ? '音效：關' : '音效：開'; };
+  $('btnMute').onclick = () => { D.muted = !D.muted; audio.setMuted(D.muted); store.save({ progress: false }); $('btnMute').textContent = D.muted ? '聲音：關' : '聲音：開'; };
   $('btnCopy').onclick = async () => {
     try { await navigator.clipboard.writeText($('codeOut').value); $('codeMsg').textContent = '已複製，貼到備忘錄存起來吧！'; }
     catch (e) { $('codeOut').select(); $('codeMsg').textContent = '請長按上面的文字，手動複製。'; }

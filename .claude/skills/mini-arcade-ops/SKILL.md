@@ -13,6 +13,7 @@ description: Use when working in mini-arcade (小遊戲大廳) — adding a new 
 5. 瀏覽器實測：桌面＋手機尺寸（直式 390×844）、觸控操作。實測腳本放 `tools/play-<slug>.js`（Playwright，借 shadowCraft 已裝的）。
 6. **大廳封面**（使用者 12-12：「大廳遊戲入口都需要有截圖」）：在 `tools/shoot-covers.js` 的 SHOTS 加一筆（怎麼進到好看的遊戲畫面、截哪一塊），跑 `node tools/shoot-covers.js <slug>` 產生 `<slug>/cover.jpg`，`games.js` 填 `cover`（改圖時 `?v=` 加 1）。`tests/lobby.test.js` 會擋能玩卻沒封面的遊戲。
 7. **版號與自動更新**（使用者 12-12 手機一直看到舊版）：每次改遊戲都跑 `node tools/bump.js <slug>`（一次改 index.html 所有 `?v=`、`BUILD`、`version.json`），不要手改；`tests/version.test.js` 擋不一致。遊戲頁載入 `shared/update.js` 會不經快取讀 `version.json`，比頁面新就換到 `?v=新版`（GitHub Pages 預設快取 10 分鐘）。新遊戲在 `<link style.css>` 後加同樣那行 script，`version.json` 加一筆；`node tools/check-update.js` 實測會不會跳且只跳一次。
+8. **聲音**（使用者 12-13：「沒有聲音，然後又突然爆音」）：各遊戲 audio.js 一律經 `shared/sound.js`（`ArcadeSound.create`，一頁一個 AudioContext、壓縮器、背景音樂 `audio/bgm.mp3` 循環）；排音效前查 `snd.live()`（暫停中不排，否則恢復時全部一起響＝爆音）與 `snd.voice()`。`tests/sound.test.js` 靜態擋、`node tools/check-sound.js` 瀏覽器實測。BGM 由 ai-multimodal 做（ACE-Step，commercial＋pending_review），轉 mp3 後放 `<slug>/audio/`，授權記 README。
 
 ## 物理遊戲的地雷（黑貓保衛戰踩過）
 - Matter.js 複合剛體零件太多（手畫線每 7px 一段 → 70 段）靜止也會抖、自己滑走：先用 Douglas–Peucker 簡化（容差 2.5px）。封閉圈頭尾重疊時簡化要用到端點的距離，不然整圈被簡化成一段。

@@ -5,16 +5,11 @@
 
   function createAudio() {
     let ctx = null, master = null, muted = false;
+    const snd = root.ArcadeSound.create({ bgm: 'audio/bgm.mp3', sfxVol: 0.5 });
     const last = {};
 
     function unlock() {
-      if (!ctx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        ctx = new AC();
-        master = ctx.createGain(); master.gain.value = 0.5; master.connect(ctx.destination);
-      }
-      if (ctx.state === 'suspended') ctx.resume();
+      snd.unlock(); ctx = snd.context(); master = snd.sfxNode();   // 共用 shared/sound.js（防爆音、背景音樂）
     }
 
     // 同一種音效每秒最多 n 次，避免一百個兵同時開槍爆音
@@ -25,7 +20,7 @@
     }
 
     function tone(freq, dur, type, vol, slide, delay) {
-      if (!ctx || muted) return;
+      if (!ctx || muted || !snd.live() || !snd.voice()) return;
       const t0 = ctx.currentTime + (delay || 0);
       const o = ctx.createOscillator(), gn = ctx.createGain();
       o.type = type || 'square';
@@ -38,7 +33,7 @@
     }
 
     function noise(dur, vol, hp) {
-      if (!ctx || muted) return;
+      if (!ctx || muted || !snd.live() || !snd.voice()) return;
       const len = Math.floor(ctx.sampleRate * dur);
       const buf = ctx.createBuffer(1, len, ctx.sampleRate);
       const d = buf.getChannelData(0);
@@ -88,7 +83,7 @@
     return {
       unlock, play, onEvent,
       get muted() { return muted; },
-      setMuted(v) { muted = !!v; },
+      setMuted(v) { snd.setMuted(v); muted = !!v; },
     };
   }
 

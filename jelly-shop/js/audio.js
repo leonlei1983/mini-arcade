@@ -5,18 +5,14 @@
 
   function createAudio() {
     let ctx = null, master = null, muted = false;
+    const snd = root.ArcadeSound.create({ bgm: 'audio/bgm.mp3', sfxVol: 0.45 });
     const last = {};
     function unlock() {
-      if (!ctx) {
-        const AC = window.AudioContext || window.webkitAudioContext;
-        if (!AC) return;
-        ctx = new AC(); master = ctx.createGain(); master.gain.value = 0.45; master.connect(ctx.destination);
-      }
-      if (ctx.state === 'suspended') ctx.resume();
+      snd.unlock(); ctx = snd.context(); master = snd.sfxNode();   // 共用 shared/sound.js（防爆音、背景音樂）
     }
     function limit(key, perSec) { const n = performance.now(); if (last[key] && n - last[key] < 1000 / perSec) return false; last[key] = n; return true; }
     function tone(f, dur, type, vol, slide, delay) {
-      if (!ctx || muted) return;
+      if (!ctx || muted || !snd.live() || !snd.voice()) return;
       const t0 = ctx.currentTime + (delay || 0), o = ctx.createOscillator(), g = ctx.createGain();
       o.type = type || 'sine'; o.frequency.setValueAtTime(f, t0);
       if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f * slide), t0 + dur);
@@ -35,7 +31,7 @@
       cook() { if (limit('cook', 3)) tone(420, 0.1, 'sine', 0.06, 1.6); },
       unlock() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, 'triangle', 0.2, 1, i * 0.08)); },
     };
-    return { unlock, play, onEvent(e) { if (play[e.type]) play[e.type](); }, setMuted(v) { muted = v; } };
+    return { unlock, play, onEvent(e) { if (play[e.type]) play[e.type](); }, setMuted(v) { snd.setMuted(v); muted = v; } };
   }
   S.createAudio = createAudio;
 })(window);
