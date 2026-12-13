@@ -22,3 +22,11 @@ for (const g of games) {
   n++;
 }
 console.log(`lobby：${n} 款遊戲，能玩的都有封面 ✓`);
+
+// 大廳要每次抓最新的 games.js（不然手機會暫存舊清單、看不到新遊戲）
+{
+  const html = require('fs').readFileSync(require('path').join(__dirname, '..', 'index.html'), 'utf8');
+  require('assert').ok(!/<script src="games\.js">/.test(html) && html.includes("games.js?t=' + Date.now()"), '大廳 index.html 要用 games.js?t=時間 載入遊戲清單');
+  console.log('lobby：遊戲清單每次抓最新 ✓');
+}
+

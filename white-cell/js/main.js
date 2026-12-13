@@ -2,13 +2,13 @@
 (function () {
   'use strict';
   const C = window.Cell;
-  const BUILD = 'v1 · 2026-12-13';
+  const BUILD = 'v2 · 2026-12-13';
   const $ = id => document.getElementById(id);
 
   // ---------- 存檔（只存局外：金幣、紀錄、夥伴、聲音；一局 6 分鐘不存中途） ----------
   const store = ArcadeSave.open({
     prefix: 'white-cell', version: 1,
-    defaults: () => ({ muted: false, coins: 0, runs: 0, wins: 0, totalKills: 0, best: null, pals: { rbc: true }, pal: 'rbc', meta: {} }),
+    defaults: () => ({ muted: false, coins: 0, runs: 0, wins: 0, totalKills: 0, best: null, pals: { rbc: true }, pal: 'rbc', meta: {}, run: null }),
     onExternalProgress: () => location.reload(),
   });
   const D = store.data;
@@ -83,9 +83,22 @@
     };
     $('best').innerHTML = D.best ? `最佳：${D.best.win ? '🏆 打倒病毒王' : '撐了 ' + fmt(D.best.time)}・Lv${D.best.lv}・💥${D.best.kills}　｜　金幣 ${D.coins}` : '第一次出動！';
     $('btnMute').textContent = muteText();
+    // 有沒打完的一局：顯示「繼續上一局」，原本的按鈕變成「開新的一局」
+    const r = D.run;
+    $('btnContinue').classList.toggle('hidden', !r);
+    if (r) $('btnContinue').innerHTML = `繼續上一局<br><span class="small">${C.DATA.STAGES[r.stage || 0].name}・Lv ${r.level}・${fmt(r.t)}・💥${r.kills}</span>`;
+    $('btnStart').textContent = r ? '開新的一局' : '出動！';
+    $('btnStart').classList.toggle('big', !r); $('btnStart').classList.toggle('primary', !r);
   }
+  function persistRun() { if (game && !game.over && (mode === 'play' || mode === 'levelup' || mode === 'chest' || mode === 'pause')) { D.run = C.serialize(game); store.save({ progress: false }); } }
+  $('btnContinue').onclick = () => {
+    audio.unlock(); audio.play.click();
+    try { game = C.restore(D.run, Date.now() % 1e6); } catch (e) { console.error(e); D.run = null; store.save({ progress: false }); renderTitle(); toast('上一局的存檔讀不到，開新的一局吧'); return; }
+    mode = 'play'; show(null); lastLv = 0; toast('接著上一局！');
+  };
   function start() {
     audio.unlock(); audio.play.click();
+    D.run = null;
     game = C.createGame({ seed: Date.now() % 1e6, pal: D.pals[D.pal] ? D.pal : 'rbc', meta: D.meta });
     mode = 'play'; show(null); lastLv = 0;
   }
@@ -133,11 +146,14 @@
   $('btnPause').onclick = () => { audio.play.click(); openPause(); };
   $('btnResume').onclick = () => { audio.play.click(); mode = 'play'; show(null); };
   $('btnQuit').onclick = () => { game.over = 'lose'; finish(); };
-  document.addEventListener('visibilitychange', () => { if (document.hidden && mode === 'play') openPause(); });
+  $('btnHomeP').onclick = () => { persistRun(); audio.play.click(); renderTitle(); };
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (mode === 'play') openPause(); persistRun(); } });
+  window.addEventListener('pagehide', persistRun);
 
   // 結算：金幣、紀錄、夥伴解鎖
   function finish() {
     mode = 'result';
+    D.run = null;
     const win = game.over === 'win', coins = C.runCoins(game);
     D.coins += coins; D.runs++; D.totalKills += game.kills; if (win) D.wins++;
     const rec = { win, time: Math.round(game.t), lv: game.level, kills: game.kills };
@@ -163,7 +179,7 @@
   }
 
   // ---------- 主迴圈 ----------
-  let lastT = performance.now(), clock = 0, acc = 0;
+  let lastT = performance.now(), clock = 0, acc = 0, saveT = 0;
   function frame(now) { requestAnimationFrame(frame); try { tick(now); } catch (err) { console.error(err); } }
   function tick(now) {
     const dt = Math.max(0, Math.min(0.05, (now - lastT) / 1000));
@@ -193,6 +209,7 @@
     $('bossBar').classList.toggle('hidden', !b);
     if (b) { $('bossName').textContent = C.DATA.ENEMIES[b.type].name; $('bossFill').style.width = (b.hp / b.maxHp * 100).toFixed(1) + '%'; }
     renderer.render(game, mode === 'play' || mode === 'ending' ? dt : 0, clock, { joy });
+    if ((saveT += dt) > 5) { saveT = 0; persistRun(); }
   }
   // 標題畫面背景：一個假的小場景慢慢跑（不計分）
   let demo = null;

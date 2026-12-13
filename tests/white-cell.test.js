@@ -72,6 +72,17 @@ const idle = play(7, false, 300);
 assert.strictEqual(idle.g.over, 'lose', '什麼都不做要輸');
 console.log(`  不動：${idle.g.t.toFixed(0)} 秒輸掉`);
 
+// 存檔：一局中途存起來讀回，狀態要一樣、還能繼續玩
+{
+  const { g } = play(5, true, 200);
+  const sv = JSON.parse(JSON.stringify(C.serialize(g)));
+  const g2 = C.restore(sv, 99);
+  assert.deepStrictEqual(C.serialize(g2), sv, '存檔讀回要一致');
+  for (let i = 0; i < 600; i++) { if (g2.choice) C.choose(g2, 0); if (g2.chestOpen) C.closeChest(g2); C.step(g2, DT, bot(g2)); g2.events.length = 0; }
+  assert.ok(g2.t > sv.t + 5, '讀回後要能繼續玩');
+  console.log(`  存檔：${(JSON.stringify(sv).length / 1024).toFixed(0)} KB，讀回一致、可繼續`);
+}
+
 // 效能：塞 420 隻細菌，量一步邏輯
 const g = C.createGame({ seed: 9 });
 for (const id of ['bubble', 'fever', 'syringe', 'macro', 'zap']) g.weapons[id] = { lv: 5, cd: 0, evo: false };

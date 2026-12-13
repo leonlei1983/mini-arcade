@@ -46,6 +46,14 @@ const BOT = `(sec) => {
   await page.waitForTimeout(700);
   await page.screenshot({ path: OUT + 'wc-5-boss.png' });
   console.log('fx', JSON.stringify(await page.evaluate(() => window.__cell.fx.counts())));
+  // 續玩：關頁面（pagehide）後重開，標題要有「繼續上一局」，按了接著玩
+  const before = await page.evaluate(() => { window.dispatchEvent(new Event('pagehide')); const g = window.__cell.game; return { lv: g.level, t: Math.round(g.t), kills: g.kills }; });
+  await page.reload(); await page.waitForSelector('#title:not(.hidden)', { timeout: 15000 });
+  const cont = await page.isVisible('#btnContinue');
+  await page.waitForTimeout(500); await page.screenshot({ path: OUT + 'wc-5b-continue.png' });
+  await page.tap('#btnContinue'); await page.waitForTimeout(500);
+  const after = await page.evaluate(() => { const g = window.__cell.game; return { lv: g.level, t: Math.round(g.t), kills: g.kills, mode: window.__cell.mode }; });
+  console.log('continue button', cont, 'before', JSON.stringify(before), 'after', JSON.stringify(after));
   // 幀率：真的跑 3 秒
   const fps = await page.evaluate(() => new Promise(r => { let n = 0; const t0 = performance.now(); const f = () => { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else r(n / 3); }; requestAnimationFrame(f); }));
   console.log('fps (headless, 只能比相對值)', Math.round(fps), 'alive', await page.evaluate(() => window.__cell.game.enemies.length));

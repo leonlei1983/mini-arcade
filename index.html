@@ -53,7 +53,8 @@
   <p>小遊戲大廳：點一款開始玩</p>
 </header>
 <main class="grid" id="grid"></main>
-<script src="games.js"></script>
+<!-- 遊戲清單每次都抓最新的（GitHub Pages 會讓手機暫存 10 分鐘，新遊戲會看不到；使用者 12-13 Pixel 踩到） -->
+<script>document.write('<script src="games.js?t=' + Date.now() + '"><\/script>');</script>
 <script>
   const grid = document.getElementById('grid');
   for (const g of window.ARCADE_GAMES) {

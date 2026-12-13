@@ -347,7 +347,27 @@
   // 局外結算：這局拿到的金幣（撿到的＋每 20 隻送 1）
   const runCoins = g => g.coins + Math.floor(g.kills / 20);
 
-  C.createGame = createGame; C.step = step; C.choose = choose; C.runCoins = runCoins;
+  // ---------- 存檔：一局進行中也存（同果凍點心舖：每 5 秒＋切背景時），重開可以接著玩 ----------
+  const SKIP = new Set(['rand', 'grid', 'events', 'hitEv']);
+  function serialize(g) {
+    return JSON.parse(JSON.stringify(g, (k, v) => {
+      if (SKIP.has(k)) return undefined;
+      if (v instanceof Set) return [...v];
+      if (k === 'boss' || k === 'tgt') return v ? v.id : null;   // 參照改存 id
+      return v;
+    }));
+  }
+  function restore(sv, seed) {
+    sv = JSON.parse(JSON.stringify(sv));   // 不改到原本的存檔物件
+    const g = createGame({ seed: seed || 1, meta: sv.meta });
+    Object.assign(g, sv, { rand: g.rand, events: [], hitEv: 0 });
+    for (const s of g.shots) s.hit = new Set(s.hit || []);
+    g.boss = sv.boss != null ? g.enemies.find(e => e.id === sv.boss) || null : null;
+    for (const b of g.buddies) b.tgt = b.tgt != null ? g.enemies.find(e => e.id === b.tgt) || null : null;
+    return g;
+  }
+
+  C.createGame = createGame; C.serialize = serialize; C.restore = restore; C.step = step; C.choose = choose; C.runCoins = runCoins;
   C.closeChest = g => { g.chestOpen = null; };
   C._h = { near, nearest, damage, heal, dmgMul, areaMul, cdMul, heroR, speedOf, magnetOf, kill };
   C.xpFor = xpFor;
