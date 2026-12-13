@@ -19,10 +19,18 @@ const { chromium } = require('/Users/leon.lei/workspace/shadowCraft/frontend/nod
       await ctx.resume(); await new Promise(r => setTimeout(r, 100));
       out.liveAfter = snd.live();
       let v = 0; for (let i = 0; i < 30; i++) if (snd.voice()) v++;
+      await ctx.suspend(); await new Promise(r => setTimeout(r, 1300));
+      const hintEl = [...document.querySelectorAll('div')].find(d => d.textContent.includes('點一下畫面開啟聲音'));
+      out.hintShownWhenSilent = !!hintEl && hintEl.style.opacity === '1';
+      out._hint = !!hintEl;
       out.voicesOf30 = v;
       return out;
     });
-    const ok = r.running && r.liveWhileSuspended === false && r.liveAfter && r.voicesOf30 <= 8;
+    await p.mouse.click(200, 400); await p.waitForTimeout(500);
+    r.hintGoneAfterTap = await p.evaluate(() => { const h = [...document.querySelectorAll('div')].find(d => d.textContent.includes('點一下畫面開啟聲音')); return !h || h.style.opacity === '0'; });
+    r.runningAfterTap = await p.evaluate(() => window.ArcadeSound.create().live());
+    if (slug === 'jelly-shop') { await p.evaluate(() => window.ArcadeSound.create().context().suspend()); await p.waitForTimeout(1300); await p.screenshot({ path: '/private/tmp/claude-501/s/002734534345/scratchpad/js/hint.png' }); }
+    const ok = r.running && r.liveWhileSuspended === false && r.liveAfter && r.voicesOf30 <= 8 && r.hintShownWhenSilent && r.hintGoneAfterTap && r.runningAfterTap;
     if (!ok) fail++;
     console.log(slug, ok ? '✓' : '✗', JSON.stringify(r));
   }

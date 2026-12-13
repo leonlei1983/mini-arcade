@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const S = window.Shop;
-  const BUILD = 'v12 · 2026-12-13';
+  const BUILD = 'v13 · 2026-12-13';
   const $ = id => document.getElementById(id);
 
   // ---------- 存檔 ----------
