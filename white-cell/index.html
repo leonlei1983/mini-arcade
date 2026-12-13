@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#fbe2dc">
+<title>白血球出動 · mini-arcade</title>
+<link rel="stylesheet" href="style.css?v=1">
+<script src="../shared/update.js?v=1" data-slug="white-cell" data-v="1"></script>
+</head>
+<body>
+<div id="game">
+  <canvas id="view"></canvas>
+
+  <!-- 遊戲中上方資訊 -->
+  <div id="hud" class="hidden">
+    <div class="xpbar"><div class="xpfill" id="xpFill"></div><div class="lv" id="hudLv">Lv 1</div></div>
+    <div class="hud-row">
+      <div class="chip" id="hudTime">0:00</div>
+      <div class="chip" id="hudKills">💥 0</div>
+      <button class="chip icon" id="btnPause" aria-label="暫停">❚❚</button>
+    </div>
+    <div class="bossbar hidden" id="bossBar"><div class="bossname" id="bossName"></div><div class="bosshp"><div class="bossfill" id="bossFill"></div></div></div>
+    <div class="warn hidden" id="warn"></div>
+  </div>
+
+  <div id="loading" class="screen"><div class="title-sm">載入中…</div></div>
+
+  <!-- 標題 -->
+  <div id="title" class="screen hidden">
+    <div class="logo">白血球出動！</div>
+    <div class="sub">細菌大軍來了，撐到病毒王出現並打倒它！</div>
+    <div class="panel">
+      <div class="small b">帶一位夥伴</div>
+      <div class="pals" id="pals"></div>
+      <div class="best" id="best"></div>
+    </div>
+    <button class="btn primary big" id="btnStart">出動！</button>
+    <div class="row">
+      <button class="btn ghost" id="btnMute">聲音：開</button>
+      <a class="btn ghost" href="../">回大廳</a>
+    </div>
+    <div class="build" id="build"></div>
+  </div>
+
+  <!-- 升級選卡 -->
+  <div id="levelup" class="screen dim hidden">
+    <div class="lvtitle" id="lvTitle">升級！選一個</div>
+    <div class="cards" id="cards"></div>
+  </div>
+
+  <!-- 寶箱 -->
+  <div id="chest" class="screen dim hidden">
+    <div class="chestbox">
+      <div class="lvtitle">寶箱！</div>
+      <img id="chestIcon" alt="">
+      <div class="chesttext" id="chestText"></div>
+      <button class="btn primary" id="btnChest">太好了</button>
+    </div>
+  </div>
+
+  <!-- 暫停 -->
+  <div id="pause" class="screen dim hidden">
+    <div class="panel">
+      <div class="panel-head"><b>暫停</b></div>
+      <div class="stats" id="pauseStats"></div>
+      <button class="btn primary" id="btnResume">繼續</button>
+      <button class="btn ghost" id="btnMute2">聲音：開</button>
+      <button class="btn ghost danger" id="btnQuit">放棄這局</button>
+    </div>
+  </div>
+
+  <!-- 結算 -->
+  <div id="result" class="screen dim hidden">
+    <div class="panel">
+      <div class="restitle" id="resTitle"></div>
+      <div class="stats" id="resStats"></div>
+      <button class="btn primary" id="btnAgain">再來一局</button>
+      <button class="btn ghost" id="btnHome">回標題</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+</div>
+
+<script src="../shared/save.js?v=1"></script>
+<script src="js/theme.js?v=1"></script>
+<script src="js/data.js?v=1"></script>
+<script src="js/sim.js?v=1"></script>
+<script src="js/weapons.js?v=1"></script>
+<script src="js/art.js?v=1"></script>
+<script src="js/fx.js?v=1"></script>
+<script src="js/render.js?v=1"></script>
+<script src="../shared/sound.js?v=1"></script>
+<script src="js/audio.js?v=1"></script>
+<script src="js/main.js?v=1"></script>
+</body>
+</html>

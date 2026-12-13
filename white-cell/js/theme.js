@@ -335,6 +335,9 @@
       // 傷害：橘色星爆＋往上的箭頭
       icon_dmg: badge(PBG, `<polygon points="${burst}" fill="#ffb347" ${st(7)}/><path d="M100 134 V82 M80 100 L100 78 L120 100" fill="none" stroke="${O}" stroke-width="24" stroke-linecap="round" stroke-linejoin="round"/><path d="M100 134 V82 M80 100 L100 78 L120 100" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>`),
       // 範圍：虛線圓圈往四方撐開
+      // 偽足橫掃：一道白青色新月斬擊弧＋三條速度線
+      icon_sweep: badge(WBG, `<path d="M44 132 Q60 52 150 50 Q92 74 76 140 Z" fill="#bff1ff" ${st(7)}/><path d="M62 124 Q74 72 128 60" fill="none" stroke="#fff" stroke-width="9" stroke-linecap="round"/>` +
+        `<path d="M120 110 L160 102 M114 130 L150 128 M126 150 L156 152" fill="none" stroke="${O}" stroke-width="8" stroke-linecap="round"/>`),
       icon_area: badge(PBG, `<circle cx="100" cy="100" r="36" fill="#ffd2e6" ${st(7)} stroke-dasharray="14 10"/>` + arrow(0) + arrow(90) + arrow(180) + arrow(270) + `<circle cx="100" cy="100" r="9" fill="${O}"/>`),
     };
   }
@@ -387,8 +390,8 @@
     ${heart(152, 40, 1.3, 5, '#ff5f7e')}`);
   // 血小板小板：淡黃色不規則小碎片，頭上貼一條 OK 繃（止血）
   const palPlatelet = (f) => floaty(f, `
-    <path d="M40 118 Q28 64 74 52 Q104 30 138 52 Q178 66 166 116 Q162 162 112 166 Q50 172 40 118Z" fill="#ffe08a" ${st(9)}/>
-    <circle cx="62" cy="148" r="8" fill="#f1c45f"/><circle cx="150" cy="78" r="6" fill="#f1c45f"/>
+    <path d="M40 118 Q28 64 74 52 Q104 30 138 52 Q178 66 166 116 Q162 162 112 166 Q50 172 40 118Z" fill="#d9c6ff" ${st(9)}/>
+    <circle cx="62" cy="148" r="8" fill="#bda6f2"/><circle cx="150" cy="78" r="6" fill="#bda6f2"/>
     ${shine('M50 104 Q50 76 72 66', 10)}
     <g transform="rotate(-14 100 52)"><rect x="66" y="40" width="68" height="24" rx="10" fill="#f6d2b0" ${st(6)}/><rect x="88" y="42" width="24" height="20" fill="#fbe4cf"/>
       <circle cx="78" cy="52" r="2.2" fill="#c99a78"/><circle cx="122" cy="52" r="2.2" fill="#c99a78"/></g>
@@ -485,8 +488,8 @@
       hero2_idle: { frames: [hero({ stage: 2 }), hero({ stage: 2, sx: 1.03, sy: 0.96, wig: -1 })], size: [76, 76], anchor: [0.5, 0.92], fps: 2 },
       hero2_walk: { frames: heroWalk.map((o, i) => hero(Object.assign({ stage: 2, wig: i % 2 ? -1 : 1 }, o))), size: [76, 76], anchor: [0.5, 0.92], fps: 8 },
       // 超級小白（Lv20）：戰鬥小白＋外圈淡金光暈、頭頂金色光環、兩顆小星光
-      hero3_idle: { frames: [hero({ stage: 3 }), hero({ stage: 3, sx: 1.03, sy: 0.96, wig: -1 })], size: [88, 88], anchor: [0.5, 0.935], fps: 2 },
-      hero3_walk: { frames: heroWalk.map((o, i) => hero(Object.assign({ stage: 3, wig: i % 2 ? -1 : 1 }, o))), size: [88, 88], anchor: [0.5, 0.935], fps: 8 },
+      hero3_idle: { frames: [hero({ stage: 3 }), hero({ stage: 3, sx: 1.03, sy: 0.96, wig: -1 })], size: [100, 100], anchor: [0.5, 0.935], fps: 2 },
+      hero3_walk: { frames: heroWalk.map((o, i) => hero(Object.assign({ stage: 3, wig: i % 2 ? -1 : 1 }, o))), size: [100, 100], anchor: [0.5, 0.935], fps: 8 },
       // 精英小角：金色雙角＋桃紅寶石，疊在小兵頭頂（錨點底部中央）
       elite_horn: { frames: [eliteHorn()], size: [20, 14], anchor: [0.5, 0.95] },
       // 細菌隊長（中王）：深紫大膠囊戴鋼藍小頭盔＋金星，雙鞭毛尾巴
@@ -519,6 +522,7 @@
       icon_cd: icon('icon_cd'),             // 升級卡：冷卻縮短
       icon_dmg: icon('icon_dmg'),           // 升級卡：傷害
       icon_area: icon('icon_area'),         // 升級卡：範圍
+      icon_sweep: icon('icon_sweep'),       // 升級卡：偽足橫掃
     },
   };
 })(typeof window !== 'undefined' ? window : globalThis);

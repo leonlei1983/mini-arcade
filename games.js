@@ -29,4 +29,13 @@ window.ARCADE_GAMES = [
     status: 'play',
     cover: 'jelly-shop/cover.jpg?v=1',
   },
+  {
+    slug: 'white-cell',
+    title: '白血球出動',
+    desc: '圓滾滾的白血球被細菌大軍包圍！攻擊全自動，你只管走位撿能量升級，武器越疊越多，一圈一圈清掉幾百隻細菌，打倒病毒王。',
+    tags: ['割草', '自動攻擊', '升級'],
+    color: '#3fbf7f',
+    status: 'play',
+    cover: 'white-cell/cover.jpg?v=1',
+  },
 ];
