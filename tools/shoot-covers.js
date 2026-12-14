@@ -68,6 +68,21 @@ const SHOTS = {
       await page.waitForTimeout(250);
     },
   },
+  // 紙塔大胃王：第 8 關，主角被拎到小敵人上方（主角流口水、敵人冒冷汗，綠框紅框都在）
+  'paper-tower': {
+    clipY: 455,
+    async go(page) {
+      await page.waitForSelector('#title:not(.hidden)', { timeout: 15000 });
+      await page.evaluate(() => window.__tower.startLevel(7));
+      await page.waitForTimeout(700);
+      const from = await page.evaluate(() => window.__tower.renderer.heroScreen());
+      const id = await page.evaluate(() => window.__tower.game.rooms.findIndex(r => r.k === 'e' && r.n === 5));
+      const to = await page.evaluate(id => window.__tower.renderer.roomCenter(id), id);
+      await page.mouse.move(from.x, from.y); await page.mouse.down();
+      for (let k = 1; k <= 8; k++) { await page.mouse.move(from.x + (to.x - from.x) * k / 8, from.y + (to.y - from.y) * k / 8); await page.waitForTimeout(20); }
+      await page.waitForTimeout(450);
+    },
+  },
 };
 
 (async () => {

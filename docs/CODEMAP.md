@@ -3,11 +3,11 @@
 由 `codemap`（lei-tools skill）產生，勿手改；commit 時 pre-commit 自動重產（手動：`codemap.py <repo>`）。
 索引只說「哪個檔管什麼」，改之前仍要讀該檔。格式：`repo 內路徑｜行數｜檔頭說明｜頂層名稱`（依目錄分節；grep 一行即可複製路徑）。
 
-## 程式檔（59 檔）
+## 程式檔（68 檔）
 
 ### （根目錄）
 
-- games.js｜50｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
+- games.js｜59｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
 
 ### `cat-guard/`
 
@@ -39,6 +39,19 @@
 - jelly-shop/js/render.js｜272｜果凍點心舖：畫面（canvas 2D，俯視角，鏡頭跟著主角）
 - jelly-shop/js/sim.js｜336｜果凍點心舖：遊戲邏輯（純邏輯，不碰 DOM；node 測試會載入）
 - jelly-shop/js/theme.js｜343｜果凍點心舖：主題素材（換主題或換圖只改這個檔）
+
+### `paper-tower/`
+
+- paper-tower/style.css｜70｜紙塔大胃王：畫面版型（HUD、標題、選關、結算），剪紙風：米色紙、圓角紙卡、柔和投影
+
+### `paper-tower/js/`
+
+- paper-tower/js/audio.js｜54｜紙塔大胃王：音效（WebAudio 即時合成；聲音核心、背景音樂、防爆音在 shared/sound.js）
+- paper-tower/js/draw.js｜179｜紙塔大胃王：角色與道具的畫法（剪紙風：每塊紙片下面一層淡投影），含表情：主角、敵人三種、魔王、藥水、寶劍、陷阱
+- paper-tower/js/levels.js｜36｜紙塔大胃王：關卡資料。每座塔由下往上寫；數字＝敵人，B＝魔王，+n／xn／-n＝道具，H＝主角起點
+- paper-tower/js/main.js｜161｜紙塔大胃王：畫面切換（標題、選關、遊戲、結算）、拖曳主角、存檔、主迴圈
+- paper-tower/js/render.js｜216｜紙塔大胃王：畫面（塔的排版、背景與塔先畫成底圖、角色表情、吃東西動畫、紙花特效、點到哪一間的判斷）
+- paper-tower/js/sim.js｜121｜紙塔大胃王：規則核心（純邏輯，瀏覽器與 node 測試共用）：戰力、吃房間、輸贏、星數、解題器
 
 ### `pin-rescue/`
 
@@ -85,10 +98,12 @@
 - tools/pin-levels.js｜52｜除錯用：看拔插銷救援的關卡（純 node、不開伺服器）｜png, draw
 - tools/play-cat-guard.js｜76｜黑貓保衛戰瀏覽器實測：手機尺寸 390x844、觸控。用真的滑鼠拖曳畫出第 1 關解法，等過關，檢查存檔、主控台錯誤；再畫一關岩漿關截圖。｜drawSolution
 - tools/play-jelly-shop.js｜92｜果凍點心舖瀏覽器實測：手機 390x844。真的用手指拖曳搖桿走一段，再用機器人快轉幾分鐘，截圖、檢查存檔與主控台錯誤。
+- tools/play-paper-tower.js｜67｜紙塔大胃王瀏覽器實測：手機尺寸開遊戲，真的用指標拖主角玩第 1 關、第 4 關照最佳順序三星、拖到大敵人會輸、存檔、fps
 - tools/play-pin-rescue.js｜47｜拔插銷救援瀏覽器實測：手機尺寸開遊戲、真的點插銷玩第 1 關到過關、看第 3 關水碰岩漿、失敗畫面、存檔。
 - tools/play-runner.js｜71｜公路小隊瀏覽器實測：手機尺寸 390x844、觸控，自動玩完第 1 關，檢查角色圖、存檔、主控台錯誤。
 - tools/play-white-cell.js｜68｜白血球出動：瀏覽器實測（手機尺寸）。截圖：標題、開局、升級卡、後期混戰、王戰、結算；檢查主控台錯誤
-- tools/shoot-covers.js｜88｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
+- tools/shoot-covers.js｜103｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
+- tools/tower-levels.js｜9｜紙塔大胃王關卡檢查：每關能不能贏、最高戰力、最佳順序、貪心玩法拿幾星（調關卡用）
 
 ### `white-cell/`
 

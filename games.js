@@ -47,4 +47,13 @@ window.ARCADE_GAMES = [
     status: 'play',
     cover: 'pin-rescue/cover.jpg?v=1',
   },
+  {
+    slug: 'paper-tower',
+    title: '紙塔大胃王',
+    desc: '紙片做的小塔裡住滿了有數字的怪物。把主角拖到比自己小的敵人身上一口吃掉，戰力越吃越大；藥水、寶劍什麼時候拿最划算？想好順序，吃光整座塔！',
+    tags: ['解謎', '算數', '拖曳'],
+    color: '#ef7f6c',
+    status: 'play',
+    cover: 'paper-tower/cover.jpg?v=1',
+  },
 ];

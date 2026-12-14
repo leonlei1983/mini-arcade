@@ -1,0 +1,124 @@
+{
+ "usage": "commercial",
+ "usage_conditions": [
+  {
+   "type": "revenue_cap",
+   "usd": 500000,
+   "scope": "licensee 與關係企業過去 12 個月總營收",
+   "text": "年營收第一次超過 50 萬美元要在 30 天內寫信 support@acemusic.ai 通知；既有用途可再用 90 天，之後要另簽書面授權；跨過門檻不算違約（4.2）。只交付輸出給客戶或讓使用者用自己的產品、不給副本，不把客戶營收算進來"
+  },
+  {
+   "type": "attribution",
+   "text": "對外（本機以外的人）提供的產品／服務要顯示「ACE Music」並連到 https://acemusic.ai（GUI 在創作／播放畫面＋關於頁；CLI／API 在 help／version 與文件；下載頁／README）（第 3 條）。單一輸出檔（音訊）不必標。散布權重或衍生模型另要附協議、NOTICE、修改標記"
+  },
+  {
+   "type": "no_training",
+   "text": "不得用模型或其輸出訓練、蒸餾或改進其他 AI 模型（本模型與其衍生模型除外；只訓練偵測 AI 音訊／浮水印／防偽造的模型可以）（5.3）"
+  },
+  {
+   "type": "not_behind_paid_api",
+   "text": "以『從提示詞／歌詞／音訊生成音樂』為主要用途的服務（API、SDK、推論／託管、音樂生成網站或 App）要另簽書面授權，不論營收（4.3）。例外：主產品另有主要用途的附屬生成、由我們操作並逐次下指令只交付成品給客戶（無自助或自動存取）、免費非營利研究／展示"
+  }
+ ],
+ "usage_notes": [
+  "ACE Music V1 Flash（權重）：可商用"
+ ],
+ "usage_conditions_summary": "年營收第一次超過 50 萬美元要在 30 天內寫信 support@acemusic.ai 通知；既有用途可再用 90 天，之後要另簽書面授權；跨過門檻不算違約（4.2）。只交付輸出給客戶或讓使用者用自己的產品、不給副本，不把客戶營收算進來；對外（本機以外的人）提供的產品／服務要顯示「ACE Music」並連到 https://acemusic.ai（GUI 在創作／播放畫面＋關於頁；CLI／API 在 help／version 與文件；下載頁／README）（第 3 條）。單一輸出檔（音訊）不必標。散布權重或衍生模型另要附協議、NOTICE、修改標記；不得用模型或其輸出訓練、蒸餾或改進其他 AI 模型（本模型與其衍生模型除外；只訓練偵測 AI 音訊／浮水印／防偽造的模型可以）（5.3）；以『從提示詞／歌詞／音訊生成音樂』為主要用途的服務（API、SDK、推論／託管、音樂生成網站或 App）要另簽書面授權，不論營收（4.3）。例外：主產品另有主要用途的附屬生成、由我們操作並逐次下指令只交付成品給客戶（無自助或自動存取）、免費非營利研究／展示",
+ "usage_inputs": [
+  {
+   "id": "ACE-Music/ACE-Music-V1-Flash",
+   "kind": "survey"
+  }
+ ],
+ "provenance": {
+  "v": 1,
+  "kind": "music",
+  "engine": "ace-music",
+  "models": [
+   {
+    "name": "lm-mlx-4bit",
+    "path": "/Users/leon.lei/workspace/ai-multimodal/music/models/ACE-Music/ACE-Music-V1-Flash/lm-mlx-4bit",
+    "bytes": 1105270654,
+    "mtime": 1797135082.535989,
+    "files": 2,
+    "sha256": null,
+    "sha_pending": true
+   },
+   {
+    "name": "drafter",
+    "path": "/Users/leon.lei/workspace/ai-multimodal/music/models/ACE-Music/ACE-Music-V1-Flash/drafter",
+    "bytes": 3112621250,
+    "mtime": 1797134717.3399336,
+    "files": 1,
+    "sha256": null,
+    "sha_pending": true
+   },
+   {
+    "name": "dit",
+    "path": "/Users/leon.lei/workspace/ai-multimodal/music/models/ACE-Music/ACE-Music-V1-Flash/dit",
+    "bytes": 5875962576,
+    "mtime": 1797133725.8143728,
+    "files": 1,
+    "sha256": null,
+    "sha_pending": true
+   },
+   {
+    "name": "decoder",
+    "path": "/Users/leon.lei/workspace/ai-multimodal/music/models/ACE-Music/ACE-Music-V1-Flash/decoder",
+    "bytes": 724341928,
+    "mtime": 1797131845.982363,
+    "files": 1,
+    "sha256": null,
+    "sha_pending": true
+   }
+  ],
+  "inputs": [],
+  "params": {
+   "requested": {
+    "duration": 70.0,
+    "bpm": null,
+    "key": null,
+    "language": "auto",
+    "instrumental": true,
+    "pinned": false,
+    "fit": true,
+    "kind": "generate"
+   },
+   "recipe": null,
+   "lyrics": null,
+   "fit": null,
+   "autofix": null,
+   "caption": "Playful light puzzle game background music, paper storybook feel, pizzicato strings, marimba, glockenspiel, soft woodblock, gentle bass, cheerful and curious, 112 BPM, C major, steady groove, not loud, no big drops, consistent energy for looping，純器樂，無人聲",
+   "bits": 4,
+   "backend": "mlx",
+   "first_sound_sec": 20.1,
+   "inner_sec": 64.1,
+   "note": "BPM／調性只寫進 caption，沒有獨立參數"
+  },
+  "prompt": "Playful light puzzle game background music, paper storybook feel, pizzicato strings, marimba, glockenspiel, soft woodblock, gentle bass, cheerful and curious, 112 BPM, C major, steady groove, not loud, no big drops, consistent energy for looping",
+  "seed": 244237324,
+  "seed_source": "generated",
+  "upstream": {
+   "song_id": "7296bc60fcbf",
+   "seq": 246,
+   "kind": "generate",
+   "group_id": "06adfe80",
+   "parent_id": null,
+   "consumer": "mini-arcade"
+  },
+  "reproducible": false,
+  "why": "ACE Music 同 seed 是否逐位元相同未驗證（MLX 取樣）；caption、seed、模型 sha 都記了，重做只保證近似",
+  "code": {
+   "git": "5472b6876bfd9cf513af67df9426da01096c597e",
+   "dirty": false
+  },
+  "comfy": null,
+  "created": "2026-12-14T08:30:25Z"
+ },
+ "sources": [
+  {
+   "module": "music",
+   "id": "7296bc60fcbf"
+  }
+ ]
+}
