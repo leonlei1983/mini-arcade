@@ -3,11 +3,11 @@
 由 `codemap`（lei-tools skill）產生，勿手改；commit 時 pre-commit 自動重產（手動：`codemap.py <repo>`）。
 索引只說「哪個檔管什麼」，改之前仍要讀該檔。格式：`repo 內路徑｜行數｜檔頭說明｜頂層名稱`（依目錄分節；grep 一行即可複製路徑）。
 
-## 程式檔（96 檔）
+## 程式檔（105 檔）
 
 ### （根目錄）
 
-- games.js｜86｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
+- games.js｜95｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
 
 ### `cat-guard/`
 
@@ -22,6 +22,19 @@
 - cat-guard/js/main.js｜264｜黑貓保衛戰：畫面切換、畫線輸入、存檔、主迴圈
 - cat-guard/js/render.js｜209｜黑貓保衛戰：畫面（canvas 2D）。邏輯座標 400 x 700，等比縮放置中，多出來的地方延伸背景。
 - cat-guard/js/world.js｜322｜黑貓保衛戰：物理世界與規則（純邏輯，不碰 DOM；node 測試也會載入）
+
+### `chalk-home/`
+
+- chalk-home/style.css｜79｜粉筆放學路：畫面版型（HUD、標題、選關、結算），黑板粉筆風：墨綠黑板、木框、粉筆色按鈕
+
+### `chalk-home/js/`
+
+- chalk-home/js/audio.js｜51｜粉筆放學路：音效（WebAudio 即時合成；聲音核心、背景音樂、防爆音在 shared/sound.js）
+- chalk-home/js/draw.js｜133｜粉筆放學路：畫法（黑板粉筆塗鴉風：墨綠黑板、木框、彩色粉筆線條有點抖、斜線塗色），含小朋友的表情
+- chalk-home/js/levels.js｜27｜粉筆放學路：關卡資料。kids：起點 x,y、顏色 c（p 粉 b 藍 y 黃 g 綠）、家門 dx,dy；walls 圍牆矩形；puddles 水坑圓；
+- chalk-home/js/main.js｜171｜粉筆放學路：畫面切換（標題、選關、遊戲、結算）、用手指畫線、出發、失敗後重畫、存檔、主迴圈
+- chalk-home/js/render.js｜155｜粉筆放學路：畫面（黑板底圖、家、圍牆、水坑、粉筆路線、車和小狗、小朋友表情、泡泡字）
+- chalk-home/js/sim.js｜134｜粉筆放學路：純邏輯（node 可測）。從小朋友畫線到同顏色的家門；畫完全部一起出發、照同樣速度沿線走。
 
 ### `docs/previews/`
 
@@ -127,6 +140,7 @@
 - tools/parking-levels.js｜25｜叭叭停車場關卡檢查：每關的車數、要分幾波、一開始能直接開走幾台、亂點平均撞幾次｜randomBumps
 - tools/pin-levels.js｜52｜除錯用：看拔插銷救援的關卡（純 node、不開伺服器）｜png, draw
 - tools/play-cat-guard.js｜76｜黑貓保衛戰瀏覽器實測：手機尺寸 390x844、觸控。用真的滑鼠拖曳畫出第 1 關解法，等過關，檢查存檔、主控台錯誤；再畫一關岩漿關截圖。｜drawSolution
+- tools/play-chalk-home.js｜60｜粉筆放學路瀏覽器實測：手機尺寸，用真的手指拖曳畫線。第 1 關一次過三星；第 4 關先畫直線相撞、再只重畫一條過關（兩星）；
 - tools/play-honk-parking.js｜45｜叭叭停車場瀏覽器實測：手機尺寸，用真的點擊（點車子所在的格子）過第 1 關三星、第 8 關故意撞一次與叫醒睡車、存檔、fps
 - tools/play-jelly-shop.js｜92｜果凍點心舖瀏覽器實測：手機 390x844。真的用手指拖曳搖桿走一段，再用機器人快轉幾分鐘，截圖、檢查存檔與主控台錯誤。
 - tools/play-paper-tower.js｜67｜紙塔大胃王瀏覽器實測：手機尺寸開遊戲，真的用指標拖主角玩第 1 關、第 4 關照最佳順序三星、拖到大敵人會輸、存檔、fps
@@ -135,7 +149,8 @@
 - tools/play-three-doors.js｜61｜古宅三扇門瀏覽器實測：手機尺寸開遊戲，真的點門：第 1 關選對、第 1 關選錯（火）、第 7 關連過兩道門、第 9 關熄燈門牌、第 10 關限時到、每種門後的…
 - tools/play-toy-cannon.js｜54｜玩具砲台大進擊瀏覽器實測：手機尺寸，真的用指標按住拖曳（追最划算的門）打第 1、第 8 關，鬆手停火、紅兵攻到砲台會輸、存檔、fps
 - tools/play-white-cell.js｜68｜白血球出動：瀏覽器實測（手機尺寸）。截圖：標題、開局、升級卡、後期混戰、王戰、結算；檢查主控台錯誤
-- tools/shoot-covers.js｜133｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
+- tools/route-levels.js｜49｜粉筆放學路關卡檢查：每關的 sol 能不能過、全部畫直線會怎樣（應該要失敗）｜runSubset, candidates, solve
+- tools/shoot-covers.js｜142｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
 - tools/tower-levels.js｜9｜紙塔大胃王關卡檢查：每關能不能贏、最高戰力、最佳順序、貪心玩法拿幾星（調關卡用）
 
 ### `toy-cannon/`

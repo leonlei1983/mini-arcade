@@ -113,6 +113,15 @@ const SHOTS = {
       await page.waitForTimeout(300);
     },
   },
+  // 粉筆放學路：第 4 關兩條直線，兩個小朋友快撞在一起、嚇到
+  'chalk-home': {
+    clipY: 290,
+    async go(page) {
+      await page.waitForSelector('#title:not(.hidden)', { timeout: 15000 });
+      await page.evaluate(() => { window.__route.startLevel(3); document.getElementById('hint').classList.add('hidden'); const g = window.__route.game; g.def.kids.forEach((k, i) => window.Route.setPath(g, i, [{ x: k.x, y: k.y }, { x: k.dx, y: k.dy }])); window.Route.start(g); });
+      await page.waitForTimeout(2050);
+    },
+  },
 };
 
 (async () => {

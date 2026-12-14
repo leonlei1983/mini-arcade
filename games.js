@@ -83,4 +83,13 @@ window.ARCADE_GAMES = [
     status: 'play',
     cover: 'honk-parking/cover.jpg?v=1',
   },
+  {
+    slug: 'chalk-home',
+    title: '粉筆放學路',
+    desc: '在黑板上用手指畫線，帶小朋友回到同顏色的家。大家同時出發、走一樣快：別撞在一起，也要躲開水坑、車子和巡邏的小狗！',
+    tags: ['畫線', '解謎', '算時間'],
+    color: '#2f4a3e',
+    status: 'play',
+    cover: 'chalk-home/cover.jpg?v=1',
+  },
 ];
