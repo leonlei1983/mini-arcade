@@ -5,7 +5,7 @@
 
   function createAudio() {
     let ctx = null, master = null, muted = false;
-    const snd = root.ArcadeSound.create({ bgm: 'audio/bgm.mp3', sfxVol: 0.45 });
+    const snd = root.ArcadeSound.create({ bgm: 'audio/bgm.mp3', bgmDur: 67.370313, sfxVol: 0.45 });
     const last = {};
     function unlock() { snd.unlock(); ctx = snd.context(); master = snd.sfxNode(); }
     function limit(key, perSec) { const n = performance.now(); if (last[key] && n - last[key] < 1000 / perSec) return false; last[key] = n; return true; }

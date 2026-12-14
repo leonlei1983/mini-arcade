@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const P = window.Pin;
-  const BUILD = 'v1 · 2026-12-14';
+  const BUILD = 'v2 · 2026-12-14';
   const $ = id => document.getElementById(id);
 
   // ---------- 存檔：解鎖到第幾關、每關星數、聲音 ----------

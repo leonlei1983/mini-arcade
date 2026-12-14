@@ -46,6 +46,6 @@ for f in /Users/leon.lei/workspace/mini-arcade/tests/*.test.js; do node "$f" || 
 | 角色、場景、道具 | 手寫 SVG（`runner/js/chars.js`、`art.js`、`cat-guard/js/chars.js`、`jelly-shop/js/theme.js`），本專案原創 | 自有 | 可 |
 | 音效 | WebAudio 即時合成（各遊戲 `js/audio.js`），沒有音檔 | 自有 | 可 |
 | Matter.js 0.20.0（`cat-guard/vendor/`） | 2D 物理引擎；檔頭標 MIT，SHA-256 與 npm 官方建置（unpkg）一致 | MIT | 可（保留檔頭版權聲明） |
-| 背景音樂（`runner/`、`cat-guard/`、`jelly-shop/`、`white-cell/` 的 `audio/bgm.mp3`） | 各遊戲 BGM；ai-multimodal 素材工廠用 ACE-Step 1.5 生成（2026-12-13 交付，T-1246），原始 FLAC 不進 git，mp3 由 ffmpeg 轉出 | 依 `audio/bgm.mp3.usage.json`：commercial、無附帶條件 | 可 |
+| 背景音樂（`runner/`、`cat-guard/`、`jelly-shop/`、`white-cell/`、`pin-rescue/` 的 `audio/bgm.mp3`） | 各遊戲 BGM；ai-multimodal 素材工廠用 ACE-Step 1.5 生成（2026-12-13 交付，T-1246），原始 FLAC 不進 git，mp3 由 ffmpeg 轉出 | 依 `audio/bgm.mp3.usage.json`：commercial、無附帶條件 | 可 |
 | 大廳封面 `*/cover.jpg` | 自己遊戲的截圖 | 自有 | 可 |
 | Playwright（只在本機測試用，不隨網頁發布） | 瀏覽器自動測試 | Apache-2.0 | 可 |
