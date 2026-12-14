@@ -56,4 +56,13 @@ window.ARCADE_GAMES = [
     status: 'play',
     cover: 'paper-tower/cover.jpg?v=1',
   },
+  {
+    slug: 'three-doors',
+    title: '古宅三扇門',
+    desc: '月夜的古宅裡，每次都有三扇門，只有一扇是安全的。看清楚門縫的線索：冒煙、滴水、低吼、金光……熄燈之後，還得靠會說謊的門牌推理！',
+    tags: ['解謎', '推理', '線索'],
+    color: '#7d4fc9',
+    status: 'play',
+    cover: 'three-doors/cover.jpg?v=1',
+  },
 ];

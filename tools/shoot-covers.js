@@ -83,6 +83,18 @@ const SHOTS = {
       await page.waitForTimeout(450);
     },
   },
+  // 古宅三扇門：第 4 關打開會吼的門，怪物跳出來、主角嚇飛
+  'three-doors': {
+    clipY: 372,
+    async go(page) {
+      await page.waitForSelector('#title:not(.hidden)', { timeout: 15000 });
+      await page.evaluate(() => window.__doors.startLevel(3, true));
+      await page.waitForFunction(() => window.__doors.renderer.phase === 'choose');
+      await page.evaluate(() => { const g = window.__doors.game; window.Doors.pick(g, g.stages[0].doors.findIndex(d => d.k === 'monster')); });
+      await page.waitForTimeout(700);
+    },
+  },
+
 };
 
 (async () => {

@@ -3,11 +3,11 @@
 由 `codemap`（lei-tools skill）產生，勿手改；commit 時 pre-commit 自動重產（手動：`codemap.py <repo>`）。
 索引只說「哪個檔管什麼」，改之前仍要讀該檔。格式：`repo 內路徑｜行數｜檔頭說明｜頂層名稱`（依目錄分節；grep 一行即可複製路徑）。
 
-## 程式檔（68 檔）
+## 程式檔（76 檔）
 
 ### （根目錄）
 
-- games.js｜59｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
+- games.js｜68｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
 
 ### `cat-guard/`
 
@@ -88,6 +88,19 @@
 - shared/sound.js｜131｜共用聲音核心（三款遊戲都用）：AudioContext、音量、壓縮器、背景音樂、防爆音
 - shared/update.js｜26｜自動檢查新版（所有遊戲共用）
 
+### `three-doors/`
+
+- three-doors/style.css｜77｜古宅三扇門：畫面版型（HUD、限時條、標題、選關、結算），月夜古宅漫畫風：深紫底、粗深紫線、硬陰影、奶油色紙卡
+
+### `three-doors/js/`
+
+- three-doors/js/audio.js｜51｜古宅三扇門：音效（WebAudio 即時合成；聲音核心、背景音樂、防爆音在 shared/sound.js）
+- three-doors/js/draw.js｜165｜古宅三扇門：角色與道具畫法（月夜古宅漫畫風：粗深紫線、硬投影、誇張表情）：主角、怪物、鯊魚、寶箱、門、線索
+- three-doors/js/levels.js｜34｜古宅三扇門：關卡資料。字母＝門後的東西：f 火、w 淹水鯊魚、m 醒著的怪物、p 大洞、g 寶藏、z 打呼的怪物（安全）、e 空走廊（安全）
+- three-doors/js/main.js｜166｜古宅三扇門：畫面切換（標題、選關、遊戲、結算）、點門、限時條、存檔、主迴圈
+- three-doors/js/render.js｜297｜古宅三扇門：畫面（背景先畫成底圖、門與線索動畫、開門後的各種下場、門牌與熄燈、轉場、點門判斷）
+- three-doors/js/sim.js｜83｜古宅三扇門：規則核心（純邏輯，瀏覽器與 node 測試共用）：一關幾道門、選門結果、限時、門牌真假推理、星數、唯一解檢查
+
 ### `tools/`
 
 - tools/bump.js｜23｜升一款遊戲的版號：index.html 所有 ?v=、main.js 的 BUILD、version.json 一起改
@@ -101,8 +114,9 @@
 - tools/play-paper-tower.js｜67｜紙塔大胃王瀏覽器實測：手機尺寸開遊戲，真的用指標拖主角玩第 1 關、第 4 關照最佳順序三星、拖到大敵人會輸、存檔、fps
 - tools/play-pin-rescue.js｜47｜拔插銷救援瀏覽器實測：手機尺寸開遊戲、真的點插銷玩第 1 關到過關、看第 3 關水碰岩漿、失敗畫面、存檔。
 - tools/play-runner.js｜71｜公路小隊瀏覽器實測：手機尺寸 390x844、觸控，自動玩完第 1 關，檢查角色圖、存檔、主控台錯誤。
+- tools/play-three-doors.js｜61｜古宅三扇門瀏覽器實測：手機尺寸開遊戲，真的點門：第 1 關選對、第 1 關選錯（火）、第 7 關連過兩道門、第 9 關熄燈門牌、第 10 關限時到、每種門後的…
 - tools/play-white-cell.js｜68｜白血球出動：瀏覽器實測（手機尺寸）。截圖：標題、開局、升級卡、後期混戰、王戰、結算；檢查主控台錯誤
-- tools/shoot-covers.js｜103｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
+- tools/shoot-covers.js｜115｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
 - tools/tower-levels.js｜9｜紙塔大胃王關卡檢查：每關能不能贏、最高戰力、最佳順序、貪心玩法拿幾星（調關卡用）
 
 ### `white-cell/`

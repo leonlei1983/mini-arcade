@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#3b2a5c">
+<title>古宅三扇門 · mini-arcade</title>
+<link rel="stylesheet" href="style.css?v=1">
+<script src="../shared/update.js?v=1" data-slug="three-doors" data-v="1"></script>
+</head>
+<body>
+<div id="game">
+  <canvas id="view"></canvas>
+
+  <!-- 遊戲中上方資訊 -->
+  <div id="hud" class="hidden">
+    <div class="hud-row">
+      <div class="tag" id="hudLevel">第 1 關</div>
+      <div class="dots" id="dots"></div>
+      <button class="pill" id="btnRetry">↻</button>
+      <button class="pill" id="btnMenu">☰</button>
+    </div>
+    <div class="timer hidden" id="timer"><i id="timerBar"></i></div>
+    <div class="hint hidden" id="hint"></div>
+    <div class="rule hidden" id="rule"></div>
+  </div>
+
+  <div id="loading" class="screen"><div class="title-sm">載入中…</div></div>
+
+  <!-- 標題 -->
+  <div id="title" class="screen hidden">
+    <div class="logo"><span>古宅</span><span class="big">三扇門</span></div>
+    <div class="sub">只有一扇門是安全的。<br>看清楚門縫的線索：冒煙、滴水、低吼、金光……</div>
+    <button class="btn primary big" id="btnPlay">推門進去</button>
+    <div class="row">
+      <button class="btn" id="btnLevels">選關</button>
+      <button class="btn" id="btnMute">聲音：開</button>
+      <a class="btn" href="../">回大廳</a>
+    </div>
+    <div class="best" id="titleStars"></div>
+    <div class="build"><span id="build"></span><span>音樂：<a href="https://acemusic.ai" target="_blank" rel="noopener">ACE Music</a></span></div>
+  </div>
+
+  <!-- 選關 -->
+  <div id="levels" class="screen dim hidden">
+    <div class="lhead"><b>選擇關卡</b><span class="chip" id="totStars">★ 0</span></div>
+    <div class="grid" id="grid"></div>
+    <button class="btn" id="btnLvBack">返回</button>
+  </div>
+
+  <!-- 結算 -->
+  <div id="result" class="screen dim hidden">
+    <div class="panel">
+      <div class="rtitle" id="resTitle"></div>
+      <div class="stars" id="resStars"></div>
+      <div class="stats" id="resStats"></div>
+      <button class="btn primary" id="btnNext">下一關 ▶</button>
+      <button class="btn" id="btnAgain">再玩一次</button>
+      <button class="btn" id="btnResMenu">選關</button>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+  <pre id="errbox" class="errbox hidden"></pre>
+</div>
+
+<script src="../shared/save.js?v=1"></script>
+<script src="js/sim.js?v=1"></script>
+<script src="js/levels.js?v=1"></script>
+<script src="js/draw.js?v=1"></script>
+<script src="js/render.js?v=1"></script>
+<script src="../shared/sound.js?v=1"></script>
+<script src="js/audio.js?v=1"></script>
+<script src="js/main.js?v=1"></script>
+</body>
+</html>
