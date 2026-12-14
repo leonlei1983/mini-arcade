@@ -15,7 +15,7 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
     r.fulfill({ contentType: TYPES[path.extname(f)] || 'application/octet-stream', body: fs.readFileSync(f) });
   });
   let fail = 0;
-  for (const slug of ['runner', 'cat-guard', 'jelly-shop', 'white-cell', 'pin-rescue', 'paper-tower', 'three-doors']) {
+  for (const slug of ['runner', 'cat-guard', 'jelly-shop', 'white-cell', 'pin-rescue', 'paper-tower', 'three-doors', 'toy-cannon']) {
     await p.goto(`http://arcade.test/${slug}/index.html`);
     await p.mouse.click(200, 500); await p.waitForTimeout(3000);
     const info = await p.evaluate(() => window.ArcadeSound.create().bgm);

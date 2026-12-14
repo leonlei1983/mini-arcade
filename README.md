@@ -19,6 +19,7 @@ for f in /Users/leon.lei/workspace/mini-arcade/tests/*.test.js; do node "$f" || 
 | `<slug>/cover.jpg` | 大廳卡片的封面截圖（`tools/shoot-covers.js` 產生） |
 | `cat-guard/js/` | 黑貓保衛戰：`world.js` 物理與規則（純邏輯，node 可測）、`levels.js` 18 關（每關附解法線）、`chars.js` 角色 SVG、`art.js` 烘焙、`render.js` 畫面、`audio.js` 音效、`main.js` 畫面切換、畫線輸入與存檔 |
 | `jelly-shop/js/` | 果凍點心舖：`theme.js` 全部素材與名稱（換主題／換圖只改這個檔，每項可改成 `src: 'assets/x.png'`）、`sim.js` 邏輯（node 可測）、`art.js` 載入素材、`render.js` 畫面、`audio.js` 音效、`main.js` 搖桿與存檔 |
+| `toy-cannon/js/` | 玩具砲台大進擊：`sim.js` 小兵、倍增門、紅兵互撞、城堡血量（純邏輯，node 可測，含機器人）、`levels.js` 15 關、`draw.js` 玩具桌遊風小兵、國王、小隊長、`render.js` 畫面、`audio.js` 音效、`main.js` 畫面切換、按住拖曳與存檔 |
 | `three-doors/js/` | 古宅三扇門：`sim.js` 選門規則、限時、門牌真假推理（純邏輯，node 可測）、`levels.js` 20 關、`draw.js` 月夜古宅漫畫風角色與怪物、`render.js` 門與線索、開門後的下場動畫、`audio.js` 音效、`main.js` 畫面切換、點門與存檔 |
 | `paper-tower/js/` | 紙塔大胃王：`sim.js` 規則與解題器（純邏輯，node 可測）、`levels.js` 15 關、`draw.js` 剪紙風角色與表情、`render.js` 畫面與動畫、`audio.js` 音效、`main.js` 畫面切換、拖曳與存檔 |
 | `pin-rescue/js/` | 拔插銷救援：`sim.js` 小球物理與規則（純邏輯，node 可測）、`levels.js` 20 關、`theme.js` 冒險漫畫風 SVG 素材、`art.js` 烘焙、`render.js` 畫面、`audio.js` 音效、`main.js` 畫面切換、點插銷與存檔 |
@@ -36,6 +37,7 @@ for f in /Users/leon.lei/workspace/mini-arcade/tests/*.test.js; do node "$f" || 
 | `jelly-shop` | 果凍點心舖（打史萊姆→做布丁→賣給顧客→解鎖擴建，10 個解鎖約 20 分鐘） | 第一版可以玩 |
 | `cat-guard` | 黑貓保衛戰（畫線保護，18 關，墨水越少星星越多） | 第一版可以玩 |
 | `white-cell` | 白血球出動（俯視割草，約 5 分鐘打倒病毒王，夥伴解鎖） | 第一版可以玩 |
+| `toy-cannon` | 玩具砲台大進擊（按住拖曳發射小兵，穿過倍增門推倒城堡，15 關，砲台剩幾顆心就幾星） | 第一版可以玩 |
 | `three-doors` | 古宅三扇門（看門縫線索選安全的門，熄燈關靠門牌推理，20 關，越快過星星越多） | 第一版可以玩 |
 | `paper-tower` | 紙塔大胃王（戰力數字塔：拖主角吃比自己小的敵人，15 關，最終戰力越高星星越多） | 第一版可以玩 |
 | `pin-rescue` | 拔插銷救援（拔插銷物理解謎，20 關，拔越少根星星越多） | 第一版可以玩 |
@@ -51,6 +53,6 @@ for f in /Users/leon.lei/workspace/mini-arcade/tests/*.test.js; do node "$f" || 
 | 音效 | WebAudio 即時合成（各遊戲 `js/audio.js`），沒有音檔 | 自有 | 可 |
 | Matter.js 0.20.0（`cat-guard/vendor/`） | 2D 物理引擎；檔頭標 MIT，SHA-256 與 npm 官方建置（unpkg）一致 | MIT | 可（保留檔頭版權聲明） |
 | 背景音樂（`runner/`、`cat-guard/`、`jelly-shop/`、`white-cell/`、`pin-rescue/` 的 `audio/bgm.mp3`） | 各遊戲 BGM；ai-multimodal 素材工廠用 ACE-Step 1.5 生成（2026-12-13 交付，T-1246），原始 FLAC 不進 git，mp3 由 ffmpeg 轉出 | 依 `audio/bgm.mp3.usage.json`：commercial、無附帶條件 | 可 |
-| 背景音樂（`paper-tower/audio/bgm.mp3`、`three-doors/audio/bgm.mp3`） | 紙塔大胃王、古宅三扇門 BGM；ai-multimodal 素材工廠用 ACE Music V1 Flash 生成（2026-12-14），照節拍切成 57 秒循環段、壓到 -28 LUFS；原始 FLAC 不進 git | 依 `audio/bgm.mp3.usage.json`：commercial＋條件：遊戲標題畫面要顯示「ACE Music」並連到 https://acemusic.ai（已加）；不可拿來訓練模型；不可放在付費音樂生成 API 後面；年營收首次超過 50 萬美元要通知 | 可（照條件） |
+| 背景音樂（`paper-tower/`、`three-doors/`、`toy-cannon/` 的 `audio/bgm.mp3`） | 紙塔大胃王、古宅三扇門、玩具砲台大進擊 BGM（`tools/make-bgm.sh` 產生）；ai-multimodal 素材工廠用 ACE Music V1 Flash 生成（2026-12-14），照節拍切成 57 秒循環段、壓到 -28 LUFS；原始 FLAC 不進 git | 依 `audio/bgm.mp3.usage.json`：commercial＋條件：遊戲標題畫面要顯示「ACE Music」並連到 https://acemusic.ai（已加）；不可拿來訓練模型；不可放在付費音樂生成 API 後面；年營收首次超過 50 萬美元要通知 | 可（照條件） |
 | 大廳封面 `*/cover.jpg` | 自己遊戲的截圖 | 自有 | 可 |
 | Playwright（只在本機測試用，不隨網頁發布） | 瀏覽器自動測試 | Apache-2.0 | 可 |

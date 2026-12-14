@@ -65,4 +65,13 @@ window.ARCADE_GAMES = [
     status: 'play',
     cover: 'three-doors/cover.jpg?v=1',
   },
+  {
+    slug: 'toy-cannon',
+    title: '玩具砲台大進擊',
+    desc: '按住拖曳，砲台一直發射玩具小兵！對準 ×2、×3、+40 的門，小兵變成一大片人海，擋下紅兵、推倒積木城堡，讓得意的國王哭出來！',
+    tags: ['動作', '倍增門', '人海'],
+    color: '#2f7fe0',
+    status: 'play',
+    cover: 'toy-cannon/cover.jpg?v=1',
+  },
 ];

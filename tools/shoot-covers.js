@@ -95,6 +95,15 @@ const SHOTS = {
     },
   },
 
+  // 玩具砲台大進擊：第 12 關機器人打到一半，藍色人海衝向積木城堡、國王生氣
+  'toy-cannon': {
+    clipY: 110,
+    async go(page) {
+      await page.waitForSelector('#title:not(.hidden)', { timeout: 15000 });
+      await page.evaluate(() => { window.__toy.startLevel(11); const g = window.__toy.game; window.__coverBot = setInterval(() => window.Toy.bot(g), 30); });
+      await page.waitForTimeout(5200);
+    },
+  },
 };
 
 (async () => {
