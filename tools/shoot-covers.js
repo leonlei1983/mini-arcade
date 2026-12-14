@@ -104,6 +104,15 @@ const SHOTS = {
       await page.waitForTimeout(5200);
     },
   },
+  // 叭叭停車場：第 8 關撞一次，叭叭泡泡、被撞的車嚇一跳
+  'honk-parking': {
+    clipY: 200,
+    async go(page) {
+      await page.waitForSelector('#title:not(.hidden)', { timeout: 15000 });
+      await page.evaluate(() => { window.__park.startLevel(7); document.getElementById('hint').classList.add('hidden'); const g = window.__park.game; const c = g.cars.find(c => !c.sleepy && (window.Park.blocker(g, c).who ?? -1) >= 0); window.__park.tapCar(c.id); });
+      await page.waitForTimeout(300);
+    },
+  },
 };
 
 (async () => {

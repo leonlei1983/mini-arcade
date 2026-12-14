@@ -74,4 +74,13 @@ window.ARCADE_GAMES = [
     status: 'play',
     cover: 'toy-cannon/cover.jpg?v=1',
   },
+  {
+    slug: 'honk-parking',
+    title: '叭叭停車場',
+    desc: '塞滿車的停車場，點一台車它就往車頭方向直直開出去；前面有車就會撞到「叭叭！」。想好順序把車全部開走，一次都不撞就是三星！',
+    tags: ['解謎', '舒壓', '點一下'],
+    color: '#ff6b6b',
+    status: 'play',
+    cover: 'honk-parking/cover.jpg?v=1',
+  },
 ];

@@ -3,11 +3,11 @@
 由 `codemap`（lei-tools skill）產生，勿手改；commit 時 pre-commit 自動重產（手動：`codemap.py <repo>`）。
 索引只說「哪個檔管什麼」，改之前仍要讀該檔。格式：`repo 內路徑｜行數｜檔頭說明｜頂層名稱`（依目錄分節；grep 一行即可複製路徑）。
 
-## 程式檔（87 檔）
+## 程式檔（96 檔）
 
 ### （根目錄）
 
-- games.js｜77｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
+- games.js｜86｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
 
 ### `cat-guard/`
 
@@ -26,6 +26,19 @@
 ### `docs/previews/`
 
 - docs/previews/pin-rescue-chibi.theme.js｜356｜小礦工拔拔樂：主題素材（換主題或換圖只改這個檔）
+
+### `honk-parking/`
+
+- honk-parking/style.css｜79｜叭叭停車場：畫面版型（HUD、標題、選關、結算），晴天早晨扁平插畫：草地綠、軟糖色按鈕、粗邊
+
+### `honk-parking/js/`
+
+- honk-parking/js/audio.js｜43｜叭叭停車場：音效（WebAudio 即時合成；聲音核心、背景音樂、防爆音在 shared/sound.js）
+- honk-parking/js/draw.js｜111｜叭叭停車場：畫法（晴天早晨俯視扁平插畫：淺灰柏油、白格線、軟糖色小車；車頭燈就是眼睛，保險桿是嘴），含車子和管理員阿伯的表情
+- honk-parking/js/levels.js｜24｜叭叭停車場：關卡資料。w×h 格子、n 台車、long 長車（公車）比例、rocks 三角錐、sleepy 睡車數、waves 目標波數（挑種子用）、seed…
+- honk-parking/js/main.js｜134｜叭叭停車場：畫面切換（標題、選關、遊戲、結算）、點車、存檔、主迴圈
+- honk-parking/js/render.js｜179｜叭叭停車場：畫面（草地＋外圈馬路＋柏油停車格底圖、車子開出去／撞到退回的動畫、叭叭泡泡、管理員阿伯、提示發光）
+- honk-parking/js/sim.js｜111｜叭叭停車場：純邏輯（node 可測）。格子停車場，每台車只能往車頭方向直直開；前面沒車就開出去，有車就撞到折回（扣星）。
 
 ### `jelly-shop/`
 
@@ -111,8 +124,10 @@
 - tools/check-sound.js｜39｜瀏覽器實測聲音核心（shared/sound.js）：點畫面後聲音系統在跑；暫停（模擬鎖屏/切 App）時 live() 要是 false（不排音效）；
 - tools/check-update.js｜29｜實測「自動檢查新版」：用假網址把 repo 當網站，version.json 回比頁面新的版號，
 - tools/make-bgm.sh｜37｜把素材工廠交來的一首 FLAC 做成遊戲 BGM：交付登記（aimm deliver，帶 usage 標記）→ 照節拍切循環段 → 壓到 -28 LUFS 轉…
+- tools/parking-levels.js｜25｜叭叭停車場關卡檢查：每關的車數、要分幾波、一開始能直接開走幾台、亂點平均撞幾次｜randomBumps
 - tools/pin-levels.js｜52｜除錯用：看拔插銷救援的關卡（純 node、不開伺服器）｜png, draw
 - tools/play-cat-guard.js｜76｜黑貓保衛戰瀏覽器實測：手機尺寸 390x844、觸控。用真的滑鼠拖曳畫出第 1 關解法，等過關，檢查存檔、主控台錯誤；再畫一關岩漿關截圖。｜drawSolution
+- tools/play-honk-parking.js｜45｜叭叭停車場瀏覽器實測：手機尺寸，用真的點擊（點車子所在的格子）過第 1 關三星、第 8 關故意撞一次與叫醒睡車、存檔、fps
 - tools/play-jelly-shop.js｜92｜果凍點心舖瀏覽器實測：手機 390x844。真的用手指拖曳搖桿走一段，再用機器人快轉幾分鐘，截圖、檢查存檔與主控台錯誤。
 - tools/play-paper-tower.js｜67｜紙塔大胃王瀏覽器實測：手機尺寸開遊戲，真的用指標拖主角玩第 1 關、第 4 關照最佳順序三星、拖到大敵人會輸、存檔、fps
 - tools/play-pin-rescue.js｜47｜拔插銷救援瀏覽器實測：手機尺寸開遊戲、真的點插銷玩第 1 關到過關、看第 3 關水碰岩漿、失敗畫面、存檔。
@@ -120,7 +135,7 @@
 - tools/play-three-doors.js｜61｜古宅三扇門瀏覽器實測：手機尺寸開遊戲，真的點門：第 1 關選對、第 1 關選錯（火）、第 7 關連過兩道門、第 9 關熄燈門牌、第 10 關限時到、每種門後的…
 - tools/play-toy-cannon.js｜54｜玩具砲台大進擊瀏覽器實測：手機尺寸，真的用指標按住拖曳（追最划算的門）打第 1、第 8 關，鬆手停火、紅兵攻到砲台會輸、存檔、fps
 - tools/play-white-cell.js｜68｜白血球出動：瀏覽器實測（手機尺寸）。截圖：標題、開局、升級卡、後期混戰、王戰、結算；檢查主控台錯誤
-- tools/shoot-covers.js｜124｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
+- tools/shoot-covers.js｜133｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
 - tools/tower-levels.js｜9｜紙塔大胃王關卡檢查：每關能不能贏、最高戰力、最佳順序、貪心玩法拿幾星（調關卡用）
 
 ### `toy-cannon/`
