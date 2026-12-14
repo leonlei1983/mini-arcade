@@ -42,7 +42,7 @@
 
 ### `pin-rescue/`
 
-- pin-rescue/style.css｜70｜（無說明）
+- pin-rescue/style.css｜71｜拔插銷救援：畫面版型（HUD、標題、選關、結算），冒險漫畫風：粗黑框、斜體、硬陰影
 
 ### `pin-rescue/js/`
 
@@ -106,10 +106,9 @@
 - white-cell/js/theme.js｜528｜白血球出動：主題素材（換主題或換圖只改這個檔）
 - white-cell/js/weapons.js｜175｜白血球出動：武器與夥伴的行為（數值在 data.js）
 
-## 缺檔頭說明（5）
+## 缺檔頭說明（4）
 
 - cat-guard/style.css
 - jelly-shop/style.css
-- pin-rescue/style.css
 - runner/style.css
 - white-cell/style.css
