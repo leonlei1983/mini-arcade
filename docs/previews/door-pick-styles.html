@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>預覽牆：三選一門——玩法與三種畫風</title>
+<!-- 預覽牆：三選一門（看線索選安全的門）同一關、同三個瞬間，只換畫風；假資料、手寫 SVG -->
+<style>
+body{margin:0;padding:24px 28px 40px;background:#e9e4dc;font-family:-apple-system,"PingFang TC","Noto Sans TC",sans-serif;color:#2b2430}
+h1{margin:0 0 6px;font-size:22px}
+.lead{margin:0 0 18px;font-size:13px;line-height:1.7;max-width:1060px;color:#4d4450}
+.cols{display:grid;grid-template-columns:repeat(3,330px);gap:26px;align-items:start}
+.col h2{font-size:18px;margin:0 0 6px}
+.cap{font-size:12.5px;line-height:1.6;background:#fff;border-radius:12px;padding:10px 12px;margin-bottom:14px;min-height:150px;box-shadow:0 1px 3px #0001}
+.cap .pro{color:#1f6b3a}.cap .con{color:#a3361c}.cap .k{display:block;margin-top:5px}
+.lbl{font-size:13px;font-weight:700;margin:14px 0 6px;color:#4d4450}
+.phone{width:300px;height:600px;border:9px solid #1d1a20;border-radius:36px;overflow:hidden;box-sizing:content-box;box-shadow:0 6px 18px #0003}
+.phone svg{display:block}
+.rules{background:#fff;border-radius:12px;padding:10px 14px;font-size:13px;line-height:1.7;max-width:1040px;margin-bottom:18px;box-shadow:0 1px 3px #0001}
+</style></head><body>
+<h1>預覽牆：三選一門——玩法與三種畫風（A 冒險漫畫／B 剪紙／C 夜晚鬼屋繪本）</h1>
+<p class="lead">三欄是<b>同一關、同三個瞬間</b>，只換畫風。角色、配色、名稱都是這裡自創的。A 最接近廣告的感覺（也是拔插銷的畫風），B 是紙塔大胃王的畫風，C 是新的。</p>
+<div class="rules"><b>玩法：</b>每一關主角前面有三扇門，<b>只有一扇是安全的</b>。門縫和門上有線索：冒煙＝後面是火、滴水＝後面淹水有鯊魚、抓痕＋「吼」＝怪物、門縫透出金光＝寶藏。選對過關，選錯就看主角怎麼倒楣（燒成爆炸頭、被鯊魚追、被怪物嚇飛），按一下馬上重來。<br>
+越後面線索越刁鑽：<b>怪物在打呼「Zzz」</b>其實可以偷偷走過、<b>門牌會說謊</b>（三塊門牌只有一塊說真話）、<b>一關連過三道門</b>、<b>限時 5 秒</b>。每關 5～15 秒，節奏很快。<br>
+① 看線索：三扇門，主角歪頭想。② 選錯（左邊冒煙那扇）：火噴出來，主角燒成爆炸頭。③ 選對（右邊透金光那扇）：寶箱、歡呼。</div>
+<div class="cols" id="cols"></div>
+<script>
+const F='font-family="-apple-system,PingFang TC,Noto Sans TC,sans-serif"';
+const DX=[62,150,238], DW=72, DT=236, DB=392; // 門中心 x、寬、上緣、下緣
+
+const STY={
+A:{title:'A. 冒險漫畫（拔插銷同款）',
+ cap:`<b>感覺：</b>粗黑線、硬陰影、對話框「啊！」，石造地下城走廊，火光打亮。<span class="k pro">＋ 情緒最誇張、最像廣告；拔插銷已證明這個畫風表情生動。</span><span class="k con">－ 跟拔插銷太像，大廳裡兩款看起來是同一系列。</span>`,
+ ink:'#170d0b',sw:3,wall:'#6b5a4a',wall2:'#5a4a3c',floor:'#3d2f26',door:'#a0602e',door2:'#7a4520',frame:'#c9b9a3',skin:'#ffd9b8',hero:'#2f7fd1',hair:'#ffcf33',hud:'#170d0b',hudBg:'#fff4dc',
+ bg:S=>`<rect width="300" height="600" fill="${S.wall}"/>${[...Array(12)].map((_,i)=>[...Array(5)].map((_,j)=>`<rect x="${(j*64+(i%2)*32)-20}" y="${i*36+60}" width="58" height="30" fill="${S.wall2}" stroke="${S.ink}" stroke-width="1.5" rx="3"/>`).join('')).join('')}
+  <path d="M0 410 H300 V600 H0Z" fill="${S.floor}" stroke="${S.ink}" stroke-width="3"/><path d="M0 470 H300 M0 530 H300" stroke="#2c211a" stroke-width="2"/>`,
+ shadow:(S,d)=>`<g transform="translate(5 5)" opacity="1">${d.replace(/fill="[^"]*"/g,`fill="${S.ink}"`)}</g>`},
+B:{title:'B. 剪紙（紙塔同款）',
+ cap:`<b>感覺：</b>米色紙片走廊、柔和投影，災難也是紙片：紙火焰、紙鯊魚。<span class="k pro">＋ 清爽不刺眼，災難畫面變可愛不嚇人。</span><span class="k con">－ 「選錯好慘」的衝擊感比較弱；跟紙塔大胃王撞風格。</span>`,
+ ink:'#3a3a52',sw:0,wall:'#f6ead8',wall2:'#efdcc2',floor:'#a9d8c0',door:'#ef7f6c',door2:'#d9654f',frame:'#fffaf0',skin:'#ffe1c9',hero:'#6aa9de',hair:'#3a3a52',hud:'#3a3a52',hudBg:'#fffaf0',
+ bg:S=>`<rect width="300" height="600" fill="${S.wall}"/><path d="M0 120 Q80 90 150 115 T300 100 V410 H0Z" fill="${S.wall2}"/><path d="M0 410 H300 V600 H0Z" fill="${S.floor}"/><path d="M0 470 H300 V600 H0Z" fill="#8fc8ad"/>`,
+ shadow:(S,d)=>`<g transform="translate(0 4)" opacity=".28">${d.replace(/fill="[^"]*"/g,'fill="#5a4a3a"')}</g>`},
+C:{title:'C. 夜晚鬼屋繪本',
+ cap:`<b>感覺：</b>紫色夜晚的古老宅邸，燭光、月光從窗戶照進來，門後的東西會發光；角色是圓滾滾的小探險家提著燈。<span class="k pro">＋ 「門後有什麼」的懸疑感最強，打開門的瞬間最有戲；大廳裡沒有這種風格。</span><span class="k con">－ 偏暗，要靠發光線索撐住可讀性；怪物要畫得可愛才不會嚇到人。</span>`,
+ ink:'#1c1430',sw:2,wall:'#3b2a5c',wall2:'#4a3670',floor:'#2a1f42',door:'#6b4a8a',door2:'#523670',frame:'#8a6bb0',skin:'#ffe3c9',hero:'#ff9f43',hair:'#5b3a29',hud:'#fff1c9',hudBg:'#1c1430d9',
+ bg:S=>`<defs><radialGradient id="cg"><stop offset="0" stop-color="#ffcf6b" stop-opacity=".55"/><stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/></radialGradient></defs>
+  <rect width="300" height="600" fill="${S.wall}"/>${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${i*40}" y="0" width="20" height="410" fill="${S.wall2}" opacity=".5"/>`).join('')}
+  <rect x="112" y="92" width="76" height="96" rx="38" fill="#1c1430"/><circle cx="150" cy="140" r="26" fill="#efe6ff" opacity=".9"/><circle cx="160" cy="134" r="24" fill="#1c1430" opacity=".5"/><path d="M150 92 V188 M112 140 H188" stroke="${S.wall2}" stroke-width="5"/>
+  ${[20,280].map(x=>`<circle cx="${x}" cy="230" r="40" fill="url(#cg)"/><rect x="${x-4}" y="226" width="8" height="22" fill="#efe6ff"/><path d="M${x} 212 q6 8 0 14 q-6 -6 0 -14Z" fill="#ffcf6b"/>`).join('')}
+  <path d="M0 410 H300 V600 H0Z" fill="${S.floor}"/><path d="M60 600 L110 410 H190 L240 600Z" fill="#7a2e4a" opacity=".55"/>`,
+ shadow:(S,d)=>''},
+};
+
+function stroke(S){return S.sw?`stroke="${S.ink}" stroke-width="${S.sw}" stroke-linejoin="round"`:''}
+function door(S,i,open,clue){
+  const x=DX[i]-DW/2,cx=DX[i];
+  let s='';
+  const frameD=`<path d="M${x-8} ${DB} V${DT+30} Q${cx} ${DT-22} ${x+DW+8} ${DT+30} V${DB}Z" fill="${S.frame}"/>`;
+  s+=S.shadow(S,frameD)+frameD.replace('/>',` ${stroke(S)}/>`);
+  if(open){
+    s+=`<path d="M${x} ${DB} V${DT+34} Q${cx} ${DT-12} ${x+DW} ${DT+34} V${DB}Z" fill="${open==='fire'?'#2a0e05':'#1c1300'}"/>`;
+    s+=`<path d="M${x} ${DB} V${DT+34} L${x-16} ${DT+44} V${DB+8}Z" fill="${S.door2}" ${stroke(S)}/>`;
+  } else {
+    s+=`<path d="M${x} ${DB} V${DT+34} Q${cx} ${DT-12} ${x+DW} ${DT+34} V${DB}Z" fill="${S.door}" ${stroke(S)}/>`;
+    s+=`<path d="M${x+10} ${DB-10} V${DT+40} M${cx} ${DB-10} V${DT+14} M${x+DW-10} ${DB-10} V${DT+40}" stroke="${S.door2}" stroke-width="4" opacity=".7"/>`;
+    s+=`<circle cx="${x+DW-14}" cy="${(DT+DB)/2+10}" r="4.5" fill="#ffcf33" ${stroke(S)}/>`;
+  }
+  // 門牌
+  s+=`<rect x="${cx-16}" y="${DT+44}" width="32" height="20" rx="4" fill="${S.frame}" ${stroke(S)}/><text x="${cx}" y="${DT+59}" text-anchor="middle" ${F} font-size="13" font-weight="900" fill="${S.ink}">${['1','2','3'][i]}</text>`;
+  if(!open){
+    if(clue==='fire'){ // 門縫冒煙＋橘光
+      s+=`<rect x="${x}" y="${DB-5}" width="${DW}" height="5" fill="#ff7a1a"/>`;
+      s+=[0,1,2].map(k=>`<path d="M${x+14+k*22} ${DB-4} q-8 -14 0 -26 q8 -12 0 -24" fill="none" stroke="#bdb3c9" stroke-width="${6-k}" stroke-linecap="round" opacity=".8"/>`).join('');
+    }
+    if(clue==='water'){ // 滴水＋水窪
+      s+=`<ellipse cx="${cx}" cy="${DB+12}" rx="40" ry="7" fill="#4fb3ff" opacity=".75"/>`;
+      s+=[0,1].map(k=>`<path d="M${x+18+k*34} ${DB-2} q4 7 0 10 q-4 -3 0 -10Z" fill="#7fd0ff"/>`).join('');
+      s+=`<path d="M${x+6} ${DT+80} q4 10 0 30" stroke="#7fd0ff" stroke-width="3" fill="none"/>`;
+    }
+    if(clue==='gold'){ // 門縫透出金光
+      s+=`<rect x="${x}" y="${DB-5}" width="${DW}" height="5" fill="#ffe066"/>`;
+      s+=`<path d="M${x} ${DB} L${x-14} ${DB+30} H${x+DW+14} L${x+DW} ${DB}Z" fill="#ffe066" opacity=".35"/>`;
+      s+=[[x+8,DB+10],[x+DW-6,DB+18],[cx,DB+24]].map(([a,b])=>`<path d="M${a} ${b-6} L${a+2} ${b-2} L${a+6} ${b} L${a+2} ${b+2} L${a} ${b+6} L${a-2} ${b+2} L${a-6} ${b} L${a-2} ${b-2}Z" fill="#fff6b0"/>`).join('');
+    }
+  }
+  return s;
+}
+function hero(S,x,y,mood){
+  let s=`<g transform="translate(${x} ${y})">`;
+  const st=stroke(S);
+  s+=`<ellipse cx="0" cy="4" rx="18" ry="5" fill="#0004"/>`;
+  const body=`<path d="M-15 0 Q-17 -34 0 -36 Q17 -34 15 0Z" fill="${mood==='burnt'?'#4a3a32':S.hero}"/>`;
+  s+=S.shadow(S,body)+body.replace('/>',` ${st}/>`);
+  const armY=mood==='cheer'?-52:mood==='burnt'?-30:-22;
+  s+=`<circle cx="-18" cy="${armY}" r="5.5" fill="${S.skin}" ${st}/><circle cx="18" cy="${armY}" r="5.5" fill="${S.skin}" ${st}/>`;
+  if(S===STY.C) s+=`<g transform="translate(24 ${armY+4})"><path d="M0 0 v8" stroke="${S.ink}" stroke-width="2"/><rect x="-6" y="8" width="12" height="15" rx="3" fill="#ffcf6b" stroke="${S.ink}" stroke-width="2"/><circle cx="0" cy="15" r="16" fill="#ffcf6b" opacity=".25"/></g>`;
+  const head=`<circle cx="0" cy="-52" r="19" fill="${mood==='burnt'?'#6b5a50':S.skin}"/>`;
+  s+=S.shadow(S,head)+head.replace('/>',` ${st}/>`);
+  if(mood==='burnt'){ // 爆炸頭＋冒煙
+    s+=`<g fill="#2a2320" ${st}>${[...Array(9)].map((_,k)=>{const a=Math.PI+k*Math.PI/8;return `<circle cx="${Math.cos(a)*20}" cy="${-60+Math.sin(a)*18}" r="10"/>`}).join('')}</g>`;
+    s+=[0,1].map(k=>`<path d="M${-8+k*16} -88 q-6 -10 0 -20 q6 -10 0 -18" stroke="#9a8f9e" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>`).join('');
+    s+=`<g stroke="${S.ink}" stroke-width="2.5" stroke-linecap="round"><path d="M-10 -56 l6 6 M-4 -56 l-6 6 M4 -56 l6 6 M10 -56 l-6 6"/></g>`;
+    s+=`<ellipse cx="0" cy="-41" rx="5" ry="6" fill="#7a2e3a"/>`;
+  } else {
+    s+=`<path d="M-19 -54 Q-18 -74 0 -74 Q18 -74 19 -54 Q8 -64 -2 -60 Q-10 -64 -19 -54Z" fill="${S.hair}" ${st}/>`;
+    if(mood==='cheer'){ s+=`<path d="M-11 -52 q4 -6 8 0 M3 -52 q4 -6 8 0" stroke="${S.ink}" stroke-width="2.8" fill="none" stroke-linecap="round"/><path d="M-7 -43 Q0 -33 7 -43Z" fill="#7a2e3a"/>`;}
+    else { s+=`<circle cx="-7" cy="-52" r="3" fill="${S.ink}"/><circle cx="7" cy="-52" r="3" fill="${S.ink}"/><circle cx="-8" cy="-53.5" r="1" fill="#fff"/><circle cx="6" cy="-53.5" r="1" fill="#fff"/><path d="M-4 -42 q4 -3 8 0" stroke="${S.ink}" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;}
+    s+=`<circle cx="-12" cy="-45" r="3.5" fill="#ff8a8a" opacity=".6"/><circle cx="12" cy="-45" r="3.5" fill="#ff8a8a" opacity=".6"/>`;
+  }
+  return s+'</g>';
+}
+function bubble(S,x,y,text,w){
+  const b=`<path d="M${x-w/2} ${y-18} h${w} q8 0 8 8 v16 q0 8 -8 8 h-${w/2-6} l-8 10 l-2 -10 h-${w/2-8} q-8 0 -8 -8 v-16 q0 -8 8 -8Z" fill="#fff"/>`;
+  return S.shadow(S,b)+b.replace('/>',` ${stroke(S)}/>`)+`<text x="${x+4}" y="${y+3}" text-anchor="middle" ${F} font-size="17" font-weight="900" fill="#1c1430">${text}</text>`;
+}
+function scene(S,state){
+  let s=`<svg width="300" height="600" viewBox="0 0 300 600" xmlns="http://www.w3.org/2000/svg">`+S.bg(S);
+  s+=door(S,0,state===1?'fire':0,'fire')+door(S,1,0,'water')+door(S,2,state===2?'gold':0,'gold');
+  if(state===1){ // 火從左門噴出來
+    s+=`<path d="M${DX[0]-36} ${DB} Q${DX[0]-50} ${DT+40} ${DX[0]-10} ${DT+10} Q${DX[0]} ${DT+60} ${DX[0]+20} ${DT+20} Q${DX[0]+60} ${DT+70} ${DX[0]+80} ${DB+60} Q${DX[0]+40} ${DB+90} ${DX[0]-36} ${DB}Z" fill="#ff7a1a" ${stroke(S)}/>`;
+    s+=`<path d="M${DX[0]-16} ${DB} Q${DX[0]-20} ${DT+70} ${DX[0]+6} ${DT+50} Q${DX[0]+40} ${DT+90} ${DX[0]+56} ${DB+40} Q${DX[0]+20} ${DB+60} ${DX[0]-16} ${DB}Z" fill="#ffd23f"/>`;
+    s+=hero(S,96,500,'burnt')+bubble(S,205,468,'啊——！',84);
+  }
+  if(state===2){ // 寶箱＋光
+    const cx=DX[2];
+    s+=`<path d="M${cx-36} ${DB} L${cx-70} ${600} H${cx+60} L${cx+36} ${DB}Z" fill="#ffe066" opacity=".3"/>`;
+    s+=`<g transform="translate(${cx} ${DB-14})"><rect x="-24" y="-18" width="48" height="30" rx="4" fill="#c8862f" ${stroke(S)}/><path d="M-24 -18 Q0 -42 24 -18Z" fill="#e0a040" ${stroke(S)}/><rect x="-5" y="-14" width="10" height="12" fill="#ffcf33" ${stroke(S)}/>
+      ${[[-14,-34],[2,-42],[16,-32]].map(([a,b])=>`<circle cx="${a}" cy="${b}" r="6" fill="#ffd23f" ${stroke(S)}/>`).join('')}</g>`;
+    s+=hero(S,190,500,'cheer')+bubble(S,90,468,'找到了！',90);
+    s+=[[60,300],[120,180],[250,200],[40,470],[270,470]].map(([a,b],k)=>`<rect x="${a}" y="${b}" width="8" height="5" fill="${['#ef7f6c','#ffd23f','#7cc7a6','#6aa9de','#b99be0'][k]}" transform="rotate(${k*37} ${a} ${b})"/>`).join('');
+  }
+  if(state===0){ s+=hero(S,150,520,'idle');
+    s+=`<text x="${178}" y="${448}" ${F} font-size="26" font-weight="900" fill="${S===STY.B?'#3a3a52':'#fff'}" stroke="${S.ink}" stroke-width="${S===STY.B?0:3}" paint-order="stroke">?</text>`; }
+  // HUD
+  s+=`<g ${F}><rect x="10" y="12" width="96" height="32" rx="16" fill="${S.hudBg}" ${stroke(S)}/><text x="58" y="33" text-anchor="middle" font-size="15" font-weight="800" fill="${S===STY.C?S.hud:S.ink}">第 4 關</text>
+    <rect x="194" y="12" width="96" height="32" rx="16" fill="${S.hudBg}" ${stroke(S)}/><text x="242" y="33" text-anchor="middle" font-size="15" font-weight="800" fill="${S===STY.C?S.hud:S.ink}">❤️ ❤️ ❤️</text></g>`;
+  if(state===0) s+=`<g ${F}><rect x="30" y="556" width="240" height="32" rx="16" fill="${S.hudBg}" ${stroke(S)}/><text x="150" y="577" text-anchor="middle" font-size="14" font-weight="800" fill="${S===STY.C?S.hud:S.ink}">哪一扇門後面是安全的？</text></g>`;
+  return s+'</svg>';
+}
+const cols=document.getElementById('cols');
+for(const k of ['A','B','C']){const S=STY[k];
+  cols.insertAdjacentHTML('beforeend',`<div class="col"><h2>${S.title}</h2><div class="cap">${S.cap}</div>
+   <div class="lbl">① 看線索選門</div><div class="phone">${scene(S,0)}</div>
+   <div class="lbl">② 選錯：冒煙那扇是火</div><div class="phone">${scene(S,1)}</div>
+   <div class="lbl">③ 選對：透金光那扇是寶藏</div><div class="phone">${scene(S,2)}</div></div>`);}
+</script>
+</body></html>
