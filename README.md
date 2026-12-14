@@ -19,6 +19,7 @@ for f in /Users/leon.lei/workspace/mini-arcade/tests/*.test.js; do node "$f" || 
 | `<slug>/cover.jpg` | 大廳卡片的封面截圖（`tools/shoot-covers.js` 產生） |
 | `cat-guard/js/` | 黑貓保衛戰：`world.js` 物理與規則（純邏輯，node 可測）、`levels.js` 18 關（每關附解法線）、`chars.js` 角色 SVG、`art.js` 烘焙、`render.js` 畫面、`audio.js` 音效、`main.js` 畫面切換、畫線輸入與存檔 |
 | `jelly-shop/js/` | 果凍點心舖：`theme.js` 全部素材與名稱（換主題／換圖只改這個檔，每項可改成 `src: 'assets/x.png'`）、`sim.js` 邏輯（node 可測）、`art.js` 載入素材、`render.js` 畫面、`audio.js` 音效、`main.js` 搖桿與存檔 |
+| `pin-rescue/js/` | 拔插銷救援：`sim.js` 小球物理與規則（純邏輯，node 可測）、`levels.js` 20 關、`theme.js` 冒險漫畫風 SVG 素材、`art.js` 烘焙、`render.js` 畫面、`audio.js` 音效、`main.js` 畫面切換、點插銷與存檔 |
 | `cat-guard/vendor/` | Matter.js 0.20.0（物理引擎，原檔未修改） |
 | `runner/js/` | 公路小隊：`level.js` 關卡、`sim.js` 邏輯（純邏輯，node 可測）、`chars.js` 角色 SVG、`art.js` 場景道具與烘焙、`render.js` 畫面、`audio.js` 音效、`main.js` 畫面切換與存檔 |
 | `shared/save.js` | 共用存檔（localStorage、版本號、升級備份、多分頁、進度碼） |
@@ -32,6 +33,8 @@ for f in /Users/leon.lei/workspace/mini-arcade/tests/*.test.js; do node "$f" || 
 | `runner` | 公路小隊（跑酷射擊，10 關＋升級商店） | 第一版可以玩 |
 | `jelly-shop` | 果凍點心舖（打史萊姆→做布丁→賣給顧客→解鎖擴建，10 個解鎖約 20 分鐘） | 第一版可以玩 |
 | `cat-guard` | 黑貓保衛戰（畫線保護，18 關，墨水越少星星越多） | 第一版可以玩 |
+| `white-cell` | 白血球出動（俯視割草，約 5 分鐘打倒病毒王，夥伴解鎖） | 第一版可以玩 |
+| `pin-rescue` | 拔插銷救援（拔插銷物理解謎，20 關，拔越少根星星越多） | 第一版可以玩 |
 
 ## 資料
 - 存檔只在玩家瀏覽器的 localStorage，key 是 `mini-arcade.<slug>.save`；升級前備份在 `mini-arcade.<slug>.backup.v<舊版>`。

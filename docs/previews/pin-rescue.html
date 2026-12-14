@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><title>預覽牆：小礦工拔拔樂</title>
+<style>
+body{margin:0;padding:24px;background:#f2ebe1;font-family:-apple-system,"PingFang TC",sans-serif;color:#3a2c33}
+h1{margin:0 0 4px;font-size:22px}.lead{margin:0 0 14px;font-size:13px;line-height:1.6;max-width:1300px}
+h2{font-size:15px;margin:22px 0 8px}
+.wall{display:flex;gap:22px;flex-wrap:wrap}.cell{width:300px}.cell h3{font-size:14px;margin:0 0 6px}.cell p{font-size:12px;margin:6px 2px 0;line-height:1.5;color:#6d5d4d}
+.phone{width:300px;height:600px;border:8px solid #3a2c33;border-radius:34px;overflow:hidden;position:relative;background:#4a322d;box-sizing:content-box}
+.phone svg{position:absolute;inset:0}
+.grid{display:flex;flex-wrap:wrap;gap:10px;max-width:1500px}
+.sp{background:#fff;border-radius:12px;padding:6px 8px;font-size:11px}
+.sp b{font-size:12px}.sp .r{display:flex;gap:6px;align-items:flex-end;margin-top:4px;padding:6px;border-radius:8px;background:#4a322d}
+.sp .r.lt{background:#c08752}.sp img{display:block}
+#pal{display:flex;gap:8px;flex-wrap:wrap;max-width:1400px}.sw{font-size:11px;text-align:center;width:76px}.sw i{display:block;width:70px;height:26px;border-radius:8px;border:3px solid #3a2c33;margin:0 auto 2px}
+#stat{font-size:13px;margin:8px 0;font-weight:bold}
+.tiles{display:flex;gap:18px}.tiles div{font-size:12px;text-align:center}
+</style></head><body>
+<h1>預覽牆：小礦工拔拔樂（pin-rescue）</h1>
+<p class="lead">拔插銷物理解謎，地底剖面。主角「小礦工」：圓滾滾大頭、薄荷綠安全帽＋頭燈、薰衣草紫吊帶褲、珊瑚色小領巾；壞蛋是寬寬一坨會滴的綠果凍怪（生氣但呆萌、不露牙）。元素都是 24px 小圓球：金幣（黃＋菱形印記）、水（藍＋白月牙）、岩漿（橘紅＋黃熔心）、石頭（灰＋裂痕）。配色自訂：洞裡深棕、土牆暖土色、金幣亮黃。畫面是示意（假資料），球的位置是排好的，實際由物理決定。</p>
+<div id="stat">載入中…</div>
+
+<h2>遊戲流程（手機 300×600 示意）</h2>
+<div class="wall" id="wall"></div>
+
+<h2>小礦工四種表情（×2）　綠果凍怪（×2）</h2><div class="grid" id="chars"></div>
+<h2>全部 sprite（上排 ×2、下排 ×1＝手機實際大小；底色是洞裡的深棕）</h2><div class="grid" id="grid"></div>
+<h2>拼貼底紋 3×3（檢查接縫）</h2><div class="tiles" id="tiles"></div>
+<h2>色盤</h2><div id="pal"></div>
+
+<script src="pin-rescue-chibi.theme.js"></script>
+<script>
+const T = Pin.theme, SP = T.sprites, C = T.colors, url = s => 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s);
+const FONT = 'font-family="-apple-system,PingFang TC,sans-serif" font-weight="900"';
+const W = 300, H = 600;
+
+// ---- 小工具：把 sprite 放在 (cx, cy) 為中心，sc 倍、rot 度 ----
+const put = (k, cx, cy, sc = 1, rot = 0, extra = '') => {
+  const s = SP[k], w = s.w * sc, h = s.h * sc;
+  return `<image href="${url(s.svg)}" x="${-w / 2}" y="${-h / 2}" width="${w}" height="${h}" transform="translate(${cx} ${cy}) rotate(${rot})" ${extra}/>`;
+};
+// 角色用腳底座標
+const stand = (k, x, y, sc = 1) => { const s = SP[k], h = s.h * sc; return put(k, x, y - h * (s.anchor[1] - 0.5), sc); };
+const text = (t, x, y, size, fill = '#fff', sw = 6, anchor = 'middle') =>
+  `<text x="${x}" y="${y}" text-anchor="${anchor}" ${FONT} font-size="${size}" fill="${fill}" stroke="${C.ink}" stroke-width="${sw}" stroke-linejoin="round" paint-order="stroke">${t}</text>`;
+const plain = (t, x, y, size, fill = C.ink, anchor = 'middle') => `<text x="${x}" y="${y}" text-anchor="${anchor}" ${FONT} font-size="${size}" fill="${fill}">${t}</text>`;
+const defs = id => `<defs>
+  <pattern id="wall${id}" width="64" height="64" patternUnits="userSpaceOnUse"><image href="${url(SP.tile_wall.svg)}" width="64" height="64"/></pattern>
+  <pattern id="bg${id}" width="64" height="64" patternUnits="userSpaceOnUse"><image href="${url(SP.tile_bg.svg)}" width="64" height="64"/></pattern></defs>`;
+// 一層土＋挖空的洞（先畫全部粗外框，再一起填洞色，交界不會留內線）
+const cut = (id, rects) => `<rect width="${W}" height="${H}" fill="url(#wall${id})"/>` +
+  rects.map(([x, y, w, h, r = 14]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="none" stroke="${C.ink}" stroke-width="9"/>`).join('') +
+  rects.map(([x, y, w, h, r = 14]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="url(#bg${id})"/>`).join('');
+// 六角堆疊小球：從 ybot 往上排 rows 列，x0～x1 之間
+function pile(kind, x0, x1, ybot, rows, r = 12, skip = () => false) {
+  let s = '';
+  for (let i = 0; i < rows; i++) {
+    const y = ybot - r - i * r * 1.74, off = i % 2 ? r : 0;
+    for (let x = x0 + r + off, j = 0; x <= x1 - r + 0.1; x += 2 * r, j++) {
+      const k = typeof kind === 'function' ? kind(i, j) : kind;
+      if (k && !skip(i, j)) s += put(k, x, y, r / 12);
+    }
+  }
+  return s;
+}
+const btn = (label, cx, y, w, fill, icon) => `<rect x="${cx - w / 2}" y="${y}" width="${w}" height="50" rx="16" fill="${C.ink}"/>
+  <rect x="${cx - w / 2}" y="${y - 4}" width="${w}" height="50" rx="16" fill="${fill}" stroke="${C.ink}" stroke-width="4"/>
+  ${icon ? put(icon, cx - w / 2 + 30, y + 21, 0.72) : ''}${plain(label, cx + (icon ? 14 : 0), y + 28, 20)}`;
+const roundBtn = (icon, cx, cy, r = 20, fill = '#fff') => `<circle cx="${cx}" cy="${cy + 3}" r="${r}" fill="${C.ink}"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="${fill}" stroke="${C.ink}" stroke-width="4"/>${put(icon, cx, cy, r / 26)}`;
+const hud = (lvl, got, goal) => `<rect x="0" y="0" width="${W}" height="68" fill="${C.caveDeep}"/><path d="M0 68 H${W}" stroke="${C.ink}" stroke-width="5"/>
+  ${text('第 ' + lvl + ' 關', 16, 44, 20, '#fff', 6, 'start')}
+  <rect x="104" y="22" width="92" height="30" rx="15" fill="#fff4e2" stroke="${C.ink}" stroke-width="4"/>${put('ball_gold', 120, 37, 0.9)}${plain(got + '/' + goal, 160, 44, 16)}
+  ${roundBtn('icon_retry', 230, 36, 19, C.btn)}${roundBtn('icon_menu', 274, 36, 19, '#a8e0d2')}`;
+
+// ---- 第 3 關的地形（③④⑤⑥共用） ----
+const L3 = [
+  [20, 84, 122, 132],   // 左上：金幣
+  [158, 84, 122, 132],  // 右上：水
+  [20, 214, 260, 36, 10], // 插銷下方走道
+  [64, 240, 172, 124],  // 中間：岩漿池
+  [20, 366, 190, 182],  // 下方房間
+  [196, 432, 84, 116],  // 右下小凹槽（怪物）
+];
+// 插銷：rot 0＝把手在左；180＝把手在右；90＝把手在上
+const pinsL3 = (pulled = {}) =>
+  put('pin', pulled.a ? -40 : 70, 220, 0.86, 0) +        // 金幣池的底
+  put('pin', pulled.b ? 330 : 228, 220, 0.86, 180) +     // 水池的底（把手在右）
+  put('pin', 136, 366, 1.12, 0) +                        // 岩漿池的底
+  put('pin', 202, 486, 0.82, 90);                        // 怪物凹槽的門（直的，把手在上）
+const level3 = (id, o = {}) => {
+  let s = defs(id) + cut(id, L3);
+  // 地面裝飾：下方房間的地板線
+  s += pile('ball_gold', 22, 140, 214, 3, 12, (i, j) => i === 2 && (j === 0 || j === 4));
+  if (!o.waterDown) s += pile('ball_water', 160, 278, 214, 3, 12, (i, j) => i === 2 && j === 4);
+  if (o.waterDown) {
+    // 岩漿兩列在底、交界一列變石頭、上面還有幾顆水正在掉
+    s += pile('ball_lava', 66, 234, 362, 2);
+    s += pile('ball_stone', 66, 234, 362 - 24 * 1.74 + 0, 1, 12, () => false).replace(/^/, '');
+    s += [[110, 288], [150, 284], [190, 290], [132, 266]].map(([x, y]) => put('ball_water', x, y)).join('');
+    s += [[205, 234], [232, 230], [252, 238], [180, 254]].map(([x, y]) => put('ball_water', x, y)).join('');
+    s += put('fx_steam', 92, 300, 1.1) + put('fx_steam', 170, 296, 1) + put('fx_steam', 214, 306, 0.8);
+  } else {
+    s += pile('ball_lava', 66, 234, 362, 3, 12, (i, j) => i === 2 && j > 4);
+  }
+  s += pinsL3(o.pulled);
+  s += stand(o.mood || 'miner_idle', 66, 548, 1.05);
+  s += stand('chest_closed', 150, 548, 0.9);
+  s += stand('monster_idle', 240, 548, 1);
+  return s;
+};
+
+// ---- 六個畫面 ----
+const cells = [
+  { t: '① 標題畫面', p: '小礦工站在金幣堆上歡呼，插銷斜插在名字旁。按「開始挖寶」進關卡選單；右上聲音開關。',
+    svg: () => {
+      let s = defs('t') + cut('t', [[24, 250, 252, 290, 40]]);
+      s += `<rect width="${W}" height="236" fill="${C.caveDeep}" opacity=".0"/>`;
+      s += put('pin', 150, 196, 1.2, -8);
+      s += text('小礦工', 150, 104, 50, C.gold, 10) + text('拔拔樂', 150, 166, 56, '#fff', 11);
+      s += pile('ball_gold', 40, 260, 540, 2, 12) + pile('ball_gold', 88, 212, 540 - 2 * 20.9, 2, 12);
+      s += stand('miner_happy', 150, 466, 2.3);
+      s += put('fx_sparkle', 60, 300, 1) + put('fx_sparkle', 244, 330, 0.8) + put('fx_sparkle', 222, 270, 0.6);
+      s += roundBtn('icon_sound_on', 268, 32, 19, '#a8e0d2');
+      s += btn('開始挖寶', 150, 548, 190, C.btn);
+      return s;
+    } },
+  { t: '② 關卡選單', p: '20 關、每關 0～3 顆星；目前關卡閃金框，沒解鎖的顯示鎖頭。上方是總星數。',
+    svg: () => {
+      let s = defs('m') + `<rect width="${W}" height="${H}" fill="url(#wall${'m'})"/>`;
+      s += `<rect x="0" y="0" width="${W}" height="70" fill="${C.caveDeep}"/><path d="M0 70 H${W}" stroke="${C.ink}" stroke-width="5"/>`;
+      s += roundBtn('icon_menu', 32, 36, 19, '#a8e0d2') + text('選擇關卡', 150, 45, 24, '#fff', 7);
+      s += `<rect x="216" y="22" width="72" height="30" rx="15" fill="#fff4e2" stroke="${C.ink}" stroke-width="4"/>` + put('star_on', 234, 37, 0.55) + plain('17', 264, 44, 16);
+      const stars = [3, 3, 2, 3, 1, 2, 3, 0];
+      for (let i = 0; i < 20; i++) {
+        const c = i % 4, r = (i / 4) | 0, x = 22 + c * 66, y = 92 + r * 100, n = i + 1;
+        const open = i < 8, cur = i === 7;
+        s += `<rect x="${x}" y="${y + 4}" width="58" height="76" rx="14" fill="${C.ink}"/>`;
+        s += `<rect x="${x}" y="${y}" width="58" height="76" rx="14" fill="${open ? (cur ? '#fff1a0' : C.panel) : '#8a7468'}" stroke="${cur ? C.goldDark : C.ink}" stroke-width="${cur ? 5 : 4}"/>`;
+        if (open) {
+          s += plain(n, x + 29, y + 40, 26);
+          for (let k = 0; k < 3; k++) s += put(k < stars[i] ? 'star_on' : 'star_off', x + 13 + k * 16, y + 60 - (k === 1 ? 3 : 0), 0.42);
+        } else s += put('icon_lock', x + 29, y + 36, 0.85) + plain(n, x + 29, y + 68, 13, '#e8dccf');
+      }
+      return s;
+    } },
+  { t: '③ 關卡進行中', p: '第 3 關：左上金幣、右上水、中間岩漿池、下面小礦工＋寶箱；怪物躲在右下凹槽，直插銷擋著。點插銷就滑出去。',
+    svg: () => level3('a') + hud(3, 0, 12) +
+      `<path d="M262 232 l6 -9 l6 9Z" fill="#fff" stroke="${C.ink}" stroke-width="3" stroke-linejoin="round"/>` +
+      `<rect x="196" y="231" width="92" height="26" rx="13" fill="#fff" stroke="${C.ink}" stroke-width="3"/><path d="M264 233 h8" stroke="#fff" stroke-width="4"/>` + plain('先拔這根？', 242, 249, 13) },
+  { t: '④ 水碰到岩漿 → 石頭', p: '拔掉右上插銷，水往下掉到岩漿上：碰到的地方冒白煙、變成灰色石頭（安全、會堆起來）。小礦工緊張。',
+    svg: () => level3('b', { waterDown: true, pulled: { b: true }, mood: 'miner_scared' }) + hud(3, 0, 12) },
+  { t: '⑤ 過關', p: '三顆星、收到的金幣、「下一關」。小按鈕：再玩一次、回關卡選單。',
+    svg: () => {
+      let s = level3('c', { mood: 'miner_happy' }) + `<rect width="${W}" height="${H}" fill="${C.dim}"/>`;
+      s += `<rect x="26" y="104" width="248" height="430" rx="26" fill="${C.ink}"/><rect x="26" y="98" width="248" height="430" rx="26" fill="${C.panel}" stroke="${C.ink}" stroke-width="5"/>`;
+      s += text('過關！', 150, 92, 44, C.gold, 10);
+      s += put('star_on', 88, 156, 1.2, -12) + put('star_on', 150, 140, 1.5) + put('star_on', 212, 156, 1.2, 12);
+      s += stand('chest', 108, 290, 1.5) + stand('miner_happy', 202, 296, 1.4);
+      s += `<rect x="70" y="316" width="160" height="40" rx="20" fill="#fff" stroke="${C.ink}" stroke-width="4"/>` + put('ball_gold', 96, 336, 1.1) + plain('12 / 12', 160, 344, 22);
+      s += plain('全部收齊！', 150, 384, 15, '#9a6438');
+      s += btn('下一關', 150, 404, 180, C.btnGreen, 'icon_next');
+      s += roundBtn('icon_retry', 112, 484, 22, C.btn) + roundBtn('icon_menu', 188, 484, 22, '#a8e0d2');
+      return s;
+    } },
+  { t: '⑥ 失敗', p: '岩漿碰到小礦工：馬上跳出「再試一次」（不懲罰，一秒重來）。一句短短的原因。',
+    svg: () => {
+      let s = level3('d', { mood: 'miner_lose', pulled: { a: true } }) + `<rect width="${W}" height="${H}" fill="${C.dim}"/>`;
+      s += `<rect x="26" y="134" width="248" height="368" rx="26" fill="${C.ink}"/><rect x="26" y="128" width="248" height="368" rx="26" fill="${C.panel}" stroke="${C.ink}" stroke-width="5"/>`;
+      s += text('哎呀！', 150, 122, 44, '#ff8a5a', 10);
+      s += stand('miner_lose', 150, 286, 2.2);
+      s += plain('岩漿燒到小礦工了！', 150, 324, 19);
+      s += plain('先讓水把岩漿變成石頭試試看', 150, 350, 13, '#9a6438');
+      s += btn('再試一次', 150, 378, 200, C.btn, 'icon_retry');
+      s += roundBtn('icon_menu', 150, 458, 20, '#a8e0d2');
+      return s;
+    } },
+];
+const wall = document.getElementById('wall');
+for (const c of cells) {
+  const d = document.createElement('div'); d.className = 'cell';
+  d.innerHTML = `<h3>${c.t}</h3><div class="phone"><svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">${c.svg()}</svg></div><p>${c.p}</p>`;
+  wall.append(d);
+}
+
+// ---- 角色大圖 ----
+document.getElementById('chars').innerHTML = ['miner_idle', 'miner_happy', 'miner_scared', 'miner_lose', 'monster_idle', 'monster_burn']
+  .map(k => `<div class="sp"><b>${k}</b><div class="r"><img src="${url(SP[k].svg)}" width="${SP[k].w * 2}" height="${SP[k].h * 2}"></div><div class="r lt"><img src="${url(SP[k].svg)}" width="${SP[k].w * 2}" height="${SP[k].h * 2}"></div></div>`).join('');
+
+// ---- 全部 sprite ×2／×1，並數破圖 ----
+const grid = document.getElementById('grid'), loads = [], fail = [];
+for (const [k, s] of Object.entries(SP)) {
+  const d = document.createElement('div'); d.className = 'sp';
+  d.innerHTML = `<b>${k}</b> ${s.w}×${s.h}<div class="r"><img width="${s.w * 2}" height="${s.h * 2}"><img width="${s.w}" height="${s.h}"></div>`;
+  for (const im of d.querySelectorAll('img')) {
+    loads.push(new Promise(r => { im.onload = () => { if (!im.naturalWidth) fail.push(k); r(); }; im.onerror = () => { fail.push(k); r(); }; }));
+    im.src = url(s.svg);
+  }
+  grid.append(d);
+}
+document.getElementById('tiles').innerHTML = ['tile_wall', 'tile_bg'].map(k => `<div><svg width="192" height="192">${defs('x' + k)}<rect width="192" height="192" fill="url(#${k === 'tile_wall' ? 'wall' : 'bg'}x${k})" stroke="#3a2c33" stroke-width="4"/></svg><br>${k}</div>`).join('');
+document.getElementById('pal').innerHTML = Object.entries(C).map(([k, c]) => `<div class="sw"><i style="background:${c}"></i>${k}<br>${c}</div>`).join('');
+Promise.all(loads).then(() => {
+  const st = document.getElementById('stat');
+  st.textContent = `sprite ${Object.keys(SP).length} 個；載入失敗 ${fail.length} 個${fail.length ? '：' + fail.join(', ') : ''}`;
+  st.dataset.done = '1'; st.dataset.fail = fail.length;
+});
+</script></body></html>

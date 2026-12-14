@@ -56,6 +56,18 @@ const SHOTS = {
       await page.waitForTimeout(250);
     },
   },
+  // 拔插銷救援：第 3 關先拔錯（岩漿往冒險家頭上倒），驚嚇＋「糟了！」那一刻
+  'pin-rescue': {
+    clipY: 520,
+    async go(page) {
+      await page.waitForSelector('#title:not(.hidden)', { timeout: 15000 });
+      await page.evaluate(() => window.__pin.startLevel(2));
+      await page.waitForTimeout(600);
+      await page.evaluate(() => { const g = window.__pin.game; window.Pin.pull(g, g.pins[g.pins.length - 1].id); });
+      await page.waitForFunction(() => window.__pin.game.hero.state === 'scared', null, { timeout: 8000 });
+      await page.waitForTimeout(250);
+    },
+  },
 };
 
 (async () => {

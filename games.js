@@ -38,4 +38,13 @@ window.ARCADE_GAMES = [
     status: 'play',
     cover: 'white-cell/cover.jpg?v=1',
   },
+  {
+    slug: 'pin-rescue',
+    title: '拔插銷救援',
+    desc: '地底藏寶洞裡，金幣、水、岩漿被一根根金插銷擋著。拔對順序，讓寶藏落到冒險家手上；拔錯了，岩漿就往他頭上倒！',
+    tags: ['解謎', '物理', '拔插銷'],
+    color: '#ff5a24',
+    status: 'play',
+    cover: 'pin-rescue/cover.jpg?v=1',
+  },
 ];

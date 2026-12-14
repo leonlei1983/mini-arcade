@@ -3,11 +3,11 @@
 由 `codemap`（lei-tools skill）產生，勿手改；commit 時 pre-commit 自動重產（手動：`codemap.py <repo>`）。
 索引只說「哪個檔管什麼」，改之前仍要讀該檔。格式：`repo 內路徑｜行數｜檔頭說明｜頂層名稱`（依目錄分節；grep 一行即可複製路徑）。
 
-## 程式檔（48 檔）
+## 程式檔（59 檔）
 
 ### （根目錄）
 
-- games.js｜41｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
+- games.js｜50｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
 
 ### `cat-guard/`
 
@@ -23,6 +23,10 @@
 - cat-guard/js/render.js｜209｜黑貓保衛戰：畫面（canvas 2D）。邏輯座標 400 x 700，等比縮放置中，多出來的地方延伸背景。
 - cat-guard/js/world.js｜322｜黑貓保衛戰：物理世界與規則（純邏輯，不碰 DOM；node 測試也會載入）
 
+### `docs/previews/`
+
+- docs/previews/pin-rescue-chibi.theme.js｜356｜小礦工拔拔樂：主題素材（換主題或換圖只改這個檔）
+
 ### `jelly-shop/`
 
 - jelly-shop/style.css｜42｜（無說明）
@@ -35,6 +39,20 @@
 - jelly-shop/js/render.js｜272｜果凍點心舖：畫面（canvas 2D，俯視角，鏡頭跟著主角）
 - jelly-shop/js/sim.js｜336｜果凍點心舖：遊戲邏輯（純邏輯，不碰 DOM；node 測試會載入）
 - jelly-shop/js/theme.js｜343｜果凍點心舖：主題素材（換主題或換圖只改這個檔）
+
+### `pin-rescue/`
+
+- pin-rescue/style.css｜70｜（無說明）
+
+### `pin-rescue/js/`
+
+- pin-rescue/js/art.js｜107｜小礦工拔拔樂：把 theme.js 的 SVG 烘成點陣圖（canvas），遊戲每幀只做 drawImage。
+- pin-rescue/js/audio.js｜45｜拔插銷救援：音效（WebAudio 即時合成；聲音核心、背景音樂、防爆音在 shared/sound.js）
+- pin-rescue/js/levels.js｜78｜拔插銷救援：20 關手做關卡（純資料；球數用腔體區域自動鋪）
+- pin-rescue/js/main.js｜164｜拔插銷救援：畫面切換（標題、選關、遊戲、結算）、點插銷、存檔、主迴圈
+- pin-rescue/js/render.js｜475｜小礦工拔拔樂：畫面（Canvas 2D，A. 冒險漫畫風）
+- pin-rescue/js/sim.js｜315｜拔插銷救援：遊戲邏輯（純計算，不碰畫面；node 可直接測）
+- pin-rescue/js/theme.js｜450｜小礦工拔拔樂：主題素材——A. 冒險漫畫風（使用者 12-14 選定：「選A」）
 
 ### `runner/`
 
@@ -64,11 +82,13 @@
 - tools/check-runner-tilt.js｜55｜公路小隊：傾斜操控＋存檔 v1→v2 升級的瀏覽器檢查（手機尺寸、觸控）
 - tools/check-sound.js｜39｜瀏覽器實測聲音核心（shared/sound.js）：點畫面後聲音系統在跑；暫停（模擬鎖屏/切 App）時 live() 要是 false（不排音效）；
 - tools/check-update.js｜29｜實測「自動檢查新版」：用假網址把 repo 當網站，version.json 回比頁面新的版號，
+- tools/pin-levels.js｜52｜除錯用：看拔插銷救援的關卡（純 node、不開伺服器）｜png, draw
 - tools/play-cat-guard.js｜76｜黑貓保衛戰瀏覽器實測：手機尺寸 390x844、觸控。用真的滑鼠拖曳畫出第 1 關解法，等過關，檢查存檔、主控台錯誤；再畫一關岩漿關截圖。｜drawSolution
 - tools/play-jelly-shop.js｜92｜果凍點心舖瀏覽器實測：手機 390x844。真的用手指拖曳搖桿走一段，再用機器人快轉幾分鐘，截圖、檢查存檔與主控台錯誤。
+- tools/play-pin-rescue.js｜47｜拔插銷救援瀏覽器實測：手機尺寸開遊戲、真的點插銷玩第 1 關到過關、看第 3 關水碰岩漿、失敗畫面、存檔。
 - tools/play-runner.js｜71｜公路小隊瀏覽器實測：手機尺寸 390x844、觸控，自動玩完第 1 關，檢查角色圖、存檔、主控台錯誤。
 - tools/play-white-cell.js｜68｜白血球出動：瀏覽器實測（手機尺寸）。截圖：標題、開局、升級卡、後期混戰、王戰、結算；檢查主控台錯誤
-- tools/shoot-covers.js｜76｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
+- tools/shoot-covers.js｜88｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
 
 ### `white-cell/`
 
@@ -86,9 +106,10 @@
 - white-cell/js/theme.js｜528｜白血球出動：主題素材（換主題或換圖只改這個檔）
 - white-cell/js/weapons.js｜175｜白血球出動：武器與夥伴的行為（數值在 data.js）
 
-## 缺檔頭說明（4）
+## 缺檔頭說明（5）
 
 - cat-guard/style.css
 - jelly-shop/style.css
+- pin-rescue/style.css
 - runner/style.css
 - white-cell/style.css

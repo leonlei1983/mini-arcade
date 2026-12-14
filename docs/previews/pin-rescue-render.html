@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>拔插銷救援：畫面測試（A. 冒險漫畫風）</title>
+<style>
+  body{margin:0;background:#241a22;color:#eee;font:13px -apple-system,"PingFang TC",sans-serif;display:flex;gap:20px;padding:16px;align-items:flex-start;flex-wrap:wrap}
+  .box{display:flex;flex-direction:column;gap:6px}
+  #game{width:390px;height:844px;display:block;border-radius:24px;box-shadow:0 0 0 6px #111}
+  #sheet{width:390px;height:844px;display:block;border-radius:12px;background:#140a18}
+  #perf{white-space:pre;font:12px ui-monospace,monospace;color:#ffd23a}
+</style></head>
+<body>
+<div class="box"><div>① 假狀態（390×844 手機）：~200 顆球、4 根插銷（一根拔一半、一根已拔走）、主角驚嚇、怪物</div><canvas id="game"></canvas><div id="perf"></div></div>
+<div class="box"><div>② 角色與素材（實際大小 ×1.6）</div><canvas id="sheet"></canvas></div>
+<script src="../../pin-rescue/js/theme.js"></script>
+<script src="../../pin-rescue/js/art.js"></script>
+<script src="../../pin-rescue/js/render.js"></script>
+<script>
+'use strict';
+const R = 6;
+function rng(seed){let s=seed>>>0;return()=>{s=(s*1664525+1013904223)>>>0;return s/4294967296;};}
+function pack(kind,x0,x1,yTop,yBot,seed,max=1e9){const rn=rng(seed),out=[];const dy=R*1.74;let row=0;
+  for(let y=yBot-R;y>=yTop+R&&out.length<max;y-=dy,row++){const off=(row%2)*R;for(let x=x0+R+off;x<=x1-R+.01&&out.length<max;x+=2*R)out.push({x:x+(rn()-.5)*.8,y:y+(rn()-.5)*.8,vx:0,vy:0,r:R,kind});}return out;}
+function stream(kind,x0a,x1a,x0b,x1b,y0,y1,n,seed){const rn=rng(seed),out=[];let t=0;
+  while(out.length<n&&t<8000){t++;const u=Math.pow(rn(),1.2);const y=y0+u*(y1-y0);const xa=x0a+(x0b-x0a)*u,xb=x1a+(x1b-x1a)*u;const x=xa+R+rn()*Math.max(0,xb-xa-2*R);
+    if(out.every(b=>Math.hypot(b.x-x,b.y-y)>R*1.7))out.push({x,y,vx:0,vy:200,r:R,kind});}return out;}
+
+const W = (ax,ay,bx,by,w=16)=>({ax,ay,bx,by,w});
+const def = { id: 'fake-7', name: '假關卡' };
+const walls = [
+  W(14,80,14,624,14), W(346,80,346,624,14), W(14,624,346,624,14), W(14,80,346,80,14),   // 外框
+  W(180,80,180,252),                // 金幣｜水 隔間
+  W(96,262,96,404), W(346,272,282,300), W(282,300,282,520),   // 岩漿池左右
+  W(14,262,40,262),                 // 左邊小台階
+];
+const pins = [
+  {id:'p1',ax:20,ay:256,bx:176,by:256,dir:[-1,0],pulled:false,out:0},
+  {id:'p2',ax:184,ay:256,bx:340,by:256,dir:[1,0],pulled:true,out:1},
+  {id:'p3',ax:96,ay:408,bx:300,by:408,dir:[1,0],pulled:true,out:0.42},
+  {id:'p4',ax:282,ay:532,bx:282,by:618,dir:[0,-1],pulled:false,out:0},
+];
+function makeBalls(extra=0){
+  let b=[];
+  b=b.concat(pack('gold',21,173,87,250,11));
+  b=b.concat(pack('stone',102,276,300,322,12,24));
+  b=b.concat(pack('water',186,276,274,300,13,10));
+  b=b.concat(stream('water',196,250,205,240,262,296,16,14));
+  b=b.concat(pack('lava',102,276,322,402,15));
+  b=b.concat(stream('lava',100,214,128,178,412,560,34,16));
+  if(extra>0){ // 效能測試：再塞球到下方房間（金幣）
+    b=b.concat(pack('gold',21,276,430,618,17,extra));
+  }
+  return b;
+}
+function makeState(extra=0){
+  return { def, balls: makeBalls(extra), walls, pins,
+    hero:{x:150,y:598,r:16,gold:0,state:'scared'},
+    monsters:[{x:316,y:602,r:16,alive:true,vx:0}],
+    goal:{need:80}, t:3.2, result:null, reason:null, events:[] };
+}
+
+const canvas=document.getElementById('game');
+let renderer, state;
+Pin.art.loadAll(Pin.theme, (window.devicePixelRatio||1)*390/360).then(art=>{
+  window.ART=art;
+  renderer=Pin.createRenderer(canvas, art, Pin.theme, {maxDpr:3});
+  state=makeState();
+  const rn=rng(99);
+  let t=0;
+  // 先跑 14 幀，讓粒子／對話框動起來（每幀加幾個事件）
+  for(let f=0;f<14;f++){
+    t+=1/60;
+    state.events=[];
+    if(f%2===0)for(let i=0;i<3;i++)state.events.push({type:'steam',x:200+rn()*70,y:300+rn()*8});
+    if(f%3===0)state.events.push({type:'burn',x:110+rn()*80,y:420+rn()*60});
+    if(f===4)state.events.push({type:'coin',x:60,y:240});
+    if(f===2)state.events.push({type:'pull',pinId:'p3'});
+    renderer.render(state,1/60,t);
+  }
+  drawSheet(art);
+  window.READY=true;
+}).catch(e=>{console.error(e);document.body.append('錯誤：'+e.message);});
+
+// 效能（不讀回像素）：用 requestAnimationFrame 跑 frames 幀，量 render() 呼叫時間與幀間隔；drama=false 時主角不驚嚇
+window.runPerfRaf=(n=300,frames=120,drama=true,mix=false)=>new Promise(res=>{
+  const st=makeState(0);st.balls=makeBalls(Math.max(0,n-st.balls.length)).slice(0,n);if(!drama)st.hero.state='idle';
+  // mix：最壞情況，全部改成 水／岩漿 輪流（每顆畫 2 次＋岩漿光暈）
+  if(mix)st.balls.forEach((b,i)=>b.kind=i%2?'lava':'water');
+  const kinds={};st.balls.forEach(b=>kinds[b.kind]=(kinds[b.kind]||0)+1);
+  const cpu=[],gap=[];let last=0,f=0,t=20;
+  function step(now){
+    for(const b of st.balls){b.x+=(Math.random()-.5)*0.6;b.y+=(Math.random()-.5)*0.6;}
+    st.events=f%4?[]:[{type:'steam',x:220,y:300},{type:'burn',x:150,y:450}];
+    const t0=performance.now();renderer.render(st,1/60,t+=1/60);const t1=performance.now();
+    if(f>=10){cpu.push(t1-t0);gap.push(now-last);}last=now;
+    if(++f<frames+10)requestAnimationFrame(step);else{
+      const avg=a=>+(a.reduce((x,y)=>x+y,0)/a.length).toFixed(2),p95=a=>+a.slice().sort((x,y)=>x-y)[Math.floor(a.length*.95)].toFixed(2);
+      renderer.render(state,1/60,t);
+      res({balls:st.balls.length,kinds,drama,frames:cpu.length,renderCallAvg:avg(cpu),renderCallP95:p95(cpu),frameGapAvg:avg(gap),frameGapP95:p95(gap)});}
+  }
+  requestAnimationFrame(n=>{last=n;requestAnimationFrame(step);});
+});
+// 效能：n 顆球，跑 frames 幀；每幀 render 後讀 1 像素強迫 GPU 畫完
+window.runPerf=(n=300,frames=60)=>{
+  const st=makeState(0); const base=st.balls.length;
+  if(n>base)st.balls=makeBalls(n-base);
+  st.balls=st.balls.slice(0,n);
+  const c2=canvas.getContext('2d'); let t=10; const times=[];
+  for(let f=0;f<frames+5;f++){
+    for(const b of st.balls){b.x+=(Math.random()-.5)*0.6;b.y+=(Math.random()-.5)*0.6;}
+    st.events=f%4?[]:[{type:'steam',x:220,y:300},{type:'burn',x:150,y:450}];
+    const t0=performance.now();
+    renderer.render(st,1/60,t+=1/60);
+    c2.getImageData(0,0,1,1);
+    const t1=performance.now();
+    if(f>=5)times.push(t1-t0);
+  }
+  times.sort((a,b)=>a-b);
+  const avg=times.reduce((a,b)=>a+b,0)/times.length;
+  const r={balls:st.balls.length,frames:times.length,avg:+avg.toFixed(2),p50:+times[times.length>>1].toFixed(2),p95:+times[Math.floor(times.length*.95)].toFixed(2),max:+times[times.length-1].toFixed(2),dpr:window.devicePixelRatio};
+  renderer.render(state,1/60,t+=1/60);
+  document.getElementById('perf').textContent=JSON.stringify(r);
+  return r;
+};
+
+function drawSheet(art){
+  const c=document.getElementById('sheet'),dpr=window.devicePixelRatio||1;
+  c.width=390*dpr;c.height=844*dpr;const x=c.getContext('2d');x.scale(dpr,dpr);
+  x.fillStyle='#1d1020';x.fillRect(0,0,390,844);
+  const put=(sp,cx,by,s,f=0)=>{if(!sp)return;const w=sp.w*s,h=sp.h*s;x.drawImage(sp.frames[f%sp.frames.length],cx-w*sp.ax,by-h*sp.ay,w,h);};
+  const lbl=(t,cx,y)=>{x.fillStyle='#bba';x.font='11px sans-serif';x.textAlign='center';x.fillText(t,cx,y);};
+  const g=art.get.bind(art);
+  // 主角（遊戲實際大小 ×1.6）
+  let s=1.6;
+  [['hero_idle',0,'待機'],['hero_idle',1,'待機2'],['hero_scared',0,'驚嚇'],['hero_happy',0,'歡呼'],['hero_lose',0,'失敗']].forEach(([k,f,t],i)=>{put(g(k),40+i*77,170,s,f);lbl(t,40+i*77,188);});
+  // 怪物
+  [['monster_idle',0,'待機'],['monster_idle',1,'待機2'],['monster_walk',0,'走1'],['monster_walk',1,'走2'],['monster_burnt',0,'燒焦']].forEach(([k,f,t],i)=>{put(g(k),40+i*77,290,s,f);lbl(t,40+i*77,308);});
+  // 遊戲實際大小
+  lbl('實際大小 →',40,350);
+  put(g('hero_idle'),100,410,1);put(g('hero_scared'),140,410,1);put(g('monster_idle'),190,410,1);put(g('chest'),250,410,1);put(g('chest_closed'),315,410,1);
+  // 球（半徑 6 實際大小與 ×3）
+  const balls=['ball_gold','ball_stone','ball_water_ink','ball_water','ball_water_hi','ball_lava_ink','ball_lava','ball_lava_core'];
+  balls.forEach((k,i)=>{put(g(k),30+i*44,470,1.8);put(g(k),30+i*44,500,0.6);});
+  lbl('球：×1.8／實際（r=6）',195,522);
+  // 插銷
+  x.save();x.translate(30,545);const rod=g('pin_rod'),tip=g('pin_tip'),han=g('pin_handle');
+  x.drawImage(rod.frames[0],5,-5,150,10);x.drawImage(tip.frames[0],0,-5,10,10);x.drawImage(han.frames[0],152,-12,24,24);x.restore();
+  // 圖示
+  ['icon_retry','icon_menu','icon_next','icon_sound_on','icon_sound_off','icon_lock','star_on','star_off'].forEach((k,i)=>put(g(k),26+i*46,590,1));
+  // 特效
+  ['fx_steam','fx_smoke','fx_spark','fx_ember','fx_sparkle','fx_pop','fx_dust'].forEach((k,i)=>put(g(k),30+i*52,640,1.4));
+  // 拼貼
+  x.fillStyle=x.createPattern(g('tile_wall').frames[0],'repeat');x.save();x.translate(10,665);const m=64/g('tile_wall').frames[0].width;x.scale(m,m);x.fillRect(0,0,120/m,70/m);x.restore();
+  x.fillStyle=x.createPattern(g('tile_bg').frames[0],'repeat');x.save();x.translate(140,665);const m2=64/g('tile_bg').frames[0].width;x.scale(m2,m2);x.fillRect(0,0,80/m2,70/m2);x.restore();
+  // 對話框＋過關橫幅
+  put(art.label('bubble_oops'),290,700,1);
+  put(art.label('banner_clear'),195,780,0.62);
+}
+</script>
+</body></html>
