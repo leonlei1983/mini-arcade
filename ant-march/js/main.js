@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const A = window.Ant;
-  const BUILD = 'v1 · 2026-12-15';
+  const BUILD = 'v2 · 2026-12-15';
   const $ = id => document.getElementById(id);
 
   // ---------- 存檔：解鎖到第幾關、每關星數與最多剩幾隻、聲音 ----------

@@ -108,6 +108,6 @@ window.ARCADE_GAMES = [
     tags: ['跑酷', '算數門', '人海'],
     color: '#8fd16a',
     status: 'play',
-    cover: 'ant-march/cover.jpg?v=1',
+    cover: 'ant-march/cover.jpg?v=2',
   },
 ];

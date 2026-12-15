@@ -15,17 +15,26 @@ test('算數門：+ − × ÷（÷ 無條件捨去、最少剩 1）', () => {
   assert.strictEqual(A.label('x3') + A.label('/2') + A.label('-5'), '×3÷2−5');
 });
 test('隊伍中心在左邊過左門、在右邊過右門', () => {
-  const L = A.createLevel(lv([{ t: 'g', y: 300, L: 'x3', R: '+1' }])); go(L, 90, 2); assert.strictEqual(L.n, 30);
-  const R = A.createLevel(lv([{ t: 'g', y: 300, L: 'x3', R: '+1' }])); go(R, 270, 2); assert.strictEqual(R.n, 11);
+  const L = A.createLevel(lv([{ t: 'g', y: 300, L: 'x3', R: '+1' }])); go(L, 90, 3); assert.strictEqual(L.n, 30);
+  const R = A.createLevel(lv([{ t: 'g', y: 300, L: 'x3', R: '+1' }])); go(R, 270, 3); assert.strictEqual(R.n, 11);
 });
 test('− 門把隊伍減到 0 就輸', () => {
-  const s = A.createLevel(lv([{ t: 'g', y: 300, L: '-10', R: '-20' }])); go(s, 90, 2);
+  const s = A.createLevel(lv([{ t: 'g', y: 300, L: '-10', R: '-20' }])); go(s, 90, 3);
   assert.strictEqual(s.result, 'lose'); assert.strictEqual(s.n, 0);
 });
 test('撞上紅螞蟻：停下來一隻換一隻，打完繼續走', () => {
   const s = A.createLevel(lv([{ t: 'r', y: 400, x: 90, n: 6 }], { start: 15 }));
-  go(s, 90, 1.6); assert.ok(s.fights === 1);
-  go(s, 90, 1.5); assert.strictEqual(s.n, 9); assert.ok(!s.fight && s.y > 420, '打完繼續走');
+  go(s, 90, 8); assert.strictEqual(s.fights, 1);
+  assert.strictEqual(s.n, 9); assert.ok(!s.fight && s.y > 420, '打完繼續走');
+});
+test('交戰要看得到慢慢消磨：先靠過來，小群至少 1 秒、終點大軍至少 2.5 秒才打完', () => {
+  const fightTime = (items, o) => { const s = A.createLevel(lv(items, o)); s.tx = 180; let t = 0, seen = false;
+    for (let i = 0; i < 6000 && !s.result; i++) { A.step(s, A.DT); if (s.fight) { t += A.DT; seen = true; } else if (seen && !items.length) break; }
+    return t; };
+  const small = fightTime([{ t: 'r', y: 400, x: 180, n: 10 }], { start: 30, boss: 0 });
+  assert.ok(small >= 1 + A.CLOSE - 0.05 && small < 3.2, `小群打了 ${small.toFixed(2)} 秒`);
+  const boss = fightTime([], { start: 600, boss: 300 });
+  assert.ok(boss >= 2.5 + A.CLOSE - 0.05 && boss < 6, `大軍打了 ${boss.toFixed(2)} 秒`);
 });
 test('打不過紅螞蟻就輸', () => {
   const s = A.createLevel(lv([{ t: 'r', y: 400, x: 90, n: 30 }], { start: 15 })); go(s, 90, 5);
@@ -44,8 +53,8 @@ test('左右各一群紅螞蟻：從中間的縫鑽過去不用打；貼邊走�
 });
 test('籬笆：進去之後選哪邊就只能走那邊', () => {
   const s = A.createLevel(lv([{ t: 'f', y0: 200, y1: 900 }, { t: 'g', y: 600, L: 'x5', R: '+1' }]));
-  go(s, 270, 1.2);           // 從右邊進籬笆
-  go(s, 30, 2.5);            // 想換到左邊的 ×5
+  go(s, 270, 1.8);           // 從右邊進籬笆
+  go(s, 30, 4);              // 想換到左邊的 ×5
   assert.strictEqual(s.n, 11); assert.ok(s.x > A.MID);
 });
 test('終點大軍打贏、走進蛋糕城才過關；星數看剩幾隻對 par', () => {

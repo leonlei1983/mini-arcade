@@ -8,9 +8,11 @@
   const A = root.Ant = root.Ant || {};
   A.W = 360; A.H = 640;
   A.TL = 30; A.TR = 330; A.MID = 180;   // 路的左右邊、中線
-  A.SPEED = 230;        // 往前走（px/s）
-  A.SIDE = 560;         // 左右移動最快（px/s）
+  A.SPEED = 150;        // 往前走（px/s）（使用者 12-15：230 太快，放慢）
+  A.SIDE = 400;         // 左右移動最快（px/s）
   A.DT = 1 / 60;
+  A.CLOSE = 0.4;        // 交戰前兩邊靠過來的時間（秒）
+  A.GAP = 60;           // 隔多遠就停下來準備交戰（之後敵方往我方靠過來）
   A.MAXN = 9999;
 
   // 隊伍半徑：人越多越大（最多 74）
@@ -64,7 +66,11 @@
     // 打架中：雙方一隻換一隻，打完才繼續走
     if (s.fight) {
       const f = s.fight, foe = f.boss ? s.boss : f.red;
-      const rate = f.boss ? Math.max(70, foe.n0 * 0.7) : Math.max(45, Math.min(s.n, foe.n0) * 2.4);
+      // 交戰要看得到兩邊慢慢消磨：小群約 1 秒、大群最多 2.5 秒；終點大軍 2.5～5 秒（使用者 12-15）
+      if (!f.rate) { const m = Math.min(s.n, foe.n0); f.rate = m / (f.boss ? Math.min(5, 2.5 + m / 400) : Math.min(2.5, Math.max(1, 0.8 + m / 60))); f.t = 0; }
+      f.t += dt;
+      if (f.t < A.CLOSE) return;   // 先花一點時間兩邊靠過來，碰到了才開始互相消磨
+      const rate = f.rate;
       f.acc += rate * dt;
       const k = Math.min(Math.floor(f.acc), s.n, foe.n);
       if (k > 0) { f.acc -= k; s.n -= k; foe.n -= k; }
@@ -87,8 +93,8 @@
       } else if (it.t === 'r') {
         const rr = A.redRadius(it.n);
         const ry = it.wide ? 16 : rr;
-        if ((it.wide || Math.abs(s.x - it.x) < (R + rr) * 0.75) && s.y >= it.y - ry - R * 0.6 && s.y <= it.y + ry) {
-          s.y = Math.min(s.y, it.y - ry - R * 0.6 + 1);
+        if ((it.wide || Math.abs(s.x - it.x) < (R + rr) * 0.75) && s.y >= it.y - ry - R - A.GAP && s.y <= it.y + ry) {
+          s.y = Math.min(s.y, it.y - ry - R - A.GAP + 1);
           s.fight = { red: it, acc: 0 }; s.fights++;
           s.events.push({ type: 'fight', n: it.n, item: it.i });
           return;
@@ -97,8 +103,8 @@
       }
     }
     // 終點大軍
-    if (s.boss.n > 0 && s.y >= s.boss.y - A.radius(s.n) * 0.6) {
-      s.y = s.boss.y - A.radius(s.n) * 0.6;
+    if (s.boss.n > 0 && s.y >= s.boss.y - A.radius(s.n) - A.GAP) {
+      s.y = s.boss.y - A.radius(s.n) - A.GAP;
       s.fight = { boss: true, acc: 0 }; s.phase = 'boss';
       s.events.push({ type: 'fight', n: s.boss.n, boss: true });
       return;

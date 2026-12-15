@@ -10,7 +10,7 @@
   A.createRenderer = function (canvas) {
     const ctx = canvas.getContext('2d');
     let dpr = 1, cw = 0, ch = 0, sc = 1, ox = 0, oy = 0, curS = null;
-    const v = { fx: [], moodT: 9, mood: 'happy', gateFlash: {}, shake: 0 };
+    const v = { fx: [], moodT: 9, mood: 'happy', gateFlash: {}, shake: 0, appr: 0, duels: [], prevN: null, kAcc: 0, foeFront: 0 };
 
     function resize() {
       dpr = Math.min(2.5, window.devicePixelRatio || 1);
@@ -21,7 +21,7 @@
     const toWorld = (px, py) => { const r = canvas.getBoundingClientRect(); return { x: (px - r.left - ox) / sc, y: (py - r.top - oy) / sc }; };
 
     function ensure(s) { if (curS !== s) { curS = s; reset(); } }
-    function reset() { v.fx = []; v.moodT = 9; v.mood = 'happy'; v.gateFlash = {}; v.shake = 0; }
+    function reset() { v.fx = []; v.moodT = 9; v.mood = 'happy'; v.gateFlash = {}; v.shake = 0; v.appr = 0; v.duels = []; v.prevN = null; v.kAcc = 0; }
     function setMood(m, dur) { v.mood = m; v.moodT = 0; v.moodDur = dur || 0.9; }
     function addText(x, y, text, col, big) { v.fx.push({ k: 'text', x, y, text, col, big, t: 0, life: big ? 1.1 : 0.8 }); }
     function onEvent(s, e) {
@@ -119,10 +119,15 @@
       // 紅螞蟻群
       for (const it of s.items) if (it.t === 'r' && it.n > 0) {
         const y = sy(it.y); if (!vis(y)) continue;
-        const R = A.redRadius(it.n), scared = it.n < s.n * 0.5 || (s.fight && s.fight.red === it && it.n < 0.4 * it.n0);
-        if (it.wide) wideRow(c, y, it.n, clock, scared ? 's' : 'a');
-        else crowd(c, it.x, y, it.n, R, 'r', clock, scared ? 's' : 'a', it.i);
-        countLabel(c, it.x, it.wide ? y - (Math.ceil(Math.min(it.n, 72) / 12) - 1) * 8 - 26 : y, it.n, C.red);
+        const R = A.radius(s.n), rr = A.redRadius(it.n), scared = it.n < s.n * 0.5 || (s.fight && s.fight.red === it && it.n < 0.4 * it.n0);
+        const half = it.wide ? (Math.ceil(Math.min(it.n, 72) / 12) - 1) * 8 + 8 : rr * 0.8;
+        // 交戰中：紅螞蟻往我方靠過來，貼到我方隊伍前緣
+        const k = s.fight && s.fight.red === it ? v.appr : 0;
+        const ry = y + Math.max(0, (CY - R * 0.95 - 30 - half) - y) * k, rx = it.wide ? it.x : it.x + (s.x - it.x) * k * 0.6;
+        if (k) v.foeFront = { y: ry + half, x: rx, w: it.wide ? (A.TR - A.TL) / 2 - 10 : rr * 0.8 };
+        if (it.wide) wideRow(c, ry, it.n, clock, scared ? 's' : 'a');
+        else crowd(c, rx, ry, it.n, rr, 'r', clock, scared ? 's' : 'a', it.i);
+        countLabel(c, rx, it.wide ? ry - half - 18 : ry, it.n, C.red);
       }
       // 終點：大軍＋蛋糕城＋將軍
       const by = sy(s.boss.y), cakeY = sy(s.cakeY + 70);
@@ -137,25 +142,52 @@
       if (s.boss.n > 0 && by > -400 && by < H + 300) {
         // 一排一排守在蛋糕前（最前排在 boss.y），人少了從前排開始消失
         const per = 13, shown = Math.min(s.boss.n, 143), rows = Math.ceil(shown / per), gap = (A.TR - A.TL - 24) / (per - 1);
+        // 交戰中：大軍最前排往我方壓過來
+        const kb = s.fight && s.fight.boss ? v.appr : 0, frontY = by - 22, push = Math.max(0, (CY - A.radius(s.n) * 0.95 - 48) - frontY) * kb;
+        if (kb) v.foeFront = { y: frontY + push + 8, x: s.x, w: A.radius(s.n) };
         for (let r = rows - 1; r >= 0; r--) {
-          const cnt = r === 0 ? shown - (rows - 1) * per : per, y = by - 12 - (rows - 1 - r) * 18 - 10;
+          const cnt = r === 0 ? shown - (rows - 1) * per : per, y = by - 12 - (rows - 1 - r) * 18 - 10 + push;
           for (let k = 0; k < cnt; k++) {
             const x = A.TL + 12 + k * gap + (r % 2 ? gap / 2 : 0) * 0.5 + Math.sin(clock * 7 + k + r) * 1.2;
             const img = A.antSprite('r', ((clock * 8 + k + r) | 0) % 2, s.fight && s.fight.boss && s.boss.n < s.n ? 's' : 'a');
             c.drawImage(img, x - 10, y - 10, 20, 20);
           }
         }
-        countLabel(c, A.MID, by - 12 - rows * 9 - 10, s.boss.n, C.red);
+        countLabel(c, A.MID, by - 12 - rows * 9 - 10 + push * 0.5, s.boss.n, C.red);
       }
       // 我方隊伍
       const R = A.radius(s.n), my = CY;
       crowd(c, s.x, my, s.n, R, 'b', clock, s.fight ? 'a' : s.result === 'lose' ? 's' : 'n', 0);
-      // 打架：前線的灰塵和「嘿！」
+      // 交戰：兩邊一對一對走出來，在中間碰在一起「噗」一聲一起消失（隻數慢慢磨掉）
       if (s.fight && !s.result) {
-        const fy = my - R * 0.7;
-        for (let i = 0; i < 5; i++) { const a = clock * 6 + i * 1.3, px = s.x + Math.cos(a) * R * 0.7, py = fy + Math.sin(a * 1.7) * 6; c.fillStyle = 'rgba(255,255,255,.75)'; c.beginPath(); c.arc(px, py, 7 + Math.sin(a * 3) * 3, 0, TAU); c.fill(); }
-        if ((clock * 3 | 0) % 2) { c.font = `900 15px ${FONT}`; c.fillStyle = C.ink; c.textAlign = 'center'; c.fillText(['嘿！', '喝！', '衝！'][(clock * 3 | 0) % 3], s.x + ((clock * 7 | 0) % 2 ? 40 : -40), fy - 12); }
+        v.appr = Math.min(1, v.appr + dt / A.CLOSE);
+        if (v.prevN != null) v.kAcc += Math.max(0, v.prevN - s.n);
+        const ff = v.foeFront || { y: my - R - 30, x: s.x, w: R };
+        while (v.kAcc >= 1 && v.duels.length < 26) {
+          v.kAcc -= 1;
+          const bx = s.x + (Math.random() - 0.5) * R * 1.3, b0 = my - R * 0.8 + Math.random() * 6;
+          const rx = Math.max(A.TL + 10, Math.min(A.TR - 10, ff.x + (Math.random() - 0.5) * ff.w * 1.6)), r0 = ff.y - 2 - Math.random() * 6;
+          v.duels.push({ bx, by: b0, rx, ry: r0, mx: bx + (rx - bx) * 0.35, my: r0 + (b0 - r0) * 0.45, t: 0, life: 0.42 + Math.random() * 0.12 });
+        }
+        if (v.kAcc > 40) v.kAcc = 40;
+        const fy = (my - R * 0.7 + ff.y) / 2;
+        if ((clock * 3 | 0) % 2) { c.font = `900 15px ${FONT}`; c.fillStyle = C.ink; c.textAlign = 'center'; c.fillText(['嘿！', '喝！', '衝！'][(clock * 3 | 0) % 3], s.x + ((clock * 7 | 0) % 2 ? 46 : -46), fy - 10); }
+      } else { v.appr = Math.max(0, v.appr - dt / 0.3); if (!s.fight) v.kAcc = 0; }
+      v.prevN = s.n;
+      for (const d of v.duels) {
+        d.t += dt; const k = d.t / d.life, walk = Math.min(1, k / 0.7), e = walk * walk * (3 - 2 * walk);
+        if (k < 0.75) {
+          const bx = d.bx + (d.mx - 3 - d.bx) * e, byy = d.by + (d.my + 4 - d.by) * e, rx = d.rx + (d.mx + 3 - d.rx) * e, ryy = d.ry + (d.my - 4 - d.ry) * e;
+          c.drawImage(A.antSprite('r', ((clock * 14) | 0) % 2, 'a'), rx - 12, ryy - 12, 24, 24);
+          c.drawImage(A.antSprite('b', ((clock * 14 + 1) | 0) % 2, 'a'), bx - 12, byy - 12, 24, 24);
+        } else {   // 碰在一起：一團煙＋小星星
+          const p = (k - 0.75) / 0.25;
+          c.save(); c.globalAlpha = 1 - p; c.fillStyle = '#fff'; c.strokeStyle = 'rgba(43,37,48,.35)'; c.lineWidth = 1;
+          for (let i = 0; i < 4; i++) { const a = i * 1.57 + d.bx; c.beginPath(); c.arc(d.mx + Math.cos(a) * (4 + p * 9), d.my + Math.sin(a) * (3 + p * 6), 5 * (1 - p * 0.5), 0, TAU); c.fill(); c.stroke(); }
+          c.fillStyle = '#ffd54a'; c.beginPath(); c.arc(d.mx, d.my - p * 10, 2.2, 0, TAU); c.fill(); c.restore();
+        }
       }
+      v.duels = v.duels.filter(d => d.t < d.life);
       // 隊長站在隊伍後面一點（揮旗），數字在隊伍中間
       if (s.n > 0) { c.save(); c.translate(s.x - R * 0.2, my + R * 0.75 + 18); A.drawLeader(c, v.mood, clock); c.restore(); }
       countLabel(c, s.x, my, s.n, '#1b4fa0');
