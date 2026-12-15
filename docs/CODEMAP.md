@@ -3,11 +3,24 @@
 由 `codemap`（lei-tools skill）產生，勿手改；commit 時 pre-commit 自動重產（手動：`codemap.py <repo>`）。
 索引只說「哪個檔管什麼」，改之前仍要讀該檔。格式：`repo 內路徑｜行數｜檔頭說明｜頂層名稱`（依目錄分節；grep 一行即可複製路徑）。
 
-## 程式檔（114 檔）
+## 程式檔（123 檔）
 
 ### （根目錄）
 
-- games.js｜104｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
+- games.js｜113｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
+
+### `ant-march/`
+
+- ant-march/style.css｜90｜螞蟻大遠征：畫面版型（HUD、進度條、開始提示、標題、選關、結算），晴天野餐風：草綠、白底黑線、黃色重點
+
+### `ant-march/js/`
+
+- ant-march/js/audio.js｜51｜螞蟻大遠征：音效（WebAudio 即時合成；聲音核心、背景音樂、防爆音在 shared/sound.js）
+- ant-march/js/draw.js｜201｜螞蟻大遠征：畫法（晴天野餐插畫：草地、藍白格子野餐布、黑螞蟻我方、紅火蟻敵方、果醬罐、餅乾棒籬笆、草莓蛋糕城），含表情
+- ant-march/js/levels.js｜28｜螞蟻大遠征：關卡資料。g(y, 左門, 右門)：一對算數門（+n −n ×n ÷n 寫成 '+10' '-5' 'x3' '/2'）；
+- ant-march/js/main.js｜163｜螞蟻大遠征：畫面切換（標題、選關、遊戲、結算）、按住左右拖操控隊伍、進度條、存檔、主迴圈
+- ant-march/js/render.js｜193｜螞蟻大遠征：畫面（鏡頭跟著隊伍往前捲：草地、格子野餐布、門、果醬罐、籬笆、紅螞蟻、終點大軍、蛋糕城、我方隊伍與隊長、飄字特效）
+- ant-march/js/sim.js｜176｜螞蟻大遠征：純邏輯（node 可測）。螞蟻隊伍自動往前走，玩家左右拖；
 
 ### `cat-guard/`
 
@@ -142,6 +155,7 @@
 
 ### `tools/`
 
+- tools/ant-levels.js｜17｜螞蟻大遠征平衡檢查：每關跑三種機器人，印出結果與剩幾隻
 - tools/bgm-loopcut.py｜37｜背景音樂循環段：找節拍對齊、接縫最像的一段（至少 55 秒），切出來並在接縫做 40ms 交叉淡化；由 tools/make-bgm.sh 呼叫｜feat
 - tools/bump.js｜23｜升一款遊戲的版號：index.html 所有 ?v=、main.js 的 BUILD、version.json 一起改
 - tools/cannon-levels.js｜15｜玩具砲台關卡檢查：三種機器人（追最划算的門／一直射中間／對著壞門）各打一次，印結果、秒數、剩彈、人數高峰（調關卡用）｜run
@@ -153,6 +167,7 @@
 - tools/make-bgm.sh｜37｜把素材工廠交來的一首 FLAC 做成遊戲 BGM：交付登記（aimm deliver，帶 usage 標記）→ 照節拍切循環段 → 壓到 -28 LUFS 轉…
 - tools/parking-levels.js｜25｜叭叭停車場關卡檢查：每關的車數、要分幾波、一開始能直接開走幾台、亂點平均撞幾次｜randomBumps
 - tools/pin-levels.js｜52｜除錯用：看拔插銷救援的關卡（純 node、不開伺服器）｜png, draw
+- tools/play-ant-march.js｜59｜螞蟻大遠征瀏覽器實測：手機尺寸，用真的按住拖曳。第 1 關照最佳走法拖過去要贏三星；第 3 關一直不動（走右邊）要輸；
 - tools/play-cat-guard.js｜76｜黑貓保衛戰瀏覽器實測：手機尺寸 390x844、觸控。用真的滑鼠拖曳畫出第 1 關解法，等過關，檢查存檔、主控台錯誤；再畫一關岩漿關截圖。｜drawSolution
 - tools/play-chalk-home.js｜60｜粉筆放學路瀏覽器實測：手機尺寸，用真的手指拖曳畫線。第 1 關一次過三星；第 4 關先畫直線相撞、再只重畫一條過關（兩星）；
 - tools/play-doodle-guard.js｜71｜塗鴉守衛隊瀏覽器實測：手機尺寸、用真的點擊。第 1 關點空位蓋鉛筆塔、按出兵、升級，加速打完要三星；
@@ -165,7 +180,7 @@
 - tools/play-toy-cannon.js｜54｜玩具砲台大進擊瀏覽器實測：手機尺寸，真的用指標按住拖曳（追最划算的門）打第 1、第 8 關，鬆手停火、紅兵攻到砲台會輸、存檔、fps
 - tools/play-white-cell.js｜68｜白血球出動：瀏覽器實測（手機尺寸）。截圖：標題、開局、升級卡、後期混戰、王戰、結算；檢查主控台錯誤
 - tools/route-levels.js｜49｜粉筆放學路關卡檢查：每關的 sol 能不能過、全部畫直線會怎樣（應該要失敗）｜runSubset, candidates, solve
-- tools/shoot-covers.js｜152｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
+- tools/shoot-covers.js｜163｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
 - tools/tower-levels.js｜9｜紙塔大胃王關卡檢查：每關能不能贏、最高戰力、最佳順序、貪心玩法拿幾星（調關卡用）
 
 ### `toy-cannon/`

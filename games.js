@@ -101,4 +101,13 @@ window.ARCADE_GAMES = [
     status: 'play',
     cover: 'doodle-guard/cover.jpg?v=1',
   },
+  {
+    slug: 'ant-march',
+    title: '螞蟻大遠征',
+    desc: '紅火蟻搶走了野餐的草莓蛋糕！按住左右拖，帶著螞蟻隊伍選算數門（＋、×、−、÷），撞上紅螞蟻一隻換一隻，變成超大隊伍衝進蛋糕城搶回來！',
+    tags: ['跑酷', '算數門', '人海'],
+    color: '#8fd16a',
+    status: 'play',
+    cover: 'ant-march/cover.jpg?v=1',
+  },
 ];

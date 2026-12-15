@@ -21,6 +21,7 @@ for f in /Users/leon.lei/workspace/mini-arcade/tests/*.test.js; do node "$f" || 
 | `jelly-shop/js/` | 果凍點心舖：`theme.js` 全部素材與名稱（換主題／換圖只改這個檔，每項可改成 `src: 'assets/x.png'`）、`sim.js` 邏輯（node 可測）、`art.js` 載入素材、`render.js` 畫面、`audio.js` 音效、`main.js` 搖桿與存檔 |
 | `chalk-home/js/` | 粉筆放學路：`sim.js` 畫線、同時出發沿線走、相撞／水坑／車／狗判定（純邏輯，node 可測）、`levels.js` 12 關（含解答）、`draw.js` 黑板粉筆風小朋友與家、`render.js` 畫面、`audio.js` 音效、`main.js` 畫面切換、手指畫線與存檔 |
 | `doodle-guard/js/` | 塗鴉守衛隊：`sim.js` 路徑、蓋塔／升級／賣、出兵與波次、子彈與護甲、機器人（純邏輯，node 可測）、`levels.js` 12 關、`draw.js` 筆記本塗鴉風的塔、墨漬蟲、小餅乾、`render.js` 畫面、`audio.js` 音效、`main.js` 畫面切換、蓋塔選單與存檔 |
+| `ant-march/js/` | 螞蟻大遠征：`sim.js` 隊伍前進、算數門、紅螞蟻相減、籬笆、終點大軍、機器人（最佳／貪心／直走，純邏輯，node 可測）、`levels.js` 15 關（含 par）、`draw.js` 野餐風螞蟻、隊長、將軍、蛋糕城、`render.js` 捲動畫面、`audio.js` 音效、`main.js` 畫面切換、左右拖與存檔 |
 | `honk-parking/js/` | 叭叭停車場：`sim.js` 格子停車場、誰擋誰、用種子產生保證可解的關卡（純邏輯，node 可測，含機器人）、`levels.js` 15 關、`draw.js` 車頭燈眼睛的小車與管理員阿伯、`render.js` 開走／撞到動畫、`audio.js` 音效、`main.js` 畫面切換、點車與存檔 |
 | `toy-cannon/js/` | 玩具砲台大進擊：`sim.js` 小兵、倍增門、紅兵互撞、城堡血量（純邏輯，node 可測，含機器人）、`levels.js` 15 關、`draw.js` 玩具桌遊風小兵、國王、小隊長、`render.js` 畫面、`audio.js` 音效、`main.js` 畫面切換、按住拖曳與存檔 |
 | `three-doors/js/` | 古宅三扇門：`sim.js` 選門規則、限時、門牌真假推理（純邏輯，node 可測）、`levels.js` 20 關、`draw.js` 月夜古宅漫畫風角色與怪物、`render.js` 門與線索、開門後的下場動畫、`audio.js` 音效、`main.js` 畫面切換、點門與存檔 |
@@ -42,6 +43,7 @@ for f in /Users/leon.lei/workspace/mini-arcade/tests/*.test.js; do node "$f" || 
 | `white-cell` | 白血球出動（俯視割草，約 5 分鐘打倒病毒王，夥伴解鎖） | 第一版可以玩 |
 | `chalk-home` | 粉筆放學路（畫線帶小朋友回同色的家，同時出發不能相撞，躲水坑、車、狗，12 關，一次成功三星） | 第一版可以玩 |
 | `doodle-guard` | 塗鴉守衛隊（塔防：鉛筆塔、墨水瓶、膠水塔擋墨漬蟲偷吃餅乾，12 關，一口都沒被咬三星） | 第一版可以玩 |
+| `ant-march` | 螞蟻大遠征（人數門跑酷：左右二選一算數門、撞紅螞蟻相減、籬笆分路、終點大軍，15 關，剩越多星越多） | 第一版可以玩 |
 | `honk-parking` | 叭叭停車場（點車往車頭方向開出去，排出不會撞的順序，15 關，撞幾次決定星數） | 第一版可以玩 |
 | `toy-cannon` | 玩具砲台大進擊（按住拖曳發射小兵，穿過倍增門推倒城堡，15 關，砲台剩幾顆心就幾星） | 第一版可以玩 |
 | `three-doors` | 古宅三扇門（看門縫線索選安全的門，熄燈關靠門牌推理，20 關，越快過星星越多） | 第一版可以玩 |
@@ -59,6 +61,6 @@ for f in /Users/leon.lei/workspace/mini-arcade/tests/*.test.js; do node "$f" || 
 | 音效 | WebAudio 即時合成（各遊戲 `js/audio.js`），沒有音檔 | 自有 | 可 |
 | Matter.js 0.20.0（`cat-guard/vendor/`） | 2D 物理引擎；檔頭標 MIT，SHA-256 與 npm 官方建置（unpkg）一致 | MIT | 可（保留檔頭版權聲明） |
 | 背景音樂（`runner/`、`cat-guard/`、`jelly-shop/`、`white-cell/`、`pin-rescue/` 的 `audio/bgm.mp3`） | 各遊戲 BGM；ai-multimodal 素材工廠用 ACE-Step 1.5 生成（2026-12-13 交付，T-1246），原始 FLAC 不進 git，mp3 由 ffmpeg 轉出 | 依 `audio/bgm.mp3.usage.json`：commercial、無附帶條件 | 可 |
-| 背景音樂（`paper-tower/`、`three-doors/`、`toy-cannon/`、`honk-parking/`、`chalk-home/`、`doodle-guard/` 的 `audio/bgm.mp3`） | 紙塔大胃王、古宅三扇門、玩具砲台大進擊、叭叭停車場、粉筆放學路、塗鴉守衛隊 BGM（`tools/make-bgm.sh` 產生）；ai-multimodal 素材工廠用 ACE Music V1 Flash 生成（2026-12-14～15），照節拍切成約 57–64 秒循環段、壓到 -28 LUFS；原始 FLAC 不進 git | 依 `audio/bgm.mp3.usage.json`：commercial＋條件：遊戲標題畫面要顯示「ACE Music」並連到 https://acemusic.ai（已加）；不可拿來訓練模型；不可放在付費音樂生成 API 後面；年營收首次超過 50 萬美元要通知 | 可（照條件） |
+| 背景音樂（`paper-tower/`、`three-doors/`、`toy-cannon/`、`honk-parking/`、`chalk-home/`、`doodle-guard/`、`ant-march/` 的 `audio/bgm.mp3`） | 紙塔大胃王、古宅三扇門、玩具砲台大進擊、叭叭停車場、粉筆放學路、塗鴉守衛隊、螞蟻大遠征 BGM（`tools/make-bgm.sh` 產生）；ai-multimodal 素材工廠用 ACE Music V1 Flash 生成（2026-12-14～15），照節拍切成約 57–64 秒循環段、壓到 -28 LUFS；原始 FLAC 不進 git | 依 `audio/bgm.mp3.usage.json`：commercial＋條件：遊戲標題畫面要顯示「ACE Music」並連到 https://acemusic.ai（已加）；不可拿來訓練模型；不可放在付費音樂生成 API 後面；年營收首次超過 50 萬美元要通知 | 可（照條件） |
 | 大廳封面 `*/cover.jpg` | 自己遊戲的截圖 | 自有 | 可 |
 | Playwright（只在本機測試用，不隨網頁發布） | 瀏覽器自動測試 | Apache-2.0 | 可 |

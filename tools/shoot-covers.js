@@ -132,6 +132,17 @@ const SHOTS = {
       await page.waitForTimeout(250);
     },
   },
+  // 螞蟻大遠征：第 8 關照最佳走法，黑螞蟻大隊伍撞上紅螞蟻群（打架的灰塵、雙方數字）
+  'ant-march': {
+    clipY: 395,
+    async go(page) {
+      await page.waitForSelector('#title:not(.hidden)', { timeout: 15000 });
+      await page.evaluate(() => { const A = window.Ant; window.__ant.startLevel(7); document.getElementById('hint').classList.add('hidden'); document.getElementById('ready').classList.add('hidden');
+        const plan = A.best(A.LEVELS[7]).plan, g = window.__ant.game;
+        for (let i = 0; i < 20000 && !(g.fight && !g.fight.boss && g.fight.red.wide && g.fight.red.n0 >= 50 && g.fight.red.n < g.fight.red.n0 * 0.6); i++) { const k = g.items.findIndex(it => !it.done); if (k >= 0) g.tx = plan[k]; A.step(g, A.DT); g.events.length = 0; } });
+      await page.waitForTimeout(120);
+    },
+  },
 };
 
 (async () => {
