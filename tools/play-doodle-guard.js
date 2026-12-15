@@ -13,19 +13,20 @@ const W = +(process.env.W || 390), H = +(process.env.H || 844);
   await page.waitForSelector('#title:not(.hidden)', { timeout: 15000 });
   await page.waitForTimeout(6000); await page.screenshot({ path: OUT + 'dg-01-title.png' });
   const scr = (x, y) => page.evaluate(([x, y]) => window.__dg.renderer.toScreen(x, y), [x, y]);
+  const tap2 = async sel => { await page.waitForTimeout(320); await page.tap(sel, { force: true }); await page.waitForTimeout(80); await page.tap(sel, { force: true }); await page.waitForTimeout(80); };
   const tapWorld = async (x, y) => { const p = await scr(x, y); await page.touchscreen.tap(p.x, p.y); await page.waitForTimeout(150); };
   const g = f => page.evaluate(f);
   const popInside = () => g(() => { const r = document.getElementById('pop').getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight; });
   const waitResult = async ms => { const t0 = Date.now(); while (Date.now() - t0 < ms) { const r = await g(() => window.__dg.mode === 'result'); if (r) return true; await page.waitForTimeout(200); } return false; };
 
-  // 第 1 關：點空位 → 選單 → 蓋鉛筆塔（照「最好的位置」順序蓋）
+  // 第 1 關：點空位 → 選單 → 點兩下蓋鉛筆塔（第一下選中、第二下確定；照「最好的位置」順序蓋）
   await page.tap('#btnPlay'); await page.waitForTimeout(600); await page.screenshot({ path: OUT + 'dg-02-l1.png' });
   const spots = await g(() => { const s = window.__dg.game; return s.spots.map(p => ({ x: p.x, y: p.y, c: window.Dg.coverage(s.path, p, 90) })).sort((a, b) => b.c - a.c); });
   await tapWorld(spots[0].x, spots[0].y);
   console.log('pop open', await g(() => !document.getElementById('pop').classList.contains('hidden')), 'inside', await popInside());
   await page.screenshot({ path: OUT + 'dg-03-menu.png' });
-  await page.tap('#pop button[data-type="pencil"]'); await page.waitForTimeout(200);
-  await tapWorld(spots[1].x, spots[1].y); await page.tap('#pop button[data-type="pencil"]');
+  await tap2('#pop button[data-type="pencil"]'); await page.waitForTimeout(200);
+  await tapWorld(spots[1].x, spots[1].y); await tap2('#pop button[data-type="pencil"]');
   console.log('built', await g(() => window.__dg.game.spots.filter(s => s.tower).length), 'gold', await g(() => window.__dg.game.gold));
   await page.tap('#btnWave', { force: true }); await page.waitForTimeout(4000); await page.screenshot({ path: OUT + 'dg-04-fight.png' });
   // 有錢就再蓋、升級（用點擊）
@@ -35,10 +36,10 @@ const W = +(process.env.W || 390), H = +(process.env.H || 844);
     const free = await g(() => window.__dg.game.spots.filter(s => !s.tower).length);
     if (st.gold >= 50 && free) {
       const sp = (await g(() => window.__dg.game.spots.map(s => ({ x: s.x, y: s.y, t: !!s.tower })))).find((s, i) => !s.t && spots.slice(0, 4).some(q => q.x === s.x && q.y === s.y)) || null;
-      if (sp) { await tapWorld(sp.x, sp.y); await page.tap('#pop button[data-type="pencil"]'); }
+      if (sp) { await tapWorld(sp.x, sp.y); await tap2('#pop button[data-type="pencil"]'); }
       else {
         const t = await g(() => window.__dg.game.spots.find(s => s.tower && s.tower.lv < 2));
-        if (t && st.gold >= 60) { await tapWorld(t.x, t.y - 12); if (k === 6) await page.screenshot({ path: OUT + 'dg-05-upmenu.png' }); await page.tap('#pop button[data-act="up"]'); await page.waitForTimeout(100); await tapWorld(5, 600); }
+        if (t && st.gold >= 60) { await tapWorld(t.x, t.y - 12); if (k === 6) await page.screenshot({ path: OUT + 'dg-05-upmenu.png' }); await tap2('#pop button[data-act="up"]'); await page.waitForTimeout(100); await tapWorld(5, 600); }
       }
     }
     if (k === 3) { await page.tap('#btnSpeed'); }

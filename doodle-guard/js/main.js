@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const D = window.Dg;
-  const BUILD = 'v1 · 2026-12-15';
+  const BUILD = 'v2 · 2026-12-15';
   const $ = id => document.getElementById(id);
 
   // ---------- 存檔：解鎖到第幾關、每關星數、聲音、速度 ----------
@@ -40,7 +40,7 @@
   $('grid').addEventListener('click', e => { const b = e.target.closest('.lv[data-i]'); if (b) { audio.play.click(); startLevel(+b.dataset.i); } });
 
   const HINTS = {
-    0: '點虛線圈圈蓋鉛筆塔，再按下面的「出兵」',
+    0: '點虛線圈圈 → 選塔 → 再點一下確定，蓋好按「出兵」',
     1: '新的塔：墨水瓶，一次潑一大片，適合打成群的蟲',
     2: '新的塔：膠水塔，把蟲黏住變慢',
     3: '厚墨團很硬，鉛筆打不太動，用墨水瓶！',
@@ -120,8 +120,10 @@
     const g = c.getContext('2d'); g.scale(r, r); g.translate(20, 34); D.drawTower(g, type, lv, 0.5, -Math.PI / 2, 9, 'idle', 3);
     return (icons[k] = c);
   }
-  function closePop() { sel = -1; popKey = ''; $('pop').classList.add('hidden'); if (renderer) renderer.select(-1); }
-  function openPop(i) { sel = i; popKey = ''; refreshPop(); }
+  // 選單要點兩下才算數：第一下選中（看射程、按鈕變黃寫「再點一下」），第二下才真的蓋／升級／賣（使用者 12-15：輕觸就按到選單，很難控制）
+  let armed = '', openedAt = 0, placed = false;
+  function closePop() { sel = -1; popKey = ''; armed = ''; $('pop').classList.add('hidden'); if (renderer) renderer.select(-1); }
+  function openPop(i) { sel = i; popKey = ''; armed = ''; placed = false; openedAt = performance.now(); refreshPop(); }
   function refreshPop() {
     const pop = $('pop');
     if (sel < 0 || !game || mode !== 'play') { pop.classList.add('hidden'); return; }
@@ -133,39 +135,48 @@
       items = [up ? { act: 'up', type: t.type, label: `升到 ${t.lv + 2} 級`, cost: up, ok: game.gold >= up, lv: t.lv + 1 } : { act: 'max', type: t.type, label: '最高級', cost: 0, ok: false, lv: 2 },
         { act: 'sell', type: t.type, label: '賣掉', cost: -D.sellValue(game, sel), ok: true, lv: t.lv }];
     }
-    const key = sel + '|' + items.map(it => it.act + it.type + it.ok + it.cost).join(',');
+    const key = sel + '|' + armed + '|' + items.map(it => it.act + it.type + it.ok + it.cost).join(',');
     if (key === popKey) return;
-    const first = !popKey;
+    const first = !placed; placed = true;
     popKey = key;
     pop.innerHTML = '';
     for (const it of items) {
       const b = document.createElement('button');
-      b.className = (it.ok ? '' : 'no') + (it.act === 'sell' ? ' sell' : '');
+      const on = armed === it.act + it.type;
+      b.className = (it.ok ? '' : 'no') + (it.act === 'sell' ? ' sell' : '') + (on ? ' armed' : '');
       b.dataset.act = it.act; b.dataset.type = it.type;
       if (it.act !== 'sell') b.appendChild(icon(it.type, it.lv).cloneNode()).getContext('2d').drawImage(icon(it.type, it.lv), 0, 0);
       const l = document.createElement('span'); l.textContent = it.label; b.appendChild(l);
-      const c = document.createElement('span'); c.className = 'cost'; c.textContent = it.act === 'max' ? '★' : it.cost < 0 ? `+${-it.cost}💰` : `${it.cost}💰`; b.appendChild(c);
+      const c = document.createElement('span'); c.className = 'cost'; c.textContent = on ? '再點一下' : it.act === 'max' ? '★' : it.cost < 0 ? `+${-it.cost}💰` : `${it.cost}💰`; b.appendChild(c);
       pop.appendChild(b);
     }
     pop.classList.remove('hidden');
     if (first) {
-      // 放在空位上方；太上面就放下面；左右不超出畫面
-      const p = renderer.toScreen(sp.x, sp.y), r = pop.getBoundingClientRect(), gw = canvas.clientWidth, gh = canvas.clientHeight;
-      const s = renderer.scale;
-      let top = p.y - (t ? 52 : 30) * s - r.height;
-      if (top < 60) top = p.y + 28 * s;
-      top = Math.min(gh - r.height - 70, top);
+      // 放在空位上方；上面放不下就放下面；絕不蓋住手指按的那一格；左右不超出畫面
+      // 用排版大小（offsetWidth／Height），不要用 getBoundingClientRect：跳出動畫一開始縮成 0.4 倍，量到的會太小、位置就算錯壓到空位上
+      const p = renderer.toScreen(sp.x, sp.y), r = { width: pop.offsetWidth, height: pop.offsetHeight }, gw = canvas.clientWidth, gh = canvas.clientHeight;
+      const s = renderer.scale, spotTop = p.y - (t ? 50 : 24) * s, spotBot = p.y + 24 * s;
+      const above = spotTop - 6 - r.height, below = spotBot + 6;
+      let top = above >= 56 ? above : below + r.height <= gh - 64 ? below : (spotTop > gh - spotBot ? Math.max(4, above) : below);
       const left = Math.max(r.width / 2 + 6, Math.min(gw - r.width / 2 - 6, p.x));
       pop.style.left = left + 'px'; pop.style.top = top + 'px';
       pop.style.animation = 'none'; void pop.offsetWidth; pop.style.animation = '';
     }
-    renderer.select(sel, t ? t.type : null, t && !!D.upCost(game, sel));
+    if (!armed) renderer.select(sel, t ? t.type : null, t && !!D.upCost(game, sel));
   }
   $('pop').addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b || !game) return;
+    if (performance.now() - openedAt < 300) return;          // 選單剛跳出來，同一下觸控不算
     const act = b.dataset.act;
-    if (act === 'build') { if (D.build(game, sel, b.dataset.type)) closePop(); else { audio.play.no(); hint('錢不夠！打倒墨漬蟲可以拿錢', 1600); } }
-    else if (act === 'up') { if (D.upgrade(game, sel)) { popKey = ''; refreshPop(); } else { audio.play.no(); hint('錢不夠升級', 1400); } }
+    if (act === 'max') return;
+    if (armed !== act + b.dataset.type) {                      // 第一下：選中，看射程
+      armed = act + b.dataset.type; popKey = ''; audio.play.click(); refreshPop();
+      renderer.select(sel, b.dataset.type, act === 'up');
+      return;
+    }
+    armed = '';
+    if (act === 'build') { if (D.build(game, sel, b.dataset.type)) closePop(); else { audio.play.no(); hint('錢不夠！打倒墨漬蟲可以拿錢', 1600); popKey = ''; refreshPop(); } }
+    else if (act === 'up') { if (D.upgrade(game, sel)) { popKey = ''; refreshPop(); } else { audio.play.no(); hint('錢不夠升級', 1400); popKey = ''; refreshPop(); } }
     else if (act === 'sell') { D.sell(game, sel); closePop(); }
     hud();
   });
