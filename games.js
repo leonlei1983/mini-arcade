@@ -92,4 +92,13 @@ window.ARCADE_GAMES = [
     status: 'play',
     cover: 'chalk-home/cover.jpg?v=1',
   },
+  {
+    slug: 'doodle-guard',
+    title: '塗鴉守衛隊',
+    desc: '筆記本上的塔防：墨漬蟲沿著鉛筆畫的路爬過來想偷吃小餅乾。點虛線圈圈蓋鉛筆塔、墨水瓶、膠水塔，打倒蟲賺錢再升級，一口都不被咬就是三星！',
+    tags: ['塔防', '策略', '點一下'],
+    color: '#f6c945',
+    status: 'play',
+    cover: 'doodle-guard/cover.jpg?v=1',
+  },
 ];

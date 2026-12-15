@@ -122,6 +122,16 @@ const SHOTS = {
       await page.waitForTimeout(2050);
     },
   },
+  // 塗鴉守衛隊：第 8 關機器人蓋好塔，大墨王和一群墨漬蟲正在被打、餅乾在擔心
+  'doodle-guard': {
+    clipY: 300,
+    async go(page) {
+      await page.waitForSelector('#title:not(.hidden)', { timeout: 15000 });
+      await page.evaluate(() => { window.__dg.startLevel(7); document.getElementById('hint').classList.add('hidden');
+        const D = window.Dg, g = window.__dg.game; while (!(g.wave >= 7 && g.enemies.some(e => e.kind === 'boss' && e.d > 880))) { D.bot(g, 'smart'); D.step(g, D.DT); g.events.length = 0; } });
+      await page.waitForTimeout(250);
+    },
+  },
 };
 
 (async () => {

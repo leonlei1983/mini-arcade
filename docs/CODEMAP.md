@@ -3,11 +3,11 @@
 由 `codemap`（lei-tools skill）產生，勿手改；commit 時 pre-commit 自動重產（手動：`codemap.py <repo>`）。
 索引只說「哪個檔管什麼」，改之前仍要讀該檔。格式：`repo 內路徑｜行數｜檔頭說明｜頂層名稱`（依目錄分節；grep 一行即可複製路徑）。
 
-## 程式檔（105 檔）
+## 程式檔（114 檔）
 
 ### （根目錄）
 
-- games.js｜95｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
+- games.js｜104｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
 
 ### `cat-guard/`
 
@@ -39,6 +39,19 @@
 ### `docs/previews/`
 
 - docs/previews/pin-rescue-chibi.theme.js｜356｜小礦工拔拔樂：主題素材（換主題或換圖只改這個檔）
+
+### `doodle-guard/`
+
+- doodle-guard/style.css｜107｜塗鴉守衛隊：畫面版型（HUD、出兵鈕、蓋塔選單、標題、選關、結算），筆記本塗鴉風：米白紙、黑色墨線、黃色重點
+
+### `doodle-guard/js/`
+
+- doodle-guard/js/audio.js｜60｜塗鴉守衛隊：音效（WebAudio 即時合成；聲音核心、背景音樂、防爆音在 shared/sound.js）
+- doodle-guard/js/draw.js｜257｜塗鴉守衛隊：畫法（簡單筆觸：米白筆記本紙、墨線有點抖、每條線描兩次、淡彩塗色稍微偏出線外），含角色表情
+- doodle-guard/js/levels.js｜34｜塗鴉守衛隊：關卡資料。path：墨漬蟲走的路（第一點是出生的墨水漬，最後一點是小餅乾）；nSpots：自動擺幾個空位；
+- doodle-guard/js/main.js｜226｜塗鴉守衛隊：畫面切換（標題、選關、遊戲、結算）、點空位蓋塔／點塔升級賣掉、出兵鈕、加速、存檔、主迴圈
+- doodle-guard/js/render.js｜197｜塗鴉守衛隊：畫面（筆記本紙底圖、鉛筆畫的路、空位、塔、墨漬蟲、子彈、噴濺、飄字、泡泡、小餅乾表情）
+- doodle-guard/js/sim.js｜282｜塗鴉守衛隊：純邏輯（node 可測）。墨漬蟲沿著鉛筆畫的路爬向小餅乾；在空位蓋塔（鉛筆、墨水瓶、膠水），
 
 ### `honk-parking/`
 
@@ -136,11 +149,13 @@
 - tools/check-runner-tilt.js｜55｜公路小隊：傾斜操控＋存檔 v1→v2 升級的瀏覽器檢查（手機尺寸、觸控）
 - tools/check-sound.js｜39｜瀏覽器實測聲音核心（shared/sound.js）：點畫面後聲音系統在跑；暫停（模擬鎖屏/切 App）時 live() 要是 false（不排音效）；
 - tools/check-update.js｜29｜實測「自動檢查新版」：用假網址把 repo 當網站，version.json 回比頁面新的版號，
+- tools/doodle-levels.js｜13｜塗鴉守衛隊平衡檢查：每關跑三種機器人，印出剩幾條命、花多久
 - tools/make-bgm.sh｜37｜把素材工廠交來的一首 FLAC 做成遊戲 BGM：交付登記（aimm deliver，帶 usage 標記）→ 照節拍切循環段 → 壓到 -28 LUFS 轉…
 - tools/parking-levels.js｜25｜叭叭停車場關卡檢查：每關的車數、要分幾波、一開始能直接開走幾台、亂點平均撞幾次｜randomBumps
 - tools/pin-levels.js｜52｜除錯用：看拔插銷救援的關卡（純 node、不開伺服器）｜png, draw
 - tools/play-cat-guard.js｜76｜黑貓保衛戰瀏覽器實測：手機尺寸 390x844、觸控。用真的滑鼠拖曳畫出第 1 關解法，等過關，檢查存檔、主控台錯誤；再畫一關岩漿關截圖。｜drawSolution
 - tools/play-chalk-home.js｜60｜粉筆放學路瀏覽器實測：手機尺寸，用真的手指拖曳畫線。第 1 關一次過三星；第 4 關先畫直線相撞、再只重畫一條過關（兩星）；
+- tools/play-doodle-guard.js｜71｜塗鴉守衛隊瀏覽器實測：手機尺寸、用真的點擊。第 1 關點空位蓋鉛筆塔、按出兵、升級，加速打完要三星；
 - tools/play-honk-parking.js｜45｜叭叭停車場瀏覽器實測：手機尺寸，用真的點擊（點車子所在的格子）過第 1 關三星、第 8 關故意撞一次與叫醒睡車、存檔、fps
 - tools/play-jelly-shop.js｜92｜果凍點心舖瀏覽器實測：手機 390x844。真的用手指拖曳搖桿走一段，再用機器人快轉幾分鐘，截圖、檢查存檔與主控台錯誤。
 - tools/play-paper-tower.js｜67｜紙塔大胃王瀏覽器實測：手機尺寸開遊戲，真的用指標拖主角玩第 1 關、第 4 關照最佳順序三星、拖到大敵人會輸、存檔、fps
@@ -150,7 +165,7 @@
 - tools/play-toy-cannon.js｜54｜玩具砲台大進擊瀏覽器實測：手機尺寸，真的用指標按住拖曳（追最划算的門）打第 1、第 8 關，鬆手停火、紅兵攻到砲台會輸、存檔、fps
 - tools/play-white-cell.js｜68｜白血球出動：瀏覽器實測（手機尺寸）。截圖：標題、開局、升級卡、後期混戰、王戰、結算；檢查主控台錯誤
 - tools/route-levels.js｜49｜粉筆放學路關卡檢查：每關的 sol 能不能過、全部畫直線會怎樣（應該要失敗）｜runSubset, candidates, solve
-- tools/shoot-covers.js｜142｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
+- tools/shoot-covers.js｜152｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
 - tools/tower-levels.js｜9｜紙塔大胃王關卡檢查：每關能不能贏、最高戰力、最佳順序、貪心玩法拿幾星（調關卡用）
 
 ### `toy-cannon/`
