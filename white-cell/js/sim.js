@@ -87,7 +87,7 @@
     if (e.tier === 'minion' && !e.elite && g.rand() < 0.006) g.items.push({ kind: 'pill', x: e.x, y: e.y });
     if (e.tier !== 'minion') {
       g.unlocked[e.tier] = true;
-      if (g.boss === e) g.boss = null;
+      if (g.boss === e) g.boss = topBoss(g);
       if (e.tier === 'boss') { g.over = 'win'; g.events.push({ type: 'over', win: true }); }
     }
     if (g.weapons.macro && g.weapons.macro.evo && e.byBuddy) heal(g, 1);
@@ -120,13 +120,16 @@
     for (const [k, w] of Object.entries(mix)) { if ((r -= w) <= 0) return k; }
     return 'cocci';
   }
+  // 血條與優先攻擊對象：場上還活著、等級最高的王（中王沒打完小王又來時，不會被搶走血條）
+  const RANK = { mini: 1, mid: 2, boss: 3 };
+  function topBoss(g) { let b = null; for (const e of g.enemies) if (e.hp > 0 && RANK[e.tier] && (!b || RANK[e.tier] > RANK[b.tier])) b = e; return b; }
   function stepSpawn(g, dt) {
     const W = D().WAVES;
     // 王的時間表：出現前 3 秒警告
     const nb = W.bosses[g.bossIdx];
     if (nb) {
       if (!g.warn && g.t >= nb.t - 3) { g.warn = { text: nb.warn, t: 3 }; g.events.push({ type: 'warn', text: nb.warn }); }
-      if (g.t >= nb.t) { const b = spawnRing(g, nb.id); g.boss = b; g.bossIdx++; g.events.push({ type: 'boss', id: nb.id }); }
+      if (g.t >= nb.t) { spawnRing(g, nb.id); g.boss = topBoss(g); g.bossIdx++; g.events.push({ type: 'boss', id: nb.id }); }
     }
     if (g.warn && (g.warn.t -= dt) <= 0) g.warn = null;
     if (g.t > W.eliteFrom && (g.eliteT += dt) >= W.eliteEvery) { g.eliteT = 0; spawnRing(g, g.rand() < 0.5 ? 'cocci' : 'bacillus', true); }

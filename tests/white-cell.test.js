@@ -83,6 +83,16 @@ console.log(`  不動：${idle.g.t.toFixed(0)} 秒輸掉`);
   console.log(`  存檔：${(JSON.stringify(sv).length / 1024).toFixed(0)} KB，讀回一致、可繼續`);
 }
 
+// 中王沒打完小王又出場：血條要留在中王；打倒小王後也不能消失
+{
+  const g = C.createGame({ seed: 1 }); g.t = 179.9; g.bossIdx = 1;
+  while (g.t < 243) { g.hero.hp = g.hero.maxHp; g.weapons = {}; if (g.choice) { C.choose(g, 0); g.weapons = {}; } if (g.chestOpen) C.closeChest(g); C.step(g, DT, { x: 0, y: 0 }); g.events.length = 0; }
+  const mold = g.enemies.find(e => e.type === 'mold');
+  assert.ok(mold, '小王要在場'); assert.strictEqual(g.boss.type, 'captain', '血條要顯示中王');
+  mold.hp = 1; C._h.damage(g, mold, 99); assert.strictEqual(g.boss.type, 'captain', '打倒小王後中王血條還在');
+  console.log('  兩隻王同時在場：血條正確');
+}
+
 // 效能：塞 420 隻細菌，量一步邏輯
 const g = C.createGame({ seed: 9 });
 for (const id of ['bubble', 'fever', 'syringe', 'macro', 'zap']) g.weapons[id] = { lv: 5, cd: 0, evo: false };

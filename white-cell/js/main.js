@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   const C = window.Cell;
-  const BUILD = 'v6 · 2026-12-13';
+  const BUILD = 'v8 · 2026-12-17';
   const $ = id => document.getElementById(id);
 
   // ---------- 存檔（只存局外：金幣、紀錄、夥伴、聲音；一局 6 分鐘不存中途） ----------
@@ -32,7 +32,8 @@
   }
   canvas.addEventListener('pointerdown', e => {
     audio.unlock();
-    if (joy.active || mode !== 'play') return;
+    // 上一根手指的放開事件可能收不到（切 App、來電）：只要這次是唯一的手指就直接接手，不會卡住
+    if (mode !== 'play' || (joy.active && !e.isPrimary)) return;
     const r = canvas.getBoundingClientRect(), px = e.clientX - r.left, py = e.clientY - r.top;
     Object.assign(joy, { active: true, id: e.pointerId, ox: px, oy: py });
     setVec(0, 0);
@@ -45,9 +46,12 @@
     if (m > JR) { joy.ox = px - vx / m * JR; joy.oy = py - vy / m * JR; }
     setVec(px - joy.ox, py - joy.oy);
   });
-  const endJoy = e => { if (e.pointerId === joy.id) { joy.active = false; joy.dx = joy.dy = joy.kx = joy.ky = 0; } };
+  const resetJoy = () => { joy.active = false; joy.dx = joy.dy = joy.kx = joy.ky = 0; };
+  const endJoy = e => { if (e.pointerId === joy.id) resetJoy(); };
   canvas.addEventListener('pointerup', endJoy);
   canvas.addEventListener('pointercancel', endJoy);
+  canvas.addEventListener('lostpointercapture', endJoy);
+  window.addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   const KEYMAP = { ArrowLeft: 'l', a: 'l', ArrowRight: 'r', d: 'r', ArrowUp: 'u', w: 'u', ArrowDown: 'd', s: 'd' };
   window.addEventListener('keydown', e => {
     if (KEYMAP[e.key]) { keys[KEYMAP[e.key]] = true; audio.unlock(); }
@@ -110,7 +114,7 @@
 
   // 升級選卡
   function showCards() {
-    mode = 'levelup'; joy.active = false; joy.dx = joy.dy = 0;
+    mode = 'levelup';   // 不重設搖桿：手指還按著的話，選完卡繼續走
     $('lvTitle').textContent = `升級！Lv ${game.level - game.pendingLv + 1}`;
     $('cards').innerHTML = game.choice.cards.map((c, i) => {
       const ev = c.kind === 'weapon' && c.lv === 5 && C.DATA.WEAPONS[c.id].pair ? `<br>滿級＋${C.DATA.PASSIVES[C.DATA.WEAPONS[c.id].pair].name} → 寶箱進化成「${C.DATA.WEAPONS[c.id].evo.name}」` : '';
@@ -127,7 +131,7 @@
   }
   // 寶箱
   function showChest(res) {
-    mode = 'chest'; joy.active = false; joy.dx = joy.dy = 0;
+    mode = 'chest';
     if (res.kind === 'evolve') { $('chestIcon').src = iconUrl(res.icon); $('chestText').innerHTML = `${res.from} 進化成<br><span style="color:#e08a00;font-size:24px">${res.name}</span>！`; }
     else { $('chestIcon').src = iconUrl(res.card.icon); $('chestText').innerHTML = `${res.card.name}${res.card.lv ? ' Lv ' + res.card.lv : ''}<br><span style="font-size:14px">＋金幣 8</span>`; }
     show('chest');
@@ -136,7 +140,7 @@
   // 暫停
   function openPause() {
     if (mode !== 'play') return;
-    mode = 'pause';
+    mode = 'pause'; resetJoy();
     const W = Object.entries(game.weapons).map(([id, w]) => `${C.DATA.WEAPONS[id].name} ${w.evo ? '★進化' : 'Lv' + w.lv}`).join('、');
     const P = Object.entries(game.passives).map(([id, lv]) => `${C.DATA.PASSIVES[id].name} Lv${lv}`).join('、');
     $('pauseStats').innerHTML = `${C.DATA.STAGES[game.stage].name}・Lv ${game.level}・${fmt(game.t)}<br>武器：${W}<br>能力：${P || '無'}`;

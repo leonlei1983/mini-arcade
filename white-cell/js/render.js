@@ -20,7 +20,7 @@
     // 畫一張 sprite：x,y 是貼地點；s 縮放；flip 左右翻；rot 旋轉；img 換成別的圖（閃白剪影）
     function spr(key, f, x, y, s, flip, rot, alt) {
       const a = art[key]; if (!a) return;
-      const list = alt || a.frames, img = list[f % list.length];
+      const list = alt || a.frames, img = list[((f % list.length) + list.length) % list.length];   // f 可能是負的（往左走太遠時）
       const w = a.w * (s || 1), h = a.h * (s || 1);
       if (!flip && !rot) { ctx.drawImage(img, x - w * a.ax, y - h * a.ay, w, h); return; }
       ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); if (flip) ctx.scale(-1, 1);
