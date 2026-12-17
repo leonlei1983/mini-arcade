@@ -3,7 +3,7 @@
 由 `codemap`（lei-tools skill）產生，勿手改；commit 時 pre-commit 自動重產（手動：`codemap.py <repo>`）。
 索引只說「哪個檔管什麼」，改之前仍要讀該檔。格式：`repo 內路徑｜行數｜檔頭說明｜頂層名稱`（依目錄分節；grep 一行即可複製路徑）。
 
-## 程式檔（125 檔）
+## 程式檔（126 檔）
 
 ### （根目錄）
 
@@ -166,6 +166,7 @@
 - tools/check-update.js｜29｜實測「自動檢查新版」：用假網址把 repo 當網站，version.json 回比頁面新的版號，
 - tools/check-white-cell-joy.js｜18｜白血球出動：搖桿不會卡住。node tools/check-white-cell-joy.js（不對就 exit 1）
 - tools/doodle-levels.js｜13｜塗鴉守衛隊平衡檢查：每關跑三種機器人，印出剩幾條命、花多久
+- tools/games.js｜29｜上架遊戲總覽：games/ 底下每個 game-* repo 的狀態。
 - tools/make-bgm.sh｜37｜把素材工廠交來的一首 FLAC 做成遊戲 BGM：交付登記（aimm deliver，帶 usage 標記）→ 照節拍切循環段 → 壓到 -28 LUFS 轉…
 - tools/parking-levels.js｜25｜叭叭停車場關卡檢查：每關的車數、要分幾波、一開始能直接開走幾台、亂點平均撞幾次｜randomBumps
 - tools/pin-levels.js｜52｜除錯用：看拔插銷救援的關卡（純 node、不開伺服器）｜png, draw

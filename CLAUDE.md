@@ -25,6 +25,13 @@
 - 不碰 `/Users/leon.lei/workspace/wanxue`、`/Users/leon.lei/workspace/spell-xmas`。
 - Token／API key 不貼進對話；回覆繁體中文（台灣用語）。
 
+## 準備上架的遊戲（games/）
+- 使用者 2026-12-17：「放 game-xxx 的所有 repo 因為遊戲一多, 我不想一個一個 session 交辦事情」→ **本 session 是唯一交辦窗口**，使用者在這裡講，這裡負責派工、驗收、回報。
+- `games/game-<slug>/`：每款一個獨立**私人** repo，整個 `games/` 不進本 repo（`.git/info/exclude`；本 repo 是公開的，不要把內容加進來）。開發中可以是捷徑，上架後搬進來。
+- 看全部：`node tools/games.js`；跨遊戲改完跑 `node tools/games.js test`；送審前跑 `node tools/games.js check`。
+- 派工：該遊戲有開著的 session 就用訊息交給它，**不要兩邊同時改同一個 repo**；沒有就派子代理進該資料夾，先讀那個 repo 的 CLAUDE.md。
+- 進度一律記 pm，一款一個 Task；套件名 `dev.leilab.<slug 去連字號>`，上架後不能改。
+
 ## 單一事實來源
 - `README.md`：怎麼跑、目錄結構、授權表。
 - `games.js`：大廳列出哪些遊戲。
