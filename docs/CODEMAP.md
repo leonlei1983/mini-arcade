@@ -3,7 +3,7 @@
 由 `codemap`（lei-tools skill）產生，勿手改；commit 時 pre-commit 自動重產（手動：`codemap.py <repo>`）。
 索引只說「哪個檔管什麼」，改之前仍要讀該檔。格式：`repo 內路徑｜行數｜檔頭說明｜頂層名稱`（依目錄分節；grep 一行即可複製路徑）。
 
-## 程式檔（126 檔）
+## 程式檔（128 檔）
 
 ### （根目錄）
 
@@ -183,6 +183,8 @@
 - tools/play-toy-cannon.js｜54｜玩具砲台大進擊瀏覽器實測：手機尺寸，真的用指標按住拖曳（追最划算的門）打第 1、第 8 關，鬆手停火、紅兵攻到砲台會輸、存檔、fps
 - tools/play-white-cell.js｜71｜白血球出動：瀏覽器實測（手機尺寸）。截圖：標題、開局、升級卡、後期混戰、王戰、結算；檢查主控台錯誤
 - tools/route-levels.js｜49｜粉筆放學路關卡檢查：每關的 sol 能不能過、全部畫直線會怎樣（應該要失敗）｜runSubset, candidates, solve
+- tools/serve-games.py｜69｜上架前遊戲的試玩伺服器：只聽 127.0.0.1，手機經 Tailscale 連。｜games, Handler, title, Server
+- tools/serve-games.sh｜15｜上架前遊戲試玩網址。用法：tools/serve-games.sh start | stop | status
 - tools/shoot-covers.js｜163｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
 - tools/tower-levels.js｜9｜紙塔大胃王關卡檢查：每關能不能贏、最高戰力、最佳順序、貪心玩法拿幾星（調關卡用）
 
