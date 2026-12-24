@@ -10,7 +10,6 @@ const fixed = [
   'games', // 準備上架的遊戲（各自的私人 repo）
   'refs', // 別人的參考素材，不放自己的截圖或音樂
   '_to-delete', // 等使用者刪的東西，全部集中在這裡
-  'lantern-march', // 萬燈行，還沒搬進 games/；搬完把這行拿掉
 ];
 const extra = fs.readdirSync(root).filter(n => !n.startsWith('.') && !fixed.includes(n) && !slugs.includes(n));
 assert.deepStrictEqual(extra, [], '根目錄有不該在這裡的東西：' + extra.join('、'));
