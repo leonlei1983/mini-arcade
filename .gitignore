@@ -19,3 +19,5 @@ docs/previews/*.png
 
 # 素材工廠交付的原始音檔（網頁用轉好的 mp3，用 git add -f 加入）
 *.flac
+# 等使用者刪的東西（只搬不刪）
+_to-delete/
