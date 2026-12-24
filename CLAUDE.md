@@ -27,6 +27,7 @@
 
 ## 準備上架的遊戲（games/）
 - 使用者 2026-12-17：「放 game-xxx 的所有 repo 因為遊戲一多, 我不想一個一個 session 交辦事情」→ **本 session 是唯一交辦窗口**，使用者在這裡講，這裡負責派工、驗收、回報。
+- 使用者 2026-12-24：「你將統籌整個 google play app 的所有上架專案 需要的時候就開幾個雷達來分工」→ 本 session 是 main，各遊戲 session 是衛星：衛星可以改自己那款的 repo（一個 repo 只有一個 session 改），不改本 repo 與別款；新 session 由使用者開。分工與現況看 pm `MINI-ARCADE-T-58`。
 - `games/game-<slug>/`：每款一個獨立**私人** repo，整個 `games/` 不進本 repo（`.git/info/exclude`；本 repo 是公開的，不要把內容加進來）。開發中可以是捷徑，上架後搬進來。
 - 看全部：`node tools/games.js`；跨遊戲改完跑 `node tools/games.js test`；送審前跑 `node tools/games.js check`。
 - 手機試玩：http://macmini:8941/ 列出所有 `game-*`（只走 Tailscale；`tools/serve-games.sh start`，重開機要重啟）。新遊戲放進 `games/` 就會出現，不用再開 port。
