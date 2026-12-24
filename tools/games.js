@@ -1,4 +1,4 @@
-// 上架遊戲總覽：games/ 底下每個 game-* repo 的狀態。
+// 上架遊戲總覽：games/ 底下每個 game-*、app-* repo 的狀態。
 // node tools/games.js          看全部（分支、未提交、未推送、最後一次提交）
 // node tools/games.js test     每個都跑 ./run.sh test，有一個失敗就 exit 1
 // node tools/games.js check    上架用 repo 的共同規定：私人 repo、沒有金鑰進 git。不合就 exit 1
@@ -7,8 +7,8 @@ const fs = require('fs'), path = require('path'), { spawnSync } = require('child
 const root = path.join(__dirname, '../games'), cmd = process.argv[2] || 'status';
 const run = (c, a, cwd) => { const r = spawnSync(c, a, { cwd, encoding: 'utf8' }); return { ok: r.status === 0, out: (r.stdout || '').trim(), err: (r.stderr || '').trim() }; };
 const git = (d, ...a) => run('git', a, d).out;
-const all = fs.existsSync(root) ? fs.readdirSync(root).filter(n => n.startsWith('game-')).sort() : [];
-if (!all.length) { console.error('games/ 底下沒有 game-* 專案'); process.exit(1); }
+const all = fs.existsSync(root) ? fs.readdirSync(root).filter(n => /^(game|app)-/.test(n)).sort() : [];
+if (!all.length) { console.error('games/ 底下沒有 game-* 或 app-* 專案'); process.exit(1); }
 if (!['status', 'test', 'check', 'push'].includes(cmd)) { console.error('用法：node tools/games.js [status|test|check|push]'); process.exit(1); }
 const problems = (d, isPrivate) => {
   const why = [], vis = run('gh', ['repo', 'view', '--json', 'visibility', '-q', '.visibility'], d);
