@@ -39,3 +39,8 @@ GitHub Pages：main 分支根目錄 → https://leonlei1983.github.io/mini-arcad
 4. Play Console：商店設定的「網站」填 `https://apps.leilab.dev`（按「儲存並發布」後還有第二個確認視窗，存完重新整理確認）；應用程式內容的「隱私權政策」填 `https://apps.leilab.dev/privacy/<slug>/`。送審由使用者按。
 5. 公開後：`published` 改 `true` 再跑第 3 步；AdMob 用商店**網址**連結（套件名搜不到），隔天按「檢查更新」。`check` 最後幾行會說商店頁填的網址對了沒。
 - 程式行為改了（新權限、新 SDK、內購）：政策要一起改、改生效日期、重新請使用者同意。
+
+## 上傳新版到 Google Play（main 做，分身不碰）
+- `node tools/play-api.js status <套件名>` 看線上版本；`upload <套件名> <aab> <說明檔>` 是試跑；使用者同意那一版才加 `--go`，只會放到內部測試。正式版由使用者在 Play Console 推上去。
+- 服務帳號 `play-upload`（Cloud 專案 `leilab-play`），金鑰不讀不印。權限是一款一款給的：新 App 要先請使用者在 Play Console「使用者和權限」幫它加「查看應用程式資訊（唯讀）」與「將應用程式發布至測試群組」，否則回 403。
+
