@@ -32,6 +32,7 @@
 - 看全部：`node tools/games.js`；跨遊戲改完跑 `node tools/games.js test`；送審前跑 `node tools/games.js check`。
 - 手機試玩：http://macmini:8941/ 列出所有 `game-*`（只走 Tailscale；`tools/serve-games.sh start`，重開機要重啟）。新遊戲放進 `games/` 就會出現，不用再開 port。
 - 派工：該遊戲有開著的 session 就用訊息交給它，**不要兩邊同時改同一個 repo**；沒有就派子代理進該資料夾，先讀那個 repo 的 CLAUDE.md。
+- `games/site/`：開發人員網站，公開 repo `leonlei1983.github.io`，全部 App 共用一份 `app-ads.txt`（AdMob 驗證用，不能刪）。新 App 上架時：網頁加一項、Play Console 商店設定的網站填 `https://leonlei1983.github.io`、AdMob 用商店**網址**連結（用套件名搜不到）。
 - 進度一律記 pm，一款一個 Task；套件名 `dev.leilab.<slug 去連字號>`，上架後不能改。
 
 - 每天至少看一次上架狀態（使用者 2026-12-24）：`node tools/play-status.js`（公開了沒）＋ Play Console 只看不按（審查、退件），結果記 pm。審查中不要按「移除變更」、不要送新變更。
