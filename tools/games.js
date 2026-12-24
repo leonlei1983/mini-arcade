@@ -2,7 +2,7 @@
 // node tools/games.js          看全部（分支、未提交、未推送、最後一次提交）
 // node tools/games.js test     每個都跑 ./run.sh test，有一個失敗就 exit 1
 // node tools/games.js check    上架用 repo 的共同規定：私人 repo、沒有金鑰進 git。不合就 exit 1
-// node tools/games.js push     mini-arcade 和每個遊戲都推目前分支（使用者 12-24：每次都要 push）。遊戲 repo 要私人、不能有金鑰，不強推；有一個沒推成就 exit 1
+// node tools/games.js push     mini-arcade（先跑測試，沒過不推）和每個遊戲都推目前分支（使用者 12-24：每次都要 push）。遊戲 repo 要私人、不能有金鑰，不強推；有一個沒推成就 exit 1
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const root = path.join(__dirname, '../games'), cmd = process.argv[2] || 'status';
 const run = (c, a, cwd) => { const r = spawnSync(c, a, { cwd, encoding: 'utf8' }); return { ok: r.status === 0, out: (r.stdout || '').trim(), err: (r.stderr || '').trim() }; };
@@ -24,7 +24,15 @@ const push = (n, d, isPrivate) => {
   console.log(`${why.length ? '❌' : '✅'} ${n}（${b}）${why.length ? '：' + why.join('；') : '已推送 ' + git(d, 'rev-parse', '--short', 'HEAD')}${dirty ? `｜⚠ 還有 ${dirty} 檔沒提交` : ''}`);
   return why.length ? 1 : 0;
 };
-let bad = cmd === 'push' ? push('mini-arcade', path.join(__dirname, '..'), false) : 0;
+// 推 mini-arcade＝更新公開網站，測試沒過不推（12-24 有一次沒擋住）。先同時跑，沒過的再單獨跑一次：量速度的測試會被別的測試搶慢
+const testsOk = () => {
+  const top = path.join(__dirname, '..'), list = fs.readdirSync(path.join(top, 'tests')).filter(n => n.endsWith('.test.js')).map(n => 'tests/' + n);
+  const r = spawnSync('xargs', ['-P', '4', '-I{}', 'sh', '-c', 'node {} >/dev/null 2>&1 || echo {}'], { cwd: top, encoding: 'utf8', input: list.join('\n') + '\n' });
+  if (r.status !== 0) { console.log('❌ mini-arcade：測試跑不起來，不推'); return false; }
+  const fail = r.stdout.trim().split('\n').filter(Boolean).filter(n => { const x = run('node', [n], top); console.log(x.ok ? `⚠ ${n} 同時跑時沒過，單獨跑有過` : `❌ ${n}：${(x.err.match(/Error.*/) || [''])[0]}`); return !x.ok; });
+  if (fail.length) console.log('❌ mini-arcade：測試沒過，不推'); return !fail.length;
+};
+let bad = cmd === 'push' ? (testsOk() ? push('mini-arcade', path.join(__dirname, '..'), false) : 1) : 0;
 // 開發人員網站（公開，app-ads.txt 在這裡），不是遊戲，只跟著推：leilab-apps＝apps.leilab.dev；site＝舊網址 leonlei1983.github.io，換過去前兩份都留著
 for (const n of ['leilab-apps', 'site']) { const d = path.join(root, n); if (cmd === 'push' && fs.existsSync(path.join(d, '.git'))) bad += push(n, d, false); }
 for (const n of all) {

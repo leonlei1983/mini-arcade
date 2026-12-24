@@ -1,6 +1,6 @@
 ---
 name: mini-arcade-ops
-description: Use when working in mini-arcade (小遊戲大廳) — adding a new game from a gameplay the user shared, running the local preview, save-data rules, deploying to GitHub Pages. Triggers: 小遊戲, 大廳, 新遊戲, 廣告玩法, runner, 公路小隊, 存檔, 進度碼, GitHub Pages.
+description: Use when working in mini-arcade (小遊戲大廳) — adding a new game from a gameplay the user shared, running the local preview, save-data rules, deploying to GitHub Pages, 隱私權政策, 開發人員網站, app-ads.txt, apps.leilab.dev, 上架. Triggers: 小遊戲, 大廳, 新遊戲, 廣告玩法, runner, 公路小隊, 存檔, 進度碼, GitHub Pages.
 ---
 
 # mini-arcade 操作
@@ -30,3 +30,12 @@ description: Use when working in mini-arcade (小遊戲大廳) — adding a new 
 
 ## 部署
 GitHub Pages：main 分支根目錄 → https://leonlei1983.github.io/mini-arcade/ 。推送後約 1 分鐘更新，`gh api repos/leonlei1983/mini-arcade/pages -q .status` 看到 built 再用 curl 確認。repo 是公開的：推送前確認沒有金鑰、廣告素材（refs/ 已排除）。
+
+## 上架 App 的網站與隱私權政策（分身也照這裡做）
+統一放 `https://apps.leilab.dev`（公開 repo `games/leilab-apps`）。通用原理與地雷看 `lei-tools:web-to-android` 的 `references/play-site.md`。
+1. **分身**在該款 repo 寫兩個檔：`docs/privacy-policy.md`（照 `game-white-cell` 那份的格式；內容依程式實際行為寫，不照抄別款）、`docs/site.json`（欄位看 `tools/app-site.js` 開頭）。`approved` 先不填，回報 main。分身不碰 `leilab-apps`、不推。
+2. **main** 把政策給使用者看，同意了才填 `approved` 日期（沒填會擋）；`published` 先 `false`。
+3. `node tools/app-site.js build` → 看畫面 → 在 `games/leilab-apps` 提交 → `node tools/games.js push` → 約 1 分鐘後 `node tools/app-site.js check`。
+4. Play Console：商店設定的「網站」填 `https://apps.leilab.dev`（按「儲存並發布」後還有第二個確認視窗，存完重新整理確認）；應用程式內容的「隱私權政策」填 `https://apps.leilab.dev/privacy/<slug>/`。送審由使用者按。
+5. 公開後：`published` 改 `true` 再跑第 3 步；AdMob 用商店**網址**連結（套件名搜不到），隔天按「檢查更新」。`check` 最後幾行會說商店頁填的網址對了沒。
+- 程式行為改了（新權限、新 SDK、內購）：政策要一起改、改生效日期、重新請使用者同意。
