@@ -10,7 +10,7 @@
 
 ## Commit
 - 格式 `[type] Task <ref>: 說明`（skill `lei-tools:commit-format`），結尾附 session 給的 Co-Authored-By 等行。
-- 不主動 push、不主動開 PR。
+- **每次 commit 後就推**，使用者 2026-12-24：「你的 git repo 還有管理的遊戲 repo 都要記得每次 push」→ `node tools/games.js push`（本 repo＋所有遊戲一起推，不強推）。本 repo 推 main 等於更新公開網站，推之前測試要過。不主動開 PR。
 
 ## 守則
 - **原創**：只參考玩法。不照抄角色、美術、配色、名稱、關卡、音樂、Logo；不做任何現有 IP。

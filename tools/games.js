@@ -2,14 +2,29 @@
 // node tools/games.js          看全部（分支、未提交、未推送、最後一次提交）
 // node tools/games.js test     每個都跑 ./run.sh test，有一個失敗就 exit 1
 // node tools/games.js check    上架用 repo 的共同規定：私人 repo、沒有金鑰進 git。不合就 exit 1
+// node tools/games.js push     mini-arcade 和每個遊戲都推目前分支（使用者 12-24：每次都要 push）。遊戲 repo 要私人、不能有金鑰，不強推；有一個沒推成就 exit 1
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const root = path.join(__dirname, '../games'), cmd = process.argv[2] || 'status';
 const run = (c, a, cwd) => { const r = spawnSync(c, a, { cwd, encoding: 'utf8' }); return { ok: r.status === 0, out: (r.stdout || '').trim(), err: (r.stderr || '').trim() }; };
 const git = (d, ...a) => run('git', a, d).out;
 const all = fs.existsSync(root) ? fs.readdirSync(root).filter(n => n.startsWith('game-')).sort() : [];
 if (!all.length) { console.error('games/ 底下沒有 game-* 專案'); process.exit(1); }
-if (!['status', 'test', 'check'].includes(cmd)) { console.error('用法：node tools/games.js [status|test|check]'); process.exit(1); }
-let bad = 0;
+if (!['status', 'test', 'check', 'push'].includes(cmd)) { console.error('用法：node tools/games.js [status|test|check|push]'); process.exit(1); }
+const problems = (d, isPrivate) => {
+  const why = [], vis = run('gh', ['repo', 'view', '--json', 'visibility', '-q', '.visibility'], d);
+  if (isPrivate) { if (!vis.ok) why.push('查不到 GitHub 狀態'); else if (vis.out !== 'PRIVATE') why.push('repo 不是私人的：' + vis.out); }
+  const keys = git(d, 'log', '--all', '--format=', '--name-only').split('\n').filter(f => /\.(jks|keystore|p12|pem)$|(^|\/)(key|keystore)\.properties$|service-account.*\.json$|(^|\/)\.env/.test(f));
+  if (keys.length) why.push('git 紀錄裡有金鑰類檔案：' + [...new Set(keys)].join('、'));
+  return why;
+};
+const push = (n, d, isPrivate) => {
+  const why = problems(d, isPrivate), b = git(d, 'branch', '--show-current'), dirty = git(d, 'status', '--porcelain').split('\n').filter(Boolean).length;
+  if (!b) why.push('不在任何分支上');
+  if (!why.length) { const r = run('git', ['push', '-u', 'origin', b], d); if (!r.ok) why.push('推送失敗：' + r.err.split('\n').slice(-3).join(' ')); else if (git(d, 'ls-remote', 'origin', 'refs/heads/' + b).split('\t')[0] !== git(d, 'rev-parse', 'HEAD')) why.push('推完後遠端版本不一致'); }
+  console.log(`${why.length ? '❌' : '✅'} ${n}（${b}）${why.length ? '：' + why.join('；') : '已推送 ' + git(d, 'rev-parse', '--short', 'HEAD')}${dirty ? `｜⚠ 還有 ${dirty} 檔沒提交` : ''}`);
+  return why.length ? 1 : 0;
+};
+let bad = cmd === 'push' ? push('mini-arcade', path.join(__dirname, '..'), false) : 0;
 for (const n of all) {
   let d; try { d = fs.realpathSync(path.join(root, n)); } catch (_) { console.log(`❌ ${n}：捷徑指到不存在的資料夾`); bad++; continue; }
   if (path.resolve(git(d, 'rev-parse', '--show-toplevel')) !== d) { console.log(`❌ ${n}：不是獨立的 git repo`); bad++; continue; }
@@ -18,11 +33,9 @@ for (const n of all) {
     console.log(`${n}${d.startsWith(fs.realpathSync(root)) ? '' : '（捷徑）'}\n  ${d}\n  未提交 ${dirty} 檔｜未推送 ${ahead}｜${git(d, 'log', '-1', '--format=%cr｜%s')}`);
   } else if (cmd === 'test') {
     const r = run('./run.sh', ['test'], d); console.log(`${r.ok ? '✅' : '❌'} ${n}`); if (!r.ok) { bad++; console.log((r.out + '\n' + r.err).split('\n').slice(-12).join('\n')); }
-  } else {
-    const why = [], vis = run('gh', ['repo', 'view', '--json', 'visibility', '-q', '.visibility'], d);
-    if (!vis.ok) why.push('查不到 GitHub 狀態'); else if (vis.out !== 'PRIVATE') why.push('repo 不是私人的：' + vis.out);
-    const keys = git(d, 'log', '--all', '--format=', '--name-only').split('\n').filter(f => /\.(jks|keystore|p12|pem)$|(^|\/)(key|keystore)\.properties$|service-account.*\.json$|(^|\/)\.env/.test(f));
-    if (keys.length) why.push('git 紀錄裡有金鑰類檔案：' + [...new Set(keys)].join('、'));
+  } else if (cmd === 'push') bad += push(n, d, true);
+  else {
+    const why = problems(d, true);
     console.log(`${why.length ? '❌' : '✅'} ${n}${why.length ? '：' + why.join('；') : ''}`); bad += why.length ? 1 : 0;
   }
 }
