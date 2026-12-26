@@ -44,6 +44,7 @@ const main = async () => {
   const call = async (method, url, body, type = 'application/json', ms = 30000) => {
     const r = await fetch(HOST + url, { method, headers: { authorization: `Bearer ${token}`, ...(body ? { 'content-type': type } : {}) }, body, signal: AbortSignal.timeout(ms) });
     const t = await r.text(); let j = {}; try { j = t ? JSON.parse(t) : {}; } catch (_) { }
+    if (/status draft may be created on draft app/.test(t)) die('這款還沒公開過，Google 不讓 API 推第一個正式版：到 Play Console「正式版 → 建立新版本 → 從檔案庫新增」，存好後在「發布總覽」送審');
     if (!r.ok) die(`Play 回 ${r.status}：${(j.error && j.error.message) || t.slice(0, 200)}`);
     return j;
   };
