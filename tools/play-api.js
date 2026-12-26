@@ -2,7 +2,9 @@
 // node tools/play-api.js status <套件名>                       看各軌道現在是哪一版（不改任何東西）
 // node tools/play-api.js upload <套件名> <aab> <說明檔>          傳上去並檢查，但不生效（試跑）
 // node tools/play-api.js upload <套件名> <aab> <說明檔> --go     真的放到「內部測試」；要使用者同意這一版才加
-// 只會動內部測試，正式版一律由使用者在 Play Console 推上去。說明檔格式：{"zh-TW":"…","en-US":"…"}
+// node tools/play-api.js promote <套件名> <versionCode>         內部測試那一版推到正式版：只檢查，不生效（試跑）
+// node tools/play-api.js promote <套件名> <versionCode> --go    真的推到正式版並送審，審查過就公開；要使用者說「發佈 vN」才加
+// upload 只動內部測試；promote 只收已經在內部測試、比正式版新的那一版，不能直接傳檔案到正式版。審查中會被擋下。說明檔格式：{"zh-TW":"…","en-US":"…"}
 const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
 const KEY = path.join(os.homedir(), '.android-keys/play-upload.json'), HOST = 'https://androidpublisher.googleapis.com';
 const die = m => { throw new Error(m); };
@@ -20,10 +22,25 @@ async function login() {
   return j.access_token;
 }
 
-(async () => {
-  const [cmd, pkg, aab, notes, ...rest] = process.argv.slice(2);
-  if (!['status', 'upload'].includes(cmd) || !/^dev\.leilab\.[a-z0-9]+$/.test(pkg || '') || (cmd === 'upload' && (!aab || !notes)) || rest.some(x => x !== '--go')) die('用法：node tools/play-api.js status <套件名>｜upload <套件名> <aab> <說明檔> [--go]');
-  const go = rest.includes('--go'), token = await login(), base = `/androidpublisher/v3/applications/${pkg}/edits`;
+// 從各軌道現況算出要放到正式版的內容；不符合條件就丟錯
+function planPromote(tracks, code) {
+  const of = n => (tracks.find(t => t.track === n) || {}).releases || [];
+  const from = of('internal').find(r => r.status === 'completed' && (r.versionCodes || []).map(String).includes(code));
+  if (!from) die(`內部測試裡沒有 versionCode ${code}，要先放內部測試讓使用者試過`);
+  if (from.versionCodes.length !== 1) die('這一版有不只一個 versionCode，請到 Play Console 處理');
+  const prod = of('production'), half = prod.find(r => r.status !== 'completed');
+  if (half) die(`正式版有一個還沒結束的版本（${half.name || '沒名稱'}，${half.status}），請到 Play Console 處理`);
+  const top = Math.max(0, ...prod.flatMap(r => r.versionCodes || []).map(Number));
+  if (Number(code) <= top) die(`正式版已經是 versionCode ${top}，不能推 ${code}`);
+  if (!(from.releaseNotes || []).length) die('這一版沒有版本說明');
+  return { from: top, track: 'production', releases: [{ ...(from.name ? { name: from.name } : {}), versionCodes: [code], status: 'completed', releaseNotes: from.releaseNotes }] };
+}
+
+const main = async () => {
+  const [cmd, pkg, ...more] = process.argv.slice(2), go = more.includes('--go'), args = more.filter(x => x !== '--go'), [aab, notes] = args;
+  const want = { status: 0, upload: 2, promote: 1 }[cmd];
+  if (want === undefined || args.length !== want || !/^dev\.leilab\.[a-z0-9]+$/.test(pkg || '') || (cmd === 'promote' && !/^[1-9]\d*$/.test(aab))) die('用法：node tools/play-api.js status <套件名>｜upload <套件名> <aab> <說明檔> [--go]｜promote <套件名> <versionCode> [--go]');
+  const token = await login(), base = `/androidpublisher/v3/applications/${pkg}/edits`;
   const call = async (method, url, body, type = 'application/json', ms = 30000) => {
     const r = await fetch(HOST + url, { method, headers: { authorization: `Bearer ${token}`, ...(body ? { 'content-type': type } : {}) }, body, signal: AbortSignal.timeout(ms) });
     const t = await r.text(); let j = {}; try { j = t ? JSON.parse(t) : {}; } catch (_) { }
@@ -34,6 +51,15 @@ async function login() {
   try {
     const show = async () => { for (const t of (await call('GET', `${base}/${edit}/tracks`)).tracks || []) for (const r of t.releases || []) console.log(`  ${t.track}：${r.name || '（沒名稱）'}　versionCode ${(r.versionCodes || []).join('、') || '無'}　${r.status}`); };
     if (cmd === 'status') { console.log(`✅ 連得上 ${pkg}`); await show(); return; }
+    if (cmd === 'promote') {
+      const { from, ...body } = planPromote((await call('GET', `${base}/${edit}/tracks`)).tracks || [], aab);
+      await call('PUT', `${base}/${edit}/tracks/production`, JSON.stringify(body));
+      await call('POST', `${base}/${edit}:validate`);
+      console.log(`正式版 ${from || '（還沒有）'} → ${aab}`); for (const n of body.releases[0].releaseNotes) console.log(`  ${n.language}：${n.text}`);
+      if (!go) { console.log('✅ 試跑通過，還沒生效。使用者說「發佈」後加 --go'); return; }
+      await call('POST', `${base}/${edit}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW`); done = true;
+      console.log(`✅ versionCode ${aab} 已推到正式版並送出，審查過就會公開`); return;
+    }
     const text = JSON.parse(fs.readFileSync(notes, 'utf8')), long = Object.entries(text).filter(([, v]) => [...v].length > 500).map(([k]) => k);
     if (!Object.keys(text).length || long.length) die(long.length ? `版本說明超過 500 字：${long.join('、')}` : '版本說明是空的');
     const file = fs.readFileSync(aab), sha = crypto.createHash('sha256').update(file).digest('hex');
@@ -45,4 +71,6 @@ async function login() {
     await call('POST', `${base}/${edit}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW`); done = true;
     console.log(`✅ versionCode ${up.versionCode} 已放到內部測試，SHA-256 ${sha}`);
   } finally { if (!done) await call('DELETE', `${base}/${edit}`).catch(() => { }); }
-})().catch(e => { console.error('❌ ' + e.message); process.exit(1); });
+};
+if (require.main === module) main().catch(e => { console.error('❌ ' + e.message); process.exit(1); });
+module.exports = { planPromote };

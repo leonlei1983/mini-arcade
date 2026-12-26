@@ -41,6 +41,7 @@ GitHub Pages：main 分支根目錄 → https://leonlei1983.github.io/mini-arcad
 - 程式行為改了（新權限、新 SDK、內購）：政策要一起改、改生效日期、重新請使用者同意。
 
 ## 上傳新版到 Google Play（main 做，分身不碰）
-- `node tools/play-api.js status <套件名>` 看線上版本；`upload <套件名> <aab> <說明檔>` 是試跑；使用者同意那一版才加 `--go`，只會放到內部測試。正式版由使用者在 Play Console 推上去。
+- `node tools/play-api.js status <套件名>` 看線上版本；`upload <套件名> <aab> <說明檔>` 是試跑；使用者同意那一版才加 `--go`，只會放到內部測試。
+- 推到正式版（使用者 2026-12-26 同意由 main 執行）：使用者在手機試過、明講「發佈 vN」那一版，才跑 `promote <套件名> <versionCode>`（試跑）再加 `--go`，會直接送審、審查過就公開。先看 Play Console「發布總覽」有沒有別的未送審變更，可能會一起送出，有就先告訴使用者。隱私權網址與新 App 首次上架的問卷仍要在網頁做。
 - 服務帳號 `play-upload`（Cloud 專案 `leilab-play`），金鑰不讀不印。權限是一款一款給的：新 App 要先請使用者在 Play Console「使用者和權限」幫它加「查看應用程式資訊（唯讀）」與「將應用程式發布至測試群組」，否則回 403。
 

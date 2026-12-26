@@ -172,7 +172,7 @@
 - tools/parking-levels.js｜25｜叭叭停車場關卡檢查：每關的車數、要分幾波、一開始能直接開走幾台、亂點平均撞幾次｜randomBumps
 - tools/pin-levels.js｜52｜除錯用：看拔插銷救援的關卡（純 node、不開伺服器）｜png, draw
 - tools/play-ant-march.js｜59｜螞蟻大遠征瀏覽器實測：手機尺寸，用真的按住拖曳。第 1 關照最佳走法拖過去要贏三星；第 3 關一直不動（走右邊）要輸；
-- tools/play-api.js｜48｜Google Play 上傳工具（服務帳號 play-upload，金鑰在 ~/.android-keys/play-upload.json，內容不印、不進 …｜login
+- tools/play-api.js｜76｜Google Play 上傳工具（服務帳號 play-upload，金鑰在 ~/.android-keys/play-upload.json，內容不印、不進 …｜login, planPromote
 - tools/play-cat-guard.js｜76｜黑貓保衛戰瀏覽器實測：手機尺寸 390x844、觸控。用真的滑鼠拖曳畫出第 1 關解法，等過關，檢查存檔、主控台錯誤；再畫一關岩漿關截圖。｜drawSolution
 - tools/play-chalk-home.js｜60｜粉筆放學路瀏覽器實測：手機尺寸，用真的手指拖曳畫線。第 1 關一次過三星；第 4 關先畫直線相撞、再只重畫一條過關（兩星）；
 - tools/play-doodle-guard.js｜72｜塗鴉守衛隊瀏覽器實測：手機尺寸、用真的點擊。第 1 關點空位蓋鉛筆塔、按出兵、升級，加速打完要三星；
