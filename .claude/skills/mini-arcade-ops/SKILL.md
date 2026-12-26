@@ -31,6 +31,14 @@ description: Use when working in mini-arcade (小遊戲大廳) — adding a new 
 ## 部署
 GitHub Pages：main 分支根目錄 → https://leonlei1983.github.io/mini-arcade/ 。推送後約 1 分鐘更新，`gh api repos/leonlei1983/mini-arcade/pages -q .status` 看到 built 再用 curl 確認。repo 是公開的：推送前確認沒有金鑰、廣告素材（refs/ 已排除）。
 
+## 上架一款 App（從頭到公開）
+**先跑 `node tools/launch.js <資料夾>`**：它從檔案、網站、Google Play 現況算出做到哪、下一步是什麼、誰做；做完一步再跑一次。不要自己另列清單。不帶參數＝全部 App 的總表。
+- 範本抄 `games/app-alarm`（原生）：`run.sh release`（擋測試包、測試廣告編號、錯的簽章）、`tools/make-upload-key.sh`、`docs/store-listing.md`、`docs/privacy-policy.md`、`StoreShotsTest`＋`store/images.html`＋`tools/store-images.sh`（真畫面加標題）。遊戲抄 `game-white-cell`。
+- 早一點請使用者做、因為要等或只有他能做：上傳金鑰（終端機，要輸入密碼；不能用 `!`）、給 play-upload 權限；有內購還要商家帳戶（公開資料會顯示地址，**先講**再請他填）和 15% 服務費級別（帳號只做一次，已完成）。
+- 測試版和 Play 版簽章不同，使用者換版要移除舊的，資料會不見：App 上架前先有匯出／匯入，換版前提醒他存一份。
+- 開發者不要買自己的 App。
+- 每款都要有（候鳥鐘上架前才補，後來才發現）：第一次打開的介紹（看完才問權限）、備份與還原、測試用開關只在 debug。
+
 ## 上架 App 的網站與隱私權政策（分身也照這裡做）
 統一放 `https://apps.leilab.dev`（公開 repo `games/leilab-apps`）。通用原理與地雷看 `lei-tools:web-to-android` 的 `references/play-site.md`。
 1. **分身**在該款 repo 寫兩個檔：`docs/privacy-policy.md`（照 `game-white-cell` 那份的格式；內容依程式實際行為寫，不照抄別款）、`docs/site.json`（欄位看 `tools/app-site.js` 開頭）。`approved` 先不填，回報 main。分身不碰 `leilab-apps`、不推。

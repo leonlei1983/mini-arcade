@@ -37,6 +37,7 @@
 - `games/site/`（`leonlei1983.github.io`）是舊網址，AdMob 驗證過、Play Console 換好前不要動（`MINI-ARCADE-T-78`）。
 - 進度一律記 pm，一款一個 Task；套件名 `dev.leilab.<slug 去連字號>`，上架後不能改。
 
+- **新 session、context 清掉或隔一陣子回來，先跑 `node tools/launch.js`**（每款一行：版本、公開了沒、下一步），再 `pm inbox` 看使用者的決定；不靠記憶。暫停的原因寫在該款 `docs/launch.json` 的 `hold`，恢復就拿掉（使用者 2026-12-27：以後可能幾十到上百款）。
 - 每天至少看一次上架狀態（使用者 2026-12-24）：`node tools/play-status.js`（公開了沒）＋ Play Console 只看不按（審查、退件），結果記 pm。審查中不要按「移除變更」、不要送新變更。
 - 萬燈行暫停開發，等白血球公開（使用者 2026-12-24）。
 
