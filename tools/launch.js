@@ -57,6 +57,7 @@ async function table() {
   add(!!site.approved, '【使用者】同意隱私權政策', '給使用者看重點，同意後在 docs/site.json 填 approved');
   const policyLive = site.slug ? await online(`${SITE}/privacy/${site.slug}/`) : false; add(policyLive, '隱私權政策已公開', 'node tools/app-site.js build → 提交 → games.js push → check');
   const dirty = run('git', ['status', '--porcelain']).out; let live = '';
+  if (gradle && site.slug) add(run('git', ['grep', '-q', '--untracked', '-F', `apps.leilab.dev/privacy/${site.slug}`, '--', 'app/src/main', 'web']).ok, 'App 裡有隱私權政策連結', 'Google Play 規定商店和 App 裡都要有');
   if (gradle) {
     add(/UPLOAD_/.test(gradle) && /signingConfig/.test(gradle), '【使用者】上傳金鑰', '請使用者在終端機跑 tools/make-upload-key.sh（要輸入密碼，不能用 ! 執行）');
     const files = [path.join(dir, `.run/release/houniao-v${ver}.aab`), ...(fs.existsSync(path.join(dir, '.run/release')) ? fs.readdirSync(path.join(dir, '.run/release')).filter(n => n.endsWith(`v${ver}.aab`)).map(n => path.join(dir, '.run/release', n)) : []), path.join(dir, 'android/app/build/outputs/bundle/release/app-release.aab')].filter(f => fs.existsSync(f));
