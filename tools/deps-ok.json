@@ -6,6 +6,7 @@
   "androidx.compose.ui:ui-android|無障礙控制": "Google 官方元件：讓報讀軟體讀得到畫面，不是去控制別的 App",
   "androidx.compose.material3:material3-android|無障礙控制": "Google 官方元件：查報讀軟體有沒有開，提示停久一點",
   "androidx.core:core|無障礙控制": "Google 官方元件：查報讀軟體有沒有開",
+  "androidx.media3:1.11.2|太新": "Google 官方影音元件，指紋與官方倉庫一樣、沒有已知漏洞與新的危險能力；使用者 2026-12-27 15:11：「我不是說測試過就不用等嗎? 等這件事沒意義」",
   "com.google.android.material:material|無障礙控制": "Google 官方元件：查報讀軟體有沒有開，提示停久一點",
   "com.google.android.gms:play-services-basement|載入外面的程式": "Google 官方：DynamiteModule，從手機上的 Google Play 服務載入模組",
   "com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk|載入外面的程式": "Google 廣告套件本身，程式打亂過看不到細節；信任來源是 Google 官方倉庫與指紋",

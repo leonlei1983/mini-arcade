@@ -4,6 +4,7 @@
   1 已知漏洞與惡意套件：osv.dev（只送公開的套件名與版本）
   2 檔案跟官方倉庫公布的指紋一樣（Google Maven、Maven Central）
   3 發布未滿 7 天的先不用：被植入木馬的版本多半幾天內會被抓到
+    這條不是叫人乾等：其他幾項都過、又是官方來源，就跟使用者說一聲，把「套件群組:版本|太新」寫進 deps-ok.json 直接往下做
   4 拆開看有沒有危險能力（下載程式來執行、跑系統指令、簡訊、無障礙…），新出現的就擋
   5 版本要寫死：寫範圍的套件每次打包會自己換新版，沒人看過就進 App
 看過、確認沒事的寫在 tools/deps-ok.json（全部 App 共用）：{"漏洞編號或 套件|能力": "理由"}。只在記憶體裡讀檔，不解開、不執行。
@@ -168,7 +169,7 @@ def main():
         if os.environ.get('HOSTS'): print('   寫死的網址主機：' + '、'.join(sorted({h for q in f for h in inside[q][2]})))
         fail += bool(bad)
         with open(os.path.join(MEMO, a + '.json'), 'w', encoding='utf8') as w: json.dump({'at': time.time(), 'bad': bad}, w, ensure_ascii=False)
-    idle = [k for k in ok if k not in seen] if set(apps) == set(CONF) else []
+    idle = [k for k in ok if k not in seen and not k.endswith('|太新')] if set(apps) == set(CONF) else []
     if idle: print('❌ deps-ok.json 有用不到的，拿掉：' + '、'.join(idle))
     sys.exit(1 if fail or idle else 0)
 
