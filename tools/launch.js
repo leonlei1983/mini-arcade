@@ -3,7 +3,7 @@
 // node tools/launch.js <app-alarm|game-white-cell…>            不改任何東西；還有缺就 exit 1
 // node tools/launch.js <資料夾> --offline                     不連網，只查檔案
 // node tools/launch.js <資料夾> build                         打包正式版：先查環境、開源套件、有沒有沒提交的檔、這一版是不是已經在 Play，全過才打包。打包一律走這裡
-// 網頁後台才做得到、程式查不到的步驟（問卷、商品），做完在該款 docs/launch.json 記日期：{"forms":"2026-12-27","product":"…"}；沒有內購寫 "product":"none"；先停著的寫 "hold":"原因"
+// 網頁後台才做得到、程式查不到的步驟（問卷、商品），做完在該款 docs/launch.json 記日期：{"forms":"2026-12-27","product":"…"}；沒有內購寫 "product":"none"；先停著的寫 "hold":"原因"；"title"＝顯示的名字、"task"＝pm 編號
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const SITE = 'https://apps.leilab.dev';
 const read = p => fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
@@ -57,7 +57,7 @@ async function table() {
   const policy = fs.existsSync(path.join(dir, 'docs/privacy-policy.md')); add(policy, '隱私權政策寫好', '照程式實際行為寫 docs/privacy-policy.md');
   add(!!site.approved, '【使用者】同意隱私權政策', '給使用者看重點，同意後在 docs/site.json 填 approved');
   const policyLive = site.slug ? await online(`${SITE}/privacy/${site.slug}/`) : false; add(policyLive, '隱私權政策已公開', 'node tools/app-site.js build → 提交 → games.js push → check');
-  const dirty = run('git', ['status', '--porcelain']).out; let live = '';
+  const dirty = run('git', ['status', '--porcelain']).out; let live = '', shop = null, sent = false, tested = false;
   if (gradle && site.slug) add(run('git', ['grep', '-q', '--untracked', '-F', `apps.leilab.dev/privacy/${site.slug}`, '--', 'app/src/main', 'web']).ok, 'App 裡有隱私權政策連結', 'Google Play 規定商店和 App 裡都要有');
   if (gradle) {
     // 打包環境：這台有沒有 JDK、SDK；打包腳本要自己設好，不靠人記得（2026-12-27 白血球漏過）
@@ -93,7 +93,7 @@ async function table() {
     add(r.ok, '上傳工具有權限', r.ok ? '' : `【使用者】Play Console「使用者和權限」幫 play-upload 加這款 App。${r.out.split('\n').pop().slice(0, 100)}`);
     const inside = codes('internal'), prod = codes('production');
     // 線上現況跟下一版的準備分開：這一版已經送去正式版，打包那幾步就是下一版的事
-    const shop = await require('./play-status.js').shown(pkg).catch(() => '?'), sent = prod.some(c => c >= Number(code));
+    shop = await require('./play-status.js').shown(pkg).catch(() => '?'); sent = prod.some(c => c >= Number(code)); tested = inside.some(c => c >= Number(code));
     live = shop ? `線上 ${shop}` : prod.length ? '還沒公開' : inside.length ? `內測 ${Math.max(...inside)}` : '';
     if (sent) for (const s of steps) if (s[0] === false && /^(正式版檔案|壓縮混淆|開源套件安全)/.test(s[1])) { s[0] = null; s[2] = '這一版已經送出，下一版打包時會再查'; }
     add(inside.concat(prod).some(c => c >= Number(code)), '這一版放到內部測試', '使用者同意這一版後 play-api.js upload … --go（第一次可能要在網頁手動上傳）');
@@ -105,7 +105,12 @@ async function table() {
   }
   if (flag === '--json') {
     const n = steps.find(s => s[0] === false), rank = notes.hold ? 2 : n ? 1 : 3;
-    return process.stdout.write(JSON.stringify({ rank, name, ver: ver && `${ver}（${code}）`, live, dirty: dirty ? dirty.split('\n').length : 0, next: notes.hold ? `先停著：${notes.hold}` : n ? (/^商店上是這一版/.test(n[1]) ? '審查中，等 Google' : `下一步：${n[1]}`) : '這一版已公開，沒有待辦' }), () => process.exit(0)); // 沒讀完的網頁連線會讓程式多等 20 秒
+    // 給 hub「產品」頁：階段看線上實況；等誰＝使用者／agent／外部
+    const review = !!n && /^商店上是這一版/.test(n[1]) && sent, stage = notes.hold ? '先停著' : review ? '審查中' : shop ? '已上線' : tested ? '測試' : '準備中';
+    const who = notes.hold ? (/^等使用者|會說/.test(notes.hold) ? '使用者' : '外部') : !n ? '' : review ? '外部' : /^【使用者】/.test(n[1]) ? '使用者' : 'agent';
+    const links = { ...(shop ? { 商店: `https://play.google.com/store/apps/details?id=${pkg}` } : {}), ...(site.slug ? { 隱私權政策: `${SITE}/privacy/${site.slug}/` } : {}) };
+    const more = { title: notes.title || (site.title || name).split('：')[0], stage, who, online: shop, local: ver || null, task: notes.task || null, links, checked: new Date().toISOString() };
+    return process.stdout.write(JSON.stringify({ ...more, rank, name, ver: ver && `${ver}（${code}）`, live, dirty: dirty ? dirty.split('\n').length : 0, next: notes.hold ? `先停著：${notes.hold}` : n ? (/^商店上是這一版/.test(n[1]) ? '審查中，等 Google' : `下一步：${n[1]}`) : '這一版已公開，沒有待辦' }), () => process.exit(0)); // 沒讀完的網頁連線會讓程式多等 20 秒
   }
   for (const [ok, what, how] of steps) console.log(`${ok ? '✅' : ok === null ? '－' : '❌'} ${what}${ok || !how ? '' : `\n     → ${how}`}`);
   const next = steps.find(s => s[0] === false); console.log(next ? `\n下一步：${next[1]}` : '\n都完成了'); process.exit(next ? 1 : 0);
