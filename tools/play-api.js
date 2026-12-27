@@ -52,6 +52,7 @@ const main = async () => {
     const r = await fetch(HOST + url, { method, headers: { authorization: `Bearer ${token}`, ...(body ? { 'content-type': type } : {}) }, body, signal: AbortSignal.timeout(ms) });
     const t = await r.text(); let j = {}; try { j = t ? JSON.parse(t) : {}; } catch (_) { }
     if (/status draft may be created on draft app/.test(t)) die(cmd === 'upload' ? '這款還是草稿，Google 只收草稿版本' : '這款還沒公開過，Google 不讓 API 推第一個正式版：到 Play Console「正式版 → 建立新版本 → 從檔案庫新增」，存好後在「發布總覽」送審');
+    if (r.status === 403 && cmd === 'listing' && method !== 'GET') die('Play 回 403：play-upload 沒有改商店頁的權限，沒有改到任何東西。【使用者】Play Console「使用者和權限」→ play-upload →「應用程式權限」→ 點這款 App → 勾「商店發布」底下的「管理商店發布情況」→ 套用 → 儲存變更');
     if (!r.ok) die(`Play 回 ${r.status}：${(j.error && j.error.message) || t.slice(0, 200)}`);
     return j;
   };
