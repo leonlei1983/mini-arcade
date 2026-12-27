@@ -82,6 +82,10 @@ async function table() {
   } else add(false, '包成 App', '還沒有 Android 專案');
   if (build) {
     const lack = steps.filter(([ok, what]) => !ok && /^(打包環境|開源套件安全|上傳金鑰)/.test(what)).map(([, what, how]) => `${what}：${how}`);
+    if (fs.existsSync(path.join(dir, 'tools/store-images.sh'))) {   // 使用者 2026-12-27：「舊畫面能換就盡量換」→ 打包前用現在的畫面重做商店圖，有變就先停
+      const r = run('bash', ['tools/store-images.sh']), old = run('git', ['status', '--porcelain', '--', 'store/out']).out.trim();
+      if (!r.ok) lack.push('商店圖做不出來：' + r.out.slice(-150)); else if (old) lack.push(`商店圖還是舊畫面，已經重做（${[...old.matchAll(/([\w-]+\.png)/g)].map(m => m[1]).join('、')}）：看過再提交，使用者同意後換到商店頁`);
+    }
     if (!gradle) lack.push('還沒有 Android 專案'); if (dirty) lack.push('還有沒提交的檔');
     const now = pkg ? run('node', [path.join(__dirname, 'play-api.js'), 'status', pkg]) : { ok: false, out: '' }, used = [...now.out.matchAll(/versionCode ([\d、]+)/g)].flatMap(m => m[1].split('、').map(Number));
     if (!now.ok && !/Package not found/.test(now.out)) lack.push('查不到 Google Play 上的版本：' + now.out.split('\n').pop().slice(0, 100)); else if (used.some(c => c >= Number(code))) lack.push(`versionCode ${code} 已經傳過（Play 最新 ${Math.max(...used)}），要先改版號`);
