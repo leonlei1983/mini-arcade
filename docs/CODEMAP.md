@@ -3,7 +3,7 @@
 由 `codemap`（lei-tools skill）產生，勿手改；commit 時 pre-commit 自動重產（手動：`codemap.py <repo>`）。
 索引只說「哪個檔管什麼」，改之前仍要讀該檔。格式：`repo 內路徑｜行數｜檔頭說明｜頂層名稱`（依目錄分節；grep 一行即可複製路徑）。
 
-## 程式檔（134 檔）
+## 程式檔（135 檔）
 
 ### （根目錄）
 
@@ -188,6 +188,7 @@
 - tools/play-three-doors.js｜61｜古宅三扇門瀏覽器實測：手機尺寸開遊戲，真的點門：第 1 關選對、第 1 關選錯（火）、第 7 關連過兩道門、第 9 關熄燈門牌、第 10 關限時到、每種門後的…
 - tools/play-toy-cannon.js｜54｜玩具砲台大進擊瀏覽器實測：手機尺寸，真的用指標按住拖曳（追最划算的門）打第 1、第 8 關，鬆手停火、紅兵攻到砲台會輸、存檔、fps
 - tools/play-white-cell.js｜71｜白血球出動：瀏覽器實測（手機尺寸）。截圖：標題、開局、升級卡、後期混戰、王戰、結算；檢查主控台錯誤
+- tools/product-status.js｜32｜把每款 App 的現況寫給 hub「產品」頁：node tools/product-status.js [--check] （--check 只檢查格式不寫入）｜product
 - tools/route-levels.js｜49｜粉筆放學路關卡檢查：每關的 sol 能不能過、全部畫直線會怎樣（應該要失敗）｜runSubset, candidates, solve
 - tools/serve-games.py｜69｜上架前遊戲的試玩伺服器：只聽 127.0.0.1，手機經 Tailscale 連。｜games, Handler, title, Server
 - tools/serve-games.sh｜15｜上架前遊戲試玩網址。用法：tools/serve-games.sh start | stop | status
