@@ -37,6 +37,7 @@
 - `games/site/`（`leonlei1983.github.io`）是舊網址，AdMob 驗證過、Play Console 換好前不要動（`MINI-ARCADE-T-78`）。
 - 進度一律記 pm，一款一個 Task；套件名 `dev.leilab.<slug 去連字號>`，上架後不能改。
 
+- **打包、上架只記一件事：跑 `node tools/launch.js <資料夾>`**（使用者 2026-12-27：「所以流程才需要有一個固定工具, 這樣你記憶只要記得一件事, 打包上架要跑流程工具」）。打包用 `… build`；不要直接叫各款的打包腳本。新發現要注意的事，加成它的一個檢查步驟，不要只寫成規則。
 - **新 session、context 清掉或隔一陣子回來，先跑 `node tools/launch.js`**（每款一行：版本、公開了沒、下一步），再 `pm inbox` 看使用者的決定；不靠記憶。暫停的原因寫在該款 `docs/launch.json` 的 `hold`，恢復就拿掉（使用者 2026-12-27：以後可能幾十到上百款）。
 - 每天至少看一次上架狀態（使用者 2026-12-24）：`node tools/play-status.js`（公開了沒）＋ Play Console 只看不按（審查、退件），結果記 pm。審查中不要按「移除變更」、不要送新變更。
 - App 第一次公開的當天，直接到 AdMob 連商店並按「檢查更新」，不用再問（使用者 2026-12-27 08:41「可以」）；只限自己的新 App，舊 App 不動。做法在 `lei-tools:web-to-android` 的 play-console §6。

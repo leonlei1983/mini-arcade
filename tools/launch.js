@@ -2,6 +2,7 @@
 // node tools/launch.js                                       總表：每款一行（本機版、Google Play 版、下一步），要處理的排前面；查不到才 exit 1
 // node tools/launch.js <app-alarm|game-white-cell…>            不改任何東西；還有缺就 exit 1
 // node tools/launch.js <資料夾> --offline                     不連網，只查檔案
+// node tools/launch.js <資料夾> build                         打包正式版：先查環境、開源套件、有沒有沒提交的檔、這一版是不是已經在 Play，全過才打包。打包一律走這裡
 // 網頁後台才做得到、程式查不到的步驟（問卷、商品），做完在該款 docs/launch.json 記日期：{"forms":"2026-12-27","product":"…"}；沒有內購寫 "product":"none"；先停著的寫 "hold":"原因"
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const SITE = 'https://apps.leilab.dev';
@@ -42,8 +43,8 @@ async function table() {
 
 (async () => {
   if (process.argv.length === 2) return table();
-  const [name, flag] = process.argv.slice(2), offline = flag === '--offline', dir = path.join(__dirname, '../games', name || '');
-  if (!/^(app|game)-[a-z0-9-]+$/.test(name || '') || !fs.existsSync(dir) || (flag && !offline && flag !== '--json')) { console.error('用法：node tools/launch.js <games 底下的資料夾> [--offline|--json]，不帶參數看總表'); process.exit(1); }
+  const [name, flag] = process.argv.slice(2), offline = flag === '--offline', build = flag === 'build', dir = path.join(__dirname, '../games', name || '');
+  if (!/^(app|game)-[a-z0-9-]+$/.test(name || '') || !fs.existsSync(dir) || (flag && !offline && !build && flag !== '--json')) { console.error('用法：node tools/launch.js <games 底下的資料夾> [build|--offline|--json]，不帶參數看總表'); process.exit(1); }
   const run = (c, a) => { const r = spawnSync(c, a, { cwd: dir, encoding: 'utf8' }); return { ok: r.status === 0, out: `${r.stdout || ''}${r.stderr || ''}`.trim() }; };
   const online = async u => { if (offline) return null; try { return (await fetch(u, { signal: AbortSignal.timeout(20000) })).status === 200; } catch (_) { return false; } };
   const steps = [], add = (ok, what, how = '') => steps.push([ok, what, how]);
@@ -68,15 +69,25 @@ async function table() {
     const files = [path.join(dir, `.run/release/houniao-v${ver}.aab`), ...(fs.existsSync(path.join(dir, '.run/release')) ? fs.readdirSync(path.join(dir, '.run/release')).filter(n => n.endsWith(`v${ver}.aab`)).map(n => path.join(dir, '.run/release', n)) : []), path.join(dir, 'android/app/build/outputs/bundle/release/app-release.aab')].filter(f => fs.existsSync(f));
     const src = run('git', ['-c', 'core.quotepath=off', 'ls-files', '--', 'app/src/main', 'app/src/store', 'app/build.gradle.kts', 'core/src/main', 'web', 'android/app/build.gradle']).out.split('\n').filter(f => f && fs.existsSync(path.join(dir, f)));
     const last = Math.max(0, ...src.map(f => fs.statSync(path.join(dir, f)).mtimeMs / 1000));
-    add(files.length > 0 && !dirty && fs.statSync(files[0]).mtimeMs / 1000 >= last, `正式版檔案 ${ver || '？'}（${code || '？'}）`, !files.length ? '還沒打包：./run.sh release（App）或 tools/build-app.js --release（遊戲）' : dirty ? '還有沒提交的檔' : '打包後又改過程式，重新打包');
+    add(files.length > 0 && !dirty && fs.statSync(files[0]).mtimeMs / 1000 >= last, `正式版檔案 ${ver || '？'}（${code || '？'}）`, !files.length ? `還沒打包：node tools/launch.js ${name} build` : dirty ? '還有沒提交的檔' : `打包後又改過程式：改版號再 node tools/launch.js ${name} build`);
     bad = files.length ? require('./bundle-check.js').check(files[0]) : ['打包後才看得到']; add(!bad.length, '壓縮混淆', bad.join('；')); // 每款的標準，上傳時也會擋
     // 開源套件：單款現掃；總表和離線看上次的紀錄（同時跑太多 Gradle 會卡），套件設定改過或超過 7 天要重掃
     const memo = path.join(__dirname, '../.run/deps', `${name}.json`), depsCmd = `python3 -I tools/deps-check.py ${name}`; let scan = '';
-    if (!flag) { const r = run('python3', ['-I', path.join(__dirname, 'deps-check.py'), name]); if (!r.ok && !fs.existsSync(memo)) scan = r.out.slice(-200); }
+    if (!flag || build) { const r = run('python3', ['-I', path.join(__dirname, 'deps-check.py'), name]); if (!r.ok && !fs.existsSync(memo)) scan = r.out.slice(-200); }
     const last2 = JSON.parse(read(memo) || 'null'), sets = ['app/build.gradle.kts', 'core/build.gradle.kts', 'package-lock.json', 'android/app/build.gradle', 'android/gradle.properties'].map(f => path.join(dir, f)).filter(f => fs.existsSync(f));
     const why = !last2 ? scan || `還沒掃過：${depsCmd}` : Date.now() / 1000 - last2.at > 7 * 86400 || sets.some(f => fs.statSync(f).mtimeMs / 1000 > last2.at) ? `要重掃：${depsCmd}` : last2.bad.join('\n       ');
     add(!why, '開源套件安全（木馬、漏洞、指紋、版本寫死）', why); // 上傳時也會擋
   } else add(false, '包成 App', '還沒有 Android 專案');
+  if (build) {
+    const lack = steps.filter(([ok, what]) => !ok && /^(打包環境|開源套件安全|【使用者】上傳金鑰)/.test(what)).map(([, what, how]) => `${what}：${how}`);
+    if (!gradle) lack.push('還沒有 Android 專案'); if (dirty) lack.push('還有沒提交的檔');
+    const now = pkg ? run('node', [path.join(__dirname, 'play-api.js'), 'status', pkg]) : { ok: false, out: '' }, used = [...now.out.matchAll(/versionCode ([\d、]+)/g)].flatMap(m => m[1].split('、').map(Number));
+    if (!now.ok && !/Package not found/.test(now.out)) lack.push('查不到 Google Play 上的版本：' + now.out.split('\n').pop().slice(0, 100)); else if (used.some(c => c >= Number(code))) lack.push(`versionCode ${code} 已經傳過（Play 最新 ${Math.max(...used)}），要先改版號`);
+    const cmd = fs.existsSync(path.join(dir, 'tools/build-app.js')) ? ['node', ['tools/build-app.js', '--release']] : /^\s*release\)/m.test(read(path.join(dir, 'run.sh'))) ? ['./run.sh', ['release']] : null;
+    if (!cmd) lack.push('這款還沒有打包正式版的腳本（抄 app-alarm 的 run.sh release）');
+    if (lack.length) { console.log('❌ 還不能打包：\n  ' + lack.join('\n  ')); process.exit(1); }
+    process.exit(spawnSync(cmd[0], cmd[1], { cwd: dir, stdio: 'inherit' }).status === 0 ? 0 : 1);
+  }
   if (pkg && !offline) {
     const r = run('node', [path.join(__dirname, 'play-api.js'), 'status', pkg]), codes = t => [...r.out.matchAll(new RegExp(`${t}：.*versionCode ([\\d、]+)`, 'g'))].flatMap(m => m[1].split('、').map(Number));
     add(r.ok, '上傳工具有權限', r.ok ? '' : `【使用者】Play Console「使用者和權限」幫 play-upload 加這款 App。${r.out.split('\n').pop().slice(0, 100)}`);
