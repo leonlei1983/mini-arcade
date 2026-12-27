@@ -76,7 +76,7 @@ async function table() {
     add(!!notes.forms, '後台問卷（資料安全、廣告、分級、目標年齡、權限聲明、隱私權網址）', '我填，送出前把每題答案給使用者確認');
     add(prod.some(c => c >= Number(code)), '【使用者】說「發佈」後推到正式版', 'play-api.js promote … --go');
     add(await online(`https://play.google.com/store/apps/details?id=${pkg}&hl=zh-TW`), 'Google Play 公開看得到', '等 Google 審查；每天跑 play-status.js');
-    add(!!site.published, '開發人員網站首頁列出來', '公開後 site.json 的 published 改 true 再 build；AdMob 連結商店網址');
+    add(!!site.published, '開發人員網站首頁列出來', '公開後 site.json 的 published 改 true 再 build；當天到 AdMob 連結商店網址並按檢查更新（使用者已同意，不用再問）');
   }
   if (flag === '--json') {
     const n = steps.find(s => s[0] === false), rank = notes.hold ? 2 : n ? 1 : 3;
