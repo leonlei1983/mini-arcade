@@ -42,9 +42,9 @@ function planPromote(tracks, code) {
 // 套件名 → games/ 底下的資料夾
 const folder = pkg => { const root = path.join(__dirname, '../games'); return fs.readdirSync(root).find(n => ['app/build.gradle.kts', 'android/app/build.gradle'].some(f => { const p = path.join(root, n, f); return fs.existsSync(p) && fs.readFileSync(p, 'utf8').includes(`"${pkg}"`); })); };
 
-// Google 規定：一個版本都沒上傳過的新 App，API 不能改（送出時回 403），也讀不到後台存的草稿（2026-12-27 檔案櫃）
+// Google 規定：一個版本都沒上傳過的新 App，API 不能改（送出時回 403），也讀不到只存成草稿的商店頁；按「儲存」後讀得到（2026-12-27 檔案櫃）
 const uploaded = tracks => (tracks || []).some(t => (t.releases || []).some(r => (r.versionCodes || []).length));
-const FIRST = '這款還沒上傳過任何版本，Google 只准在網頁上改，API 也讀不到後台的草稿：用瀏覽器放商店頁，並在網頁上傳第一版；之後就能用這支工具';
+const FIRST = '這款還沒上傳過任何版本，Google 只准在網頁上改：用瀏覽器放商店頁，按到最後的「儲存」（只存草稿的話這支工具讀不到），再跑一次核對；第一版也在網頁上傳';
 
 const main = async () => {
   const [cmd, pkg, ...more] = process.argv.slice(2), go = more.includes('--go'), args = more.filter(x => x !== '--go'), [aab, notes] = args;
