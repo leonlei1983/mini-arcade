@@ -65,7 +65,7 @@ async function table() {
     const lack = [['JDK 21', 'Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/jarsigner'], ['Android build-tools 36', 'Library/Android/sdk/build-tools/36.0.0/aapt2']].filter(([, f]) => !fs.existsSync(path.join(home, f))).map(([n]) => `這台沒有 ${n}`);
     if (!/temurin-21\.jdk/.test(script) || !/Library\/Android\/sdk/.test(script)) lack.push('打包腳本沒有自己設 JAVA_HOME、ANDROID_HOME');
     add(!lack.length, '打包環境', lack.join('；'));
-    add(/UPLOAD_/.test(gradle) && /signingConfig/.test(gradle), '【使用者】上傳金鑰', '請使用者在終端機跑 tools/make-upload-key.sh（要輸入密碼，不能用 ! 執行）');
+    add(/UPLOAD_/.test(gradle) && /signingConfig/.test(gradle), '【使用者】上傳金鑰', '新 App 共用一把（LEILAB_UPLOAD_*）：請使用者在終端機跑 mini-arcade/tools/make-upload-key.sh，整台電腦只做一次（要輸入密碼，不能用 ! 執行）');
     const files = [path.join(dir, `.run/release/houniao-v${ver}.aab`), ...(fs.existsSync(path.join(dir, '.run/release')) ? fs.readdirSync(path.join(dir, '.run/release')).filter(n => n.endsWith(`v${ver}.aab`)).map(n => path.join(dir, '.run/release', n)) : []), path.join(dir, 'android/app/build/outputs/bundle/release/app-release.aab')].filter(f => fs.existsSync(f));
     const src = run('git', ['-c', 'core.quotepath=off', 'ls-files', '--', 'app/src/main', 'app/src/store', 'app/build.gradle.kts', 'core/src/main', 'web', 'android/app/build.gradle']).out.split('\n').filter(f => f && fs.existsSync(path.join(dir, f)));
     const last = Math.max(0, ...src.map(f => fs.statSync(path.join(dir, f)).mtimeMs / 1000));
