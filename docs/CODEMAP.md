@@ -170,7 +170,7 @@
 - tools/deps-check.py｜176｜開源套件安全檢查：python3 -I tools/deps-check.py [app-files|app-alarm|…]，不帶參數＝全部 App。不合就…｜http, gradle, npm, osv, about, remote +3
 - tools/doodle-levels.js｜13｜塗鴉守衛隊平衡檢查：每關跑三種機器人，印出剩幾條命、花多久
 - tools/games.js｜52｜上架遊戲總覽：games/ 底下每個 game-*、app-* repo 的狀態。
-- tools/launch.js｜109｜上架走到哪、下一步誰做：每次都從檔案、線上網站、Google Play 現況算出來，不靠記憶｜listing, images, table
+- tools/launch.js｜112｜上架走到哪、下一步誰做：每次都從檔案、線上網站、Google Play 現況算出來，不靠記憶｜listing, images, table
 - tools/make-bgm.sh｜37｜把素材工廠交來的一首 FLAC 做成遊戲 BGM：交付登記（aimm deliver，帶 usage 標記）→ 照節拍切循環段 → 壓到 -28 LUFS 轉…
 - tools/parking-levels.js｜25｜叭叭停車場關卡檢查：每關的車數、要分幾波、一開始能直接開走幾台、亂點平均撞幾次｜randomBumps
 - tools/pin-levels.js｜52｜除錯用：看拔插銷救援的關卡（純 node、不開伺服器）｜png, draw
@@ -184,7 +184,7 @@
 - tools/play-paper-tower.js｜67｜紙塔大胃王瀏覽器實測：手機尺寸開遊戲，真的用指標拖主角玩第 1 關、第 4 關照最佳順序三星、拖到大敵人會輸、存檔、fps
 - tools/play-pin-rescue.js｜47｜拔插銷救援瀏覽器實測：手機尺寸開遊戲、真的點插銷玩第 1 關到過關、看第 3 關水碰岩漿、失敗畫面、存檔。
 - tools/play-runner.js｜71｜公路小隊瀏覽器實測：手機尺寸 390x844、觸控，自動玩完第 1 關，檢查角色圖、存檔、主控台錯誤。
-- tools/play-status.js｜15｜上架狀態：node tools/play-status.js 看 games/ 每款的 Google Play 公開頁開了沒（套件名讀各款的 capacito…
+- tools/play-status.js｜18｜商店上實際看得到哪一版：node tools/play-status.js 看 games/ 每個 App 的 Google Play 公開頁（套件名讀各款的…
 - tools/play-three-doors.js｜61｜古宅三扇門瀏覽器實測：手機尺寸開遊戲，真的點門：第 1 關選對、第 1 關選錯（火）、第 7 關連過兩道門、第 9 關熄燈門牌、第 10 關限時到、每種門後的…
 - tools/play-toy-cannon.js｜54｜玩具砲台大進擊瀏覽器實測：手機尺寸，真的用指標按住拖曳（追最划算的門）打第 1、第 8 關，鬆手停火、紅兵攻到砲台會輸、存檔、fps
 - tools/play-white-cell.js｜71｜白血球出動：瀏覽器實測（手機尺寸）。截圖：標題、開局、升級卡、後期混戰、王戰、結算；檢查主控台錯誤

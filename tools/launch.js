@@ -36,7 +36,7 @@ async function table() {
   const one = n => new Promise(done => { let out = ''; const c = require('child_process').spawn('node', [__filename, n, '--json']); c.stdout.on('data', d => out += d); c.on('close', () => { let r; try { r = JSON.parse(out); } catch (_) { r = { rank: 0, name: n, next: '⚠ 這款查不到，單獨跑一次看原因', failed: true }; } rows.push(r); done(); }); });
   await Promise.all(Array.from({ length: 6 }, async () => { while (todo.length) await one(todo.shift()); }));
   rows.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
-  for (const r of rows) console.log(`${['⚠', '▶', '⏸', '✅'][r.rank]} ${r.name}｜本機 ${r.ver || '－'}｜Play ${r.live || '－'}${r.dirty ? `｜${r.dirty} 檔沒提交` : ''}｜${r.next}`);
+  for (const r of rows) console.log(`${['⚠', '▶', '⏸', '✅'][r.rank]} ${r.name}｜本機 ${r.ver || '－'}｜${r.live || '還沒上架'}${r.dirty ? `｜${r.dirty} 檔沒提交` : ''}｜${r.next}`);
   console.log(`共 ${rows.length} 款：要處理 ${rows.filter(r => r.rank < 2).length}、先停著 ${rows.filter(r => r.rank === 2).length}、已公開沒事 ${rows.filter(r => r.rank === 3).length}`);
   process.exit(rows.some(r => r.failed) ? 1 : 0);
 }
@@ -92,17 +92,20 @@ async function table() {
     const r = run('node', [path.join(__dirname, 'play-api.js'), 'status', pkg]), codes = t => [...r.out.matchAll(new RegExp(`${t}：.*versionCode ([\\d、]+)`, 'g'))].flatMap(m => m[1].split('、').map(Number));
     add(r.ok, '上傳工具有權限', r.ok ? '' : `【使用者】Play Console「使用者和權限」幫 play-upload 加這款 App。${r.out.split('\n').pop().slice(0, 100)}`);
     const inside = codes('internal'), prod = codes('production');
-    live = prod.length ? `正式 ${Math.max(...prod)}` : inside.length ? `內測 ${Math.max(...inside)}` : '';
+    // 線上現況跟下一版的準備分開：這一版已經送去正式版，打包那幾步就是下一版的事
+    const shop = await require('./play-status.js').shown(pkg).catch(() => '?'), sent = prod.some(c => c >= Number(code));
+    live = shop ? `線上 ${shop}` : prod.length ? '還沒公開' : inside.length ? `內測 ${Math.max(...inside)}` : '';
+    if (sent) for (const s of steps) if (s[0] === false && /^(正式版檔案|壓縮混淆|開源套件安全)/.test(s[1])) { s[0] = null; s[2] = '這一版已經送出，下一版打包時會再查'; }
     add(inside.concat(prod).some(c => c >= Number(code)), '這一版放到內部測試', '使用者同意這一版後 play-api.js upload … --go（第一次可能要在網頁手動上傳）');
     add(!!notes.product, '內購商品', '要先有一版上傳過才能建；沒有內購在 docs/launch.json 寫 "product":"none"');
     add(!!notes.forms, '後台問卷（資料安全、廣告、分級、目標年齡、權限聲明、隱私權網址）', '我填，送出前把每題答案給使用者確認');
     add(prod.some(c => c >= Number(code)), '【使用者】說「發佈」後推到正式版', 'play-api.js promote … --go');
-    add(await online(`https://play.google.com/store/apps/details?id=${pkg}&hl=zh-TW`), 'Google Play 公開看得到', '等 Google 審查；每天跑 play-status.js');
+    add(shop === ver, `商店上是這一版（${ver}）`, sent ? `已送出，等 Google 審查；商店上現在是 ${shop || '還沒公開'}` : '推到正式版之後');
     add(!!site.published, '開發人員網站首頁列出來', '公開後 site.json 的 published 改 true 再 build；當天到 AdMob 連結商店網址並按檢查更新（使用者已同意，不用再問）');
   }
   if (flag === '--json') {
     const n = steps.find(s => s[0] === false), rank = notes.hold ? 2 : n ? 1 : 3;
-    return process.stdout.write(JSON.stringify({ rank, name, ver: ver && `${ver}（${code}）`, live, dirty: dirty ? dirty.split('\n').length : 0, next: notes.hold ? `先停著：${notes.hold}` : n ? `下一步：${n[1]}` : '已公開，沒有待辦' }), () => process.exit(0)); // 沒讀完的網頁連線會讓程式多等 20 秒
+    return process.stdout.write(JSON.stringify({ rank, name, ver: ver && `${ver}（${code}）`, live, dirty: dirty ? dirty.split('\n').length : 0, next: notes.hold ? `先停著：${notes.hold}` : n ? (/^商店上是這一版/.test(n[1]) ? '審查中，等 Google' : `下一步：${n[1]}`) : '這一版已公開，沒有待辦' }), () => process.exit(0)); // 沒讀完的網頁連線會讓程式多等 20 秒
   }
   for (const [ok, what, how] of steps) console.log(`${ok ? '✅' : ok === null ? '－' : '❌'} ${what}${ok || !how ? '' : `\n     → ${how}`}`);
   const next = steps.find(s => s[0] === false); console.log(next ? `\n下一步：${next[1]}` : '\n都完成了'); process.exit(next ? 1 : 0);

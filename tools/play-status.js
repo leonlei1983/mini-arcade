@@ -1,15 +1,18 @@
-// 上架狀態：node tools/play-status.js　看 games/ 每款的 Google Play 公開頁開了沒（套件名讀各款的 capacitor.config.json）
-// 只看得到「公開了沒」；審查中或退件要到 Play Console 看。查詢本身失敗才 exit 1
+// 商店上實際看得到哪一版：node tools/play-status.js　看 games/ 每個 App 的 Google Play 公開頁（套件名讀各款的 build.gradle）
+// 只看得到「公開的是哪一版」；審查中或退件要到 Play Console 看。查詢本身失敗才 exit 1
 const fs = require('fs'), path = require('path');
-const root = path.join(__dirname, '../games'), url = id => `https://play.google.com/store/apps/details?id=${id}&hl=zh-TW`;
-const get = async id => (await fetch(url(id), { signal: AbortSignal.timeout(20000) })).status;
-(async () => {
-  if (await get('com.google.android.youtube') !== 200) throw new Error('連對照用的公開 App 都查不到，這次結果不能信');
-  for (const n of fs.readdirSync(root).filter(n => n.startsWith('game-')).sort()) {
-    const f = path.join(root, n, 'capacitor.config.json');
-    if (!fs.existsSync(f)) { console.log(`－ ${n}：還沒包成 App`); continue; }
-    const id = JSON.parse(fs.readFileSync(f, 'utf8')).appId, s = await get(id);
-    if (s !== 200 && s !== 404) throw new Error(`${n}：商店回 ${s}`);
-    console.log(s === 200 ? `✅ ${n}：已公開 ${url(id)}` : `⏳ ${n}：還沒公開`);
-  }
-})().catch(e => { console.error('❌ 查不到：' + e.message); process.exit(1); });
+const url = id => `https://play.google.com/store/apps/details?id=${id}&hl=zh-TW&gl=TW`;
+// 公開頁上的版本：沒公開是 null，公開了但讀不出版號是 '?'
+const versionIn = html => (html.match(/\[\[\["(\d+(?:\.\d+)+)"\]\]/) || [])[1] || '?';
+const shown = async id => { const r = await fetch(url(id), { signal: AbortSignal.timeout(20000) }); if (r.status === 404) return null; if (r.status !== 200) throw new Error(`${id}：商店回 ${r.status}`); return versionIn(await r.text()); };
+module.exports = { shown, versionIn, url };
+if (require.main === module) (async () => {
+  const root = path.join(__dirname, '../games');
+  if (await shown('com.google.android.youtube') === null) throw new Error('連對照用的公開 App 都查不到，這次結果不能信');
+  await Promise.all(fs.readdirSync(root).filter(n => /^(app|game)-/.test(n)).sort().map(async n => {
+    const g = ['app/build.gradle.kts', 'android/app/build.gradle'].map(f => path.join(root, n, f)).find(f => fs.existsSync(f)), t = g ? fs.readFileSync(g, 'utf8') : '';
+    const id = (t.match(/applicationId\s*=?\s*"([^"]+)"/) || [])[1], ver = (t.match(/versionName\s*=?\s*"([^"]+)"/) || [])[1];
+    if (!id) return console.log(`－ ${n}：還沒包成 App`);
+    const v = await shown(id); console.log(v === null ? `⏳ ${n}：還沒公開` : v === ver ? `✅ ${n}：${v} 已公開` : `🔄 ${n}：商店上是 ${v}，本機是 ${ver}`);
+  }));
+})().then(() => process.exit(0), e => { console.error('❌ 查不到：' + e.message); process.exit(1); });
