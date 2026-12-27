@@ -59,6 +59,11 @@ async function table() {
   const dirty = run('git', ['status', '--porcelain']).out; let live = '';
   if (gradle && site.slug) add(run('git', ['grep', '-q', '--untracked', '-F', `apps.leilab.dev/privacy/${site.slug}`, '--', 'app/src/main', 'web']).ok, 'App 裡有隱私權政策連結', 'Google Play 規定商店和 App 裡都要有');
   if (gradle) {
+    // 打包環境：這台有沒有 JDK、SDK；打包腳本要自己設好，不靠人記得（2026-12-27 白血球漏過）
+    const home = require('os').homedir(), script = read(path.join(dir, 'tools/build-app.js')) || read(path.join(dir, 'run.sh'));
+    const lack = [['JDK 21', 'Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/jarsigner'], ['Android build-tools 36', 'Library/Android/sdk/build-tools/36.0.0/aapt2']].filter(([, f]) => !fs.existsSync(path.join(home, f))).map(([n]) => `這台沒有 ${n}`);
+    if (!/temurin-21\.jdk/.test(script) || !/Library\/Android\/sdk/.test(script)) lack.push('打包腳本沒有自己設 JAVA_HOME、ANDROID_HOME');
+    add(!lack.length, '打包環境', lack.join('；'));
     add(/UPLOAD_/.test(gradle) && /signingConfig/.test(gradle), '【使用者】上傳金鑰', '請使用者在終端機跑 tools/make-upload-key.sh（要輸入密碼，不能用 ! 執行）');
     const files = [path.join(dir, `.run/release/houniao-v${ver}.aab`), ...(fs.existsSync(path.join(dir, '.run/release')) ? fs.readdirSync(path.join(dir, '.run/release')).filter(n => n.endsWith(`v${ver}.aab`)).map(n => path.join(dir, '.run/release', n)) : []), path.join(dir, 'android/app/build/outputs/bundle/release/app-release.aab')].filter(f => fs.existsSync(f));
     const src = run('git', ['-c', 'core.quotepath=off', 'ls-files', '--', 'app/src/main', 'app/src/store', 'app/build.gradle.kts', 'core/src/main', 'web', 'android/app/build.gradle']).out.split('\n').filter(f => f && fs.existsSync(path.join(dir, f)));
