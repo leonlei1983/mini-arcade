@@ -58,6 +58,8 @@ const main = async () => {
     const show = async () => { for (const t of (await call('GET', `${base}/${edit}/tracks`)).tracks || []) for (const r of t.releases || []) console.log(`  ${t.track}：${r.name || '（沒名稱）'}　versionCode ${(r.versionCodes || []).join('、') || '無'}　${r.status}`); };
     if (cmd === 'status') { console.log(`✅ 連得上 ${pkg}`); await show(); return; }
     if (cmd === 'promote') {
+      const dir = folder(pkg); if (!dir) die(`games/ 裡找不到 ${pkg}`);
+      const lack = require('./tested.js').check(path.join(__dirname, '../games', dir), aab); if (lack.length) die('還沒測完，不能推到正式版：\n  ' + lack.join('\n  '));
       const { from, ...body } = planPromote((await call('GET', `${base}/${edit}/tracks`)).tracks || [], aab);
       await call('PUT', `${base}/${edit}/tracks/production`, JSON.stringify(body));
       await call('POST', `${base}/${edit}:validate`);

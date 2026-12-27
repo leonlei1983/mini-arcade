@@ -99,6 +99,8 @@ async function table() {
     add(inside.concat(prod).some(c => c >= Number(code)), '這一版放到內部測試', '使用者同意這一版後 play-api.js upload … --go（第一次可能要在網頁手動上傳）');
     add(!!notes.product, '內購商品', '要先有一版上傳過才能建；沒有內購在 docs/launch.json 寫 "product":"none"');
     add(!!notes.forms, '後台問卷（資料安全、廣告、分級、目標年齡、權限聲明、隱私權網址）', '我填，送出前把每題答案給使用者確認');
+    const untested = sent ? [] : require('./tested.js').check(dir, code), mine = untested.filter(t => !t.startsWith('手機：'));
+    add(!untested.length, `${untested.length && !mine.length ? '【使用者】' : ''}該測的都測完`, untested.join('\n       ')); // 看測試清單，不看天數；promote 也會擋
     add(prod.some(c => c >= Number(code)), '【使用者】說「發佈」後推到正式版', 'play-api.js promote … --go');
     add(shop === ver, `商店上是這一版（${ver}）`, sent ? `已送出，等 Google 審查；商店上現在是 ${shop || '還沒公開'}` : '推到正式版之後');
     add(!!site.published, '開發人員網站首頁列出來', '公開後 site.json 的 published 改 true 再 build；當天到 AdMob 連結商店網址並按檢查更新（使用者已同意，不用再問）');
