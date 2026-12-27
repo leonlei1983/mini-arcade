@@ -1,4 +1,5 @@
 // 把每款 App 的現況寫給 hub「產品」頁：node tools/product-status.js [--check]　（--check 只檢查格式不寫入）
+// 每小時由 launchd 跑（tools/dev.leilab.mini-arcade.product-status.plist，log 在 .run/product-status.log）
 // 資料全部來自 launch.js --json；格式 product-status/1 由 hub 的 pm product 檢查。查不到現況的那款不寫（頁面會自己標過時），有一款失敗就 exit 1
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const STAGE = { 準備中: 'draft', 測試: 'test', 審查中: 'review', 已上線: 'live' }, WHO = { 使用者: 'user', agent: 'agent', 外部: 'external' };
@@ -21,12 +22,14 @@ function product(j) {
 module.exports = { product };
 if (require.main !== module) return;
 
+console.log(new Date().toLocaleString('zh-TW', { hour12: false }));
 const check = process.argv.includes('--check'), root = path.join(__dirname, '..'), pm = process.env.PM_PRODUCT ? JSON.parse(process.env.PM_PRODUCT) : ['pm']; let bad = 0;
 for (const n of fs.readdirSync(path.join(root, 'games')).filter(n => /^(app|game)-/.test(n)).sort()) {
   const r = spawnSync('node', [path.join(__dirname, 'launch.js'), n, '--json'], { cwd: root, encoding: 'utf8', timeout: 60000 }); let j = null;
   try { j = JSON.parse(r.stdout); } catch (_) { }
   if (!j || !j.known) { console.log(`❌ ${n}：查不到現況，不寫`); bad++; continue; }
-  const p = product(j), w = spawnSync(pm[0], [...pm.slice(1), 'product', 'put', '-', '--project', 'mini-arcade', ...(check ? ['--check'] : [])], { cwd: root, encoding: 'utf8', input: JSON.stringify(p) });
+  const p = product(j), icon = path.join(root, 'games', n, 'store/out/icon-512.png'); if (fs.existsSync(icon)) p.icon = icon; // 每次都要給，沒圖就讓頁面顯示第一個字
+  const w = spawnSync(pm[0], [...pm.slice(1), 'product', 'put', '-', '--project', 'mini-arcade', ...(check ? ['--check'] : [])], { cwd: root, encoding: 'utf8', input: JSON.stringify(p) });
   console.log(`${w.status === 0 ? '✅' : '❌'} ${p.name}｜${p.stage}${p.online ? `｜線上 ${p.online}` : ''}${p.working ? `｜新版 ${p.working}` : ''}${p.waiting ? `｜等 ${p.waiting}` : ''}${p.ref ? ` ${p.ref}` : ''}${p.hold ? '｜先停著' : ''}${w.status === 0 ? '' : `：${((w.stderr || '') + (w.stdout || '') + (w.error ? w.error.message : '')).trim().slice(-300)}`}`); if (w.status !== 0) bad++;
 }
 process.exit(bad ? 1 : 0);

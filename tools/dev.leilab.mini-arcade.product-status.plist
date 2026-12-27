@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>Label</key><string>dev.leilab.mini-arcade.product-status</string>
+  <!-- 每小時 7 分更新 hub「產品」頁（使用者 2026-12-27 10:01 同意）；只讀 Play 狀態，不改任何東西 -->
+  <key>ProgramArguments</key>
+  <array>
+    <string>/opt/homebrew/bin/node</string>
+    <string>/Users/leon.lei/workspace/mini-arcade/tools/product-status.js</string>
+  </array>
+  <key>WorkingDirectory</key><string>/Users/leon.lei/workspace/mini-arcade</string>
+  <key>StartCalendarInterval</key><dict><key>Minute</key><integer>7</integer></dict>
+  <key>EnvironmentVariables</key>
+  <dict><key>PATH</key><string>/Users/leon.lei/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string></dict>
+  <key>StandardOutPath</key><string>/Users/leon.lei/workspace/mini-arcade/.run/product-status.log</string>
+  <key>StandardErrorPath</key><string>/Users/leon.lei/workspace/mini-arcade/.run/product-status.log</string>
+</dict>
+</plist>
