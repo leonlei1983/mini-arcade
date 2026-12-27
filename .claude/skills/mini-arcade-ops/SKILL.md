@@ -33,7 +33,7 @@ GitHub Pages：main 分支根目錄 → https://leonlei1983.github.io/mini-arcad
 
 ## 上架一款 App（從頭到公開）
 **先跑 `node tools/launch.js <資料夾>`**：它從檔案、網站、Google Play 現況算出做到哪、下一步是什麼、誰做；做完一步再跑一次。打包正式版用 `node tools/launch.js <資料夾> build`，檢查沒過不會開始。不要自己另列清單。不帶參數＝全部 App 的總表。
-- 範本抄 `games/app-alarm`（原生）：`run.sh release`（擋測試包、測試廣告編號、錯的簽章）、`tools/make-upload-key.sh`、`docs/store-listing.md`、`docs/privacy-policy.md`、`StoreShotsTest`＋`store/images.html`＋`tools/store-images.sh`（真畫面加標題）。遊戲抄 `game-white-cell`。
+- 範本抄 `games/app-alarm`（原生）：`run.sh release`（擋測試包、測試廣告編號、錯的簽章）、`docs/store-listing.md`、`docs/privacy-policy.md`、`StoreShotsTest`＋`store/images.html`＋`tools/store-images.sh`（真畫面加標題）。遊戲抄 `game-white-cell`。上傳金鑰不建新的：遊戲用 `WHITECELL_UPLOAD_*`、工具用 `HOUNIAO_UPLOAD_*`。
 - 早一點請使用者做、因為要等或只有他能做：上傳金鑰（終端機，要輸入密碼；不能用 `!`）、給 play-upload 權限；有內購還要商家帳戶（公開資料會顯示地址，**先講**再請他填）和 15% 服務費級別（帳號只做一次，已完成）。
 - 測試版和 Play 版簽章不同，使用者換版要移除舊的，資料會不見：App 上架前先有匯出／匯入，換版前提醒他存一份。
 - 開發者不要買自己的 App。

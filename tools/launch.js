@@ -65,7 +65,8 @@ async function table() {
     const lack = [['JDK 21', 'Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/jarsigner'], ['Android build-tools 36', 'Library/Android/sdk/build-tools/36.0.0/aapt2']].filter(([, f]) => !fs.existsSync(path.join(home, f))).map(([n]) => `這台沒有 ${n}`);
     if (!/temurin-21\.jdk/.test(script) || !/Library\/Android\/sdk/.test(script)) lack.push('打包腳本沒有自己設 JAVA_HOME、ANDROID_HOME');
     add(!lack.length, '打包環境', lack.join('；'));
-    add(/UPLOAD_/.test(gradle) && /signingConfig/.test(gradle), '【使用者】上傳金鑰', '新 App 共用一把（LEILAB_UPLOAD_*）：請使用者在終端機跑 mini-arcade/tools/make-upload-key.sh，整台電腦只做一次（要輸入密碼，不能用 ! 執行）');
+    // 上傳金鑰只有兩把（使用者 2026-12-27）：遊戲用白血球那把、工具用候鳥鐘那把；新 App 不再建新的
+    const kind = name.startsWith('game-') ? 'WHITECELL_UPLOAD_' : 'HOUNIAO_UPLOAD_'; add(gradle.includes(kind) && /signingConfig/.test(gradle), '上傳金鑰（遊戲一把、工具一把）', `簽章設定要用 ${kind}*，不要建新的金鑰`);
     const files = [path.join(dir, `.run/release/houniao-v${ver}.aab`), ...(fs.existsSync(path.join(dir, '.run/release')) ? fs.readdirSync(path.join(dir, '.run/release')).filter(n => n.endsWith(`v${ver}.aab`)).map(n => path.join(dir, '.run/release', n)) : []), path.join(dir, 'android/app/build/outputs/bundle/release/app-release.aab')].filter(f => fs.existsSync(f));
     const src = run('git', ['-c', 'core.quotepath=off', 'ls-files', '--', 'app/src/main', 'app/src/store', 'app/build.gradle.kts', 'core/src/main', 'web', 'android/app/build.gradle']).out.split('\n').filter(f => f && fs.existsSync(path.join(dir, f)));
     const last = Math.max(0, ...src.map(f => fs.statSync(path.join(dir, f)).mtimeMs / 1000));
@@ -79,7 +80,7 @@ async function table() {
     add(!why, '開源套件安全（木馬、漏洞、指紋、版本寫死）', why); // 上傳時也會擋
   } else add(false, '包成 App', '還沒有 Android 專案');
   if (build) {
-    const lack = steps.filter(([ok, what]) => !ok && /^(打包環境|開源套件安全|【使用者】上傳金鑰)/.test(what)).map(([, what, how]) => `${what}：${how}`);
+    const lack = steps.filter(([ok, what]) => !ok && /^(打包環境|開源套件安全|上傳金鑰)/.test(what)).map(([, what, how]) => `${what}：${how}`);
     if (!gradle) lack.push('還沒有 Android 專案'); if (dirty) lack.push('還有沒提交的檔');
     const now = pkg ? run('node', [path.join(__dirname, 'play-api.js'), 'status', pkg]) : { ok: false, out: '' }, used = [...now.out.matchAll(/versionCode ([\d、]+)/g)].flatMap(m => m[1].split('、').map(Number));
     if (!now.ok && !/Package not found/.test(now.out)) lack.push('查不到 Google Play 上的版本：' + now.out.split('\n').pop().slice(0, 100)); else if (used.some(c => c >= Number(code))) lack.push(`versionCode ${code} 已經傳過（Play 最新 ${Math.max(...used)}），要先改版號`);
