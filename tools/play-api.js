@@ -58,6 +58,7 @@ const main = async () => {
     const r = await fetch(HOST + url, { method, headers: { authorization: `Bearer ${token}`, ...(body ? { 'content-type': type } : {}) }, body, signal: AbortSignal.timeout(ms) });
     const t = await r.text(); let j = {}; try { j = t ? JSON.parse(t) : {}; } catch (_) { }
     if (/status draft may be created on draft app/.test(t)) die(cmd === 'upload' ? '這款還是草稿，Google 只收草稿版本' : '這款還沒公開過，Google 不讓 API 推第一個正式版：到 Play Console「正式版 → 建立新版本 → 從檔案庫新增」，存好後在「發布總覽」送審');
+    if (r.status === 403 && cmd === 'listing') die('Google 不讓這支工具改這款的商店頁：還沒公開過的 App 或沒給「管理商店資訊」權限都會這樣（2026-12-27 檔案櫃上傳過版本後仍是 403）。用瀏覽器改，按「下一步」再按最後的「儲存」，回來再跑一次核對');
     if (!r.ok) die(`Play 回 ${r.status}（${method} ${url.split(edit0).pop().split('?')[0]}）：${(j.error && j.error.message) || t.slice(0, 200)}`);
     return j;
   };
