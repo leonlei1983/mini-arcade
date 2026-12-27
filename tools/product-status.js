@@ -2,6 +2,7 @@
 // 每小時由 launchd 跑（tools/dev.leilab.mini-arcade.product-status.plist，log 在 .run/product-status.log）
 // 資料全部來自 launch.js --json；格式 product-status/1 由 hub 的 pm product 檢查。查不到現況的那款不寫（頁面會自己標過時），有一款失敗就 exit 1
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
+const { plain } = require('./app-list.js');
 const STAGE = { 準備中: 'draft', 測試: 'test', 審查中: 'review', 已上線: 'live' }, WHO = { 使用者: 'user', agent: 'agent', 外部: 'external' };
 const cut = (s, n) => ([...s].length > n ? [...s].slice(0, n - 1).join('') + '…' : s);
 
@@ -9,7 +10,7 @@ const cut = (s, n) => ([...s].length > n ? [...s].slice(0, n - 1).join('') + '�
 function product(j) {
   // 線上那版跟手上這版不同，才算有新版在做
   const fresh = j.local && j.local !== j.online, stage = STAGE[j.stage] || (j.online ? 'live' : 'draft');
-  const who = WHO[j.who], next = cut(j.next.replace(/^(先停著：|下一步：)/, '').replace(/^審查中，等 Google$/, '等 Google 審查新版').replace(/【使用者】/g, '').replace(/使用者/g, '你'), 80);
+  const who = WHO[j.who], next = cut(plain(j.next.replace(/^(先停著：|下一步：)/, '').replace(/^審查中，等 Google$/, '等 Google 審查新版').replace(/【使用者】/g, '').replace(/使用者/g, '你')), 80);
   const p = { id: j.name, name: j.title, kind: j.name.startsWith('game-') ? '遊戲' : 'App', stage };
   if (j.online) p.online = j.online;
   if (fresh) p.working = j.local;

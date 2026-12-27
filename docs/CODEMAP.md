@@ -156,7 +156,7 @@
 ### `tools/`
 
 - tools/ant-levels.js｜17｜螞蟻大遠征平衡檢查：每關跑三種機器人，印出結果與剩幾隻
-- tools/app-list.js｜48｜「我的 App 清單」頁（使用者的 claude.ai 私人頁）：從 launch.js 的現況產生，內容不用手寫｜entry, page
+- tools/app-list.js｜49｜「我的 App 清單」頁（使用者的 claude.ai 私人頁）：從 launch.js 的現況產生，內容不用手寫｜entry, page
 - tools/app-site.js｜147｜開發人員網站 https://apps.leilab.dev ：首頁與每款 App 的隱私權政策都由這支產生，不要手改 games/leilab-apps 裡…｜render, policy, load, files, build, check
 - tools/bgm-loopcut.py｜37｜背景音樂循環段：找節拍對齊、接縫最像的一段（至少 55 秒），切出來並在接縫做 40ms 交叉淡化；由 tools/make-bgm.sh 呼叫｜feat
 - tools/bump.js｜23｜升一款遊戲的版號：index.html 所有 ?v=、main.js 的 BUILD、version.json 一起改
@@ -187,7 +187,7 @@
 - tools/play-status.js｜18｜商店上實際看得到哪一版：node tools/play-status.js 看 games/ 每個 App 的 Google Play 公開頁（套件名讀各款的…
 - tools/play-three-doors.js｜61｜古宅三扇門瀏覽器實測：手機尺寸開遊戲，真的點門：第 1 關選對、第 1 關選錯（火）、第 7 關連過兩道門、第 9 關熄燈門牌、第 10 關限時到、每種門後的…
 - tools/play-toy-cannon.js｜54｜玩具砲台大進擊瀏覽器實測：手機尺寸，真的用指標按住拖曳（追最划算的門）打第 1、第 8 關，鬆手停火、紅兵攻到砲台會輸、存檔、fps
-- tools/product-status.js｜35｜把每款 App 的現況寫給 hub「產品」頁：node tools/product-status.js [--check] （--check 只檢查格式不寫入）｜product
+- tools/product-status.js｜36｜把每款 App 的現況寫給 hub「產品」頁：node tools/product-status.js [--check] （--check 只檢查格式不寫入）｜product
 - tools/route-levels.js｜49｜粉筆放學路關卡檢查：每關的 sol 能不能過、全部畫直線會怎樣（應該要失敗）｜runSubset, candidates, solve
 - tools/serve-games.py｜69｜上架前遊戲的試玩伺服器：只聽 127.0.0.1，手機經 Tailscale 連。｜games, Handler, title, Server
 - tools/serve-games.sh｜15｜上架前遊戲試玩網址。用法：tools/serve-games.sh start | stop | status

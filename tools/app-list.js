@@ -10,10 +10,11 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 // 檢查項目的名字是寫給流程看的，給使用者看的換成白話
 const PLAIN = [[/^商店頁放上去了/, '更新商店頁的說明和截圖'], [/^正式版檔案/, '打包正式版'], [/^(商店文字|商店圖|隱私權政策|包成 App)/, '開發中'], [/^後台問卷/, '填 Google 後台的問卷'], [/^這一版放到內部測試/, '上傳到內部測試'], [/^該測的都測完/, '把該測的測完'], [/^說「發佈」/, '說「發佈」就送審'], [/^開發人員網站/, '更新官網和廣告後台']];
+const plain = s => (PLAIN.find(([re]) => re.test(s)) || [, s])[1];
 /** launch.js --json 的一筆＋該款 launch.json → 清單上的一列 */
 function entry(j, notes = {}) {
   const at = j.online ? 4 : j.stage === '審查中' ? 3 : j.stage === '測試' ? 2 : j.local ? 1 : 0, you = s => s.replace(/【使用者】/g, '').replace(/使用者/g, '你');
-  const next = j.stage === '審查中' ? `${j.local} 已送審，通過後自動公開` : (t => (PLAIN.find(([re]) => re.test(t)) || [, t])[1])(you(j.next.replace(/^(先停著：|下一步：)/, '')));
+  const next = j.stage === '審查中' ? `${j.local} 已送審，通過後自動公開` : plain(you(j.next.replace(/^(先停著：|下一步：)/, '')));
   const ver = j.online ? `線上 ${j.online}${j.local && j.local !== j.online ? `，新版 ${j.local}` : ''}` : j.local || '還沒包成 App';
   return { id: j.name, name: j.title, kind: j.name.startsWith('game-') ? '遊戲' : '工具', at, hold: j.rank === 2, ver, pay: notes.pay || '收費還沒定', who: { 使用者: '等你', 外部: '等 Google', agent: '我來做' }[j.who] || '', next, url: (j.links || {}).商店 || '', asks: notes.asks || [] };
 }
@@ -29,7 +30,7 @@ function page(list, icon, now) {
   const asks = list.flatMap(e => e.asks.map(a => `<li><b>${esc(e.name)}</b><span>${esc(a)}</span></li>`)).join('\n');
   return read(path.join(__dirname, 'app-list.html')).replace('{{SUM}}', () => `${list.length} 款：${sum}。更新於 ${now}。`).replace('{{APPS}}', () => list.map(row).join('\n')).replace('{{ASKS}}', () => asks || '<li><span>目前沒有</span></li>');
 }
-module.exports = { entry, stale, notesOf, page, HOW };
+module.exports = { entry, plain, stale, notesOf, page, HOW };
 if (require.main !== module) return;
 
 if (process.argv[2] === 'published') { fs.copyFileSync(path.join(out, 'next.json'), memo); console.log('✅ 記下來了'); process.exit(0); }
