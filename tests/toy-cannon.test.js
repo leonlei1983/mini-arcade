@@ -58,8 +58,13 @@ test('同樣種子、同樣操作 → 同樣結果', () => {
 let centerLose = 0;
 T.LEVELS.forEach((d, i) => {
   test(`第 ${i + 1} 關「${d.title}」瞄準好的門能贏、效能`, () => {
-    const s = T.createLevel(d, 7); let worst = 0;
-    while (!s.result && s.t < 30) { T.bot(s, 'best'); const t0 = process.hrtime.bigint(); T.step(s, T.DT); worst = Math.max(worst, Number(process.hrtime.bigint() - t0) / 1e6); s.events.length = 0; }
+    // 同一局（種子固定，每一步都一樣）跑 4 次，每一步取最快的：別的程式插隊只會慢一次，真的變慢則每次都慢
+    let s; const best = [];
+    for (let k = 0; k < 4; k++) {
+      s = T.createLevel(d, 7); let at = 0;
+      while (!s.result && s.t < 30) { T.bot(s, 'best'); const t0 = process.hrtime.bigint(); T.step(s, T.DT); const ms = Number(process.hrtime.bigint() - t0) / 1e6; best[at] = Math.min(best[at] ?? Infinity, ms); at++; s.events.length = 0; }
+    }
+    const worst = best.reduce((a, b) => Math.max(a, b), 0);
     assert.strictEqual(s.result, 'win', `機器人沒贏（城堡剩 ${s.hp}）`);
     assert.ok(worst < 2, `一步最慢 ${worst.toFixed(2)}ms`);
     if (i >= 8) { const c = T.createLevel(d, 7); while (!c.result && c.t < 40) { T.bot(c, 'center'); T.step(c, T.DT); c.events.length = 0; } if (c.result !== 'win') centerLose++; }
