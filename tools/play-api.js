@@ -87,13 +87,15 @@ const main = async () => {
     if (cmd === 'promote') {
       const dir = folder(pkg); if (!dir) die(`games/ 裡找不到 ${pkg}`);
       const lack = require('./tested.js').check(path.join(__dirname, '../games', dir), aab); if (lack.length) die('還沒測完，不能推到正式版：\n  ' + lack.join('\n  '));
+      const pace = require('./pace.js'), soon = pace.check(path.join(__dirname, '../games', dir), aab); if (soon) die(soon);
       const { from, ...body } = planPromote((await call('GET', `${base}/${edit}/tracks`)).tracks || [], aab);
       await call('PUT', `${base}/${edit}/tracks/production`, JSON.stringify(body));
       await call('POST', `${base}/${edit}:validate`);
       console.log(`正式版 ${from || '（還沒有）'} → ${aab}`); for (const n of body.releases[0].releaseNotes) console.log(`  ${n.language}：${n.text}`);
       if (!go) { console.log('✅ 試跑通過，還沒生效。使用者說「發佈」後加 --go'); return; }
       await call('POST', `${base}/${edit}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW`); done = true;
-      console.log(`✅ versionCode ${aab} 已推到正式版並送出，審查過就會公開`); return;
+      pace.record(path.join(__dirname, '../games', dir), aab);
+      console.log(`✅ versionCode ${aab} 已推到正式版並送出，審查過就會公開（日期記在 store/published.json，記得提交）`); return;
     }
     const text = JSON.parse(fs.readFileSync(notes, 'utf8')), long = Object.entries(text).filter(([, v]) => [...v].length > 500).map(([k]) => k);
     if (!Object.keys(text).length || long.length) die(long.length ? `版本說明超過 500 字：${long.join('、')}` : '版本說明是空的');

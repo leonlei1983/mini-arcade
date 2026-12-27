@@ -1,0 +1,15 @@
+const { early, check, record } = require('../tools/pace.js'), assert = require('assert'), fs = require('fs'), os = require('os'), path = require('path');
+assert.strictEqual(early(null, null, '2026-12-28'), '', '第一次公開不擋');
+assert.match(early({ 31: '2026-12-27' }, null, '2026-12-28'), /過 1 天/);
+assert.match(early({ 31: '2026-12-27' }, null, '2027-01-09'), /過 13 天/, '跨年也算對');
+assert.strictEqual(early({ 31: '2026-12-27' }, null, '2027-01-10'), '');
+assert.match(early({ 30: '2026-12-01', 31: '2026-12-27' }, null, '2026-12-28'), /31/, '看最近一次');
+assert.strictEqual(early({ 31: '2026-12-27' }, { kind: '當機', note: '打開就閃退' }, '2026-12-28'), '');
+assert(early({ 31: '2026-12-27' }, { kind: '當機' }, '2026-12-28'), '沒寫狀況不放行');
+assert(early({ 31: '2026-12-27' }, { kind: '想更新', note: 'x' }, '2026-12-28'));
+assert(early({ 31: '昨天' }, null, '2026-12-28'), '日期壞了要擋');
+const d = fs.mkdtempSync(path.join(os.tmpdir(), 'pace-')); fs.mkdirSync(path.join(d, 'store/tests'), { recursive: true });
+record(d, 26, '2026-12-28'); assert(check(d, 27, '2026-12-29'));
+fs.writeFileSync(path.join(d, 'store/tests/v27.json'), JSON.stringify({ items: [], urgent: { kind: '安全', note: '漏洞' } })); assert.strictEqual(check(d, 27, '2026-12-29'), '');
+fs.writeFileSync(path.join(d, 'store/published.json'), '{壞'); assert.throws(() => check(d, 27, '2026-12-29'));
+console.log('pace.test.js 通過');

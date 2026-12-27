@@ -45,6 +45,7 @@
 - **新 session、context 清掉或隔一陣子回來，先跑 `node tools/launch.js`**（每款一行：版本、公開了沒、下一步），再 `pm inbox` 看使用者的決定；不靠記憶。暫停的原因寫在該款 `docs/launch.json` 的 `hold`，恢復就拿掉（使用者 2026-12-27：以後可能幾十到上百款）。
 - 每天至少看一次上架狀態（使用者 2026-12-24）：`node tools/play-status.js`（公開了沒）＋ Play Console 只看不按（審查、退件），結果記 pm。審查中不要按「移除變更」、不要送新變更。
 - **能不能上架看「該測的都測完了沒」，不看放了幾天**（使用者 2026-12-27）：每一版寫 `store/tests/v<versionCode>.json`（自動、模擬器、手機三種都要有，格式看 `tools/tested.js`），沒全過 `launch.js` 與 `play-api.js promote` 會擋。
+- **正式版約兩週最多更新一次**（使用者 2026-12-28 同意）：小改動併到下一版；`tools/pace.js` 擋，當機、壞掉、安全、期限才能寫理由提早。
 - **上傳金鑰只有兩把**（使用者 2026-12-27）：遊戲共用白血球那把（`WHITECELL_UPLOAD_*`）、工具共用候鳥鐘那把（`HOUNIAO_UPLOAD_*`），新 App 不建新的；`launch.js` 會擋。
 - App 第一次公開的當天，直接到 AdMob 連商店並按「檢查更新」，不用再問（使用者 2026-12-27 08:41「可以」）；只限自己的新 App，舊 App 不動。做法在 `lei-tools:web-to-android` 的 play-console §6。
 - 萬燈行暫停開發（使用者 2026-12-27：同類型太多）；「小兵合成伍長」留著以後用。遊戲順序：果凍點心舖 → 粉筆放學。
