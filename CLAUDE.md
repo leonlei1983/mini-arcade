@@ -21,6 +21,7 @@
 - 分階段上線；先給最簡單可行的解法，要加伺服器或綁本機服務前先問使用者。
 - 大的畫面改動先給預覽（預覽牆，`docs/previews/`），使用者點頭再做；小改直接做。
 - 新增套件／素材先查授權並記在 README 授權表（MIT／BSD／Apache 可直接用）。會要求公開原始碼的（GPL、LGPL、MPL、EPL…）不用；App 的由 `tools/deps-check.py` 與 `launch.js` 擋。素材工廠輸出照 `lei-tools:ai-multimodal-api` 的 usage 標記。
+- **測試、量難度、建置、模擬器一律用 `tools/quiet.sh <指令>` 跑**（全機一次一支、低優先、最多 3 個程序；使用者 2026-12-27：「以後你的測試不要一次開太多, 不然其他服務無法運作」）；派工 brief 也要寫這條。會自己開多個程序的腳本讀環境變數 `LANES`。
 - 改完要驗證才算完成：`tests/*.test.js` 用 node 全過＋瀏覽器實測（含手機尺寸）；沒實測不說成功，好不好玩要使用者評的明講。
 - 不碰 `/Users/leon.lei/workspace/wanxue`、`/Users/leon.lei/workspace/spell-xmas`。
 - Token／API key 不貼進對話；回覆繁體中文（台灣用語）。

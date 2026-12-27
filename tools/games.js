@@ -25,9 +25,10 @@ const push = (n, d, isPrivate) => {
   return why.length ? 1 : 0;
 };
 // 推 mini-arcade＝更新公開網站，測試沒過不推（12-24 有一次沒擋住）。先同時跑，沒過的再單獨跑一次：量速度的測試會被別的測試搶慢
+const QUIET = path.join(__dirname, 'quiet.sh');   // 吃 CPU 的都經過它：全機一次一支、低優先
 const testsOk = () => {
   const top = path.join(__dirname, '..'), list = fs.readdirSync(path.join(top, 'tests')).filter(n => n.endsWith('.test.js')).map(n => 'tests/' + n);
-  const r = spawnSync('xargs', ['-P', '4', '-I{}', 'sh', '-c', 'node {} >/dev/null 2>&1 || echo {}'], { cwd: top, encoding: 'utf8', input: list.join('\n') + '\n' });
+  const r = spawnSync(QUIET, ['xargs', '-P', '3', '-I{}', 'sh', '-c', 'node {} >/dev/null 2>&1 || echo {}'], { cwd: top, encoding: 'utf8', input: list.join('\n') + '\n' });
   if (r.status !== 0) { console.log('❌ mini-arcade：測試跑不起來，不推'); return false; }
   const fail = r.stdout.trim().split('\n').filter(Boolean).filter(n => { const x = run('node', [n], top); console.log(x.ok ? `⚠ ${n} 同時跑時沒過，單獨跑有過` : `❌ ${n}：${(x.err.match(/Error.*/) || [''])[0]}`); return !x.ok; });
   if (fail.length) console.log('❌ mini-arcade：測試沒過，不推'); return !fail.length;
@@ -42,7 +43,7 @@ for (const n of all) {
     const dirty = git(d, 'status', '--porcelain').split('\n').filter(Boolean).length, ahead = git(d, 'rev-list', '--count', '@{u}..HEAD') || '?';
     console.log(`${n}${d.startsWith(fs.realpathSync(root)) ? '' : '（捷徑）'}\n  ${d}\n  未提交 ${dirty} 檔｜未推送 ${ahead}｜${git(d, 'log', '-1', '--format=%cr｜%s')}`);
   } else if (cmd === 'test') {
-    const r = run('./run.sh', ['test'], d); console.log(`${r.ok ? '✅' : '❌'} ${n}`); if (!r.ok) { bad++; console.log((r.out + '\n' + r.err).split('\n').slice(-12).join('\n')); }
+    const r = run(QUIET, ['./run.sh', 'test'], d); console.log(`${r.ok ? '✅' : '❌'} ${n}`); if (!r.ok) { bad++; console.log((r.out + '\n' + r.err).split('\n').slice(-12).join('\n')); }
   } else if (cmd === 'push') bad += push(n, d, true);
   else {
     const why = problems(d, true);

@@ -3,7 +3,7 @@
 由 `codemap`（lei-tools skill）產生，勿手改；commit 時 pre-commit 自動重產（手動：`codemap.py <repo>`）。
 索引只說「哪個檔管什麼」，改之前仍要讀該檔。格式：`repo 內路徑｜行數｜檔頭說明｜頂層名稱`（依目錄分節；grep 一行即可複製路徑）。
 
-## 程式檔（126 檔）
+## 程式檔（127 檔）
 
 ### （根目錄）
 
@@ -169,7 +169,7 @@
 - tools/check-update.js｜29｜實測「自動檢查新版」：用假網址把 repo 當網站，version.json 回比頁面新的版號，
 - tools/deps-check.py｜222｜開源套件安全檢查：python3 -I tools/deps-check.py [app-files|app-alarm|…]，不帶參數＝全部 App。不合就…｜http, gradle, npm, licence, npm_licences, verdict +6
 - tools/doodle-levels.js｜13｜塗鴉守衛隊平衡檢查：每關跑三種機器人，印出剩幾條命、花多久
-- tools/games.js｜52｜上架遊戲總覽：games/ 底下每個 game-*、app-* repo 的狀態。
+- tools/games.js｜53｜上架遊戲總覽：games/ 底下每個 game-*、app-* repo 的狀態。
 - tools/launch.js｜135｜上架走到哪、下一步誰做：每次都從檔案、線上網站、Google Play 現況算出來，不靠記憶｜listing, images, table
 - tools/make-bgm.sh｜37｜把素材工廠交來的一首 FLAC 做成遊戲 BGM：交付登記（aimm deliver，帶 usage 標記）→ 照節拍切循環段 → 壓到 -28 LUFS 轉…
 - tools/parking-levels.js｜25｜叭叭停車場關卡檢查：每關的車數、要分幾波、一開始能直接開走幾台、亂點平均撞幾次｜randomBumps
@@ -188,6 +188,7 @@
 - tools/play-three-doors.js｜61｜古宅三扇門瀏覽器實測：手機尺寸開遊戲，真的點門：第 1 關選對、第 1 關選錯（火）、第 7 關連過兩道門、第 9 關熄燈門牌、第 10 關限時到、每種門後的…
 - tools/play-toy-cannon.js｜54｜玩具砲台大進擊瀏覽器實測：手機尺寸，真的用指標按住拖曳（追最划算的門）打第 1、第 8 關，鬆手停火、紅兵攻到砲台會輸、存檔、fps
 - tools/product-status.js｜36｜把每款 App 的現況寫給 hub「產品」頁：node tools/product-status.js [--check] （--check 只檢查格式不寫入）｜product
+- tools/quiet.sh｜11｜吃 CPU 的指令（測試、量難度、建置、模擬器測試）一律用這支跑：全機一次只跑一支、優先權最低、每支最多 3 個程序
 - tools/route-levels.js｜49｜粉筆放學路關卡檢查：每關的 sol 能不能過、全部畫直線會怎樣（應該要失敗）｜runSubset, candidates, solve
 - tools/serve-games.py｜69｜上架前遊戲的試玩伺服器：只聽 127.0.0.1，手機經 Tailscale 連。｜games, Handler, title, Server
 - tools/serve-games.sh｜15｜上架前遊戲試玩網址。用法：tools/serve-games.sh start | stop | status

@@ -4,7 +4,7 @@
 // node tools/launch.js <資料夾> --offline                     不連網，只查檔案
 // node tools/launch.js <資料夾> build                         打包正式版：先查環境、開源套件、有沒有沒提交的檔、這一版是不是已經在 Play，全過才打包。打包一律走這裡
 // 網頁後台才做得到、程式查不到的步驟（問卷、商品），做完在該款 docs/launch.json 記日期：{"forms":{"內容分級":"2026-12-27",…},"product":"…"}（每款要填哪些由 store-page.js 照權限算）；沒有內購寫 "product":"none"；先停著的寫 "hold":"原因"；"title"＝顯示的名字、"task"＝pm 編號、"who"＝自己指定等誰；"pay"、"asks" 給 app-list.js
-const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
+const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process'), QUIET = path.join(__dirname, 'quiet.sh');
 const SITE = 'https://apps.leilab.dev';
 const read = p => fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
 
@@ -86,7 +86,7 @@ async function table() {
   if (build) {
     const lack = steps.filter(([ok, what]) => !ok && /^(打包環境|開源套件安全|App 裡看得到開源授權|上傳金鑰)/.test(what)).map(([, what, how]) => `${what}：${how}`);
     if (fs.existsSync(path.join(dir, 'tools/store-images.sh'))) {   // 使用者 2026-12-27：「舊畫面能換就盡量換」→ 打包前用現在的畫面重做商店圖，有變就先停
-      const r = run('bash', ['tools/store-images.sh']), old = run('git', ['status', '--porcelain', '--', 'store/out']).out.trim();
+      const r = run(QUIET, ['bash', 'tools/store-images.sh']), old = run('git', ['status', '--porcelain', '--', 'store/out']).out.trim();
       if (!r.ok) lack.push('商店圖做不出來：' + r.out.slice(-150)); else if (old) lack.push(`商店圖還是舊畫面，已經重做（${[...old.matchAll(/([\w-]+\.png)/g)].map(m => m[1]).join('、')}）：看過再提交，使用者同意後換到商店頁`);
     }
     if (!gradle) lack.push('還沒有 Android 專案'); if (dirty) lack.push('還有沒提交的檔');
@@ -95,7 +95,7 @@ async function table() {
     const cmd = fs.existsSync(path.join(dir, 'tools/build-app.js')) ? ['node', ['tools/build-app.js', '--release']] : /^\s*release\)/m.test(read(path.join(dir, 'run.sh'))) ? ['./run.sh', ['release']] : null;
     if (!cmd) lack.push('這款還沒有打包正式版的腳本（抄 app-alarm 的 run.sh release）');
     if (lack.length) { console.log('❌ 還不能打包：\n  ' + lack.join('\n  ')); process.exit(1); }
-    process.exit(spawnSync(cmd[0], cmd[1], { cwd: dir, stdio: 'inherit' }).status === 0 ? 0 : 1);
+    process.exit(spawnSync(QUIET, [cmd[0], ...cmd[1]], { cwd: dir, stdio: 'inherit' }).status === 0 ? 0 : 1);
   }
   if (pkg && !offline) {
     const r = run('node', [path.join(__dirname, 'play-api.js'), 'status', pkg]), codes = t => [...r.out.matchAll(new RegExp(`${t}：.*versionCode ([\\d、]+)`, 'g'))].flatMap(m => m[1].split('、').map(Number));
