@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我的 App 清單</title>
+<meta name="claude:search" content="Android App 上架進度表。每款一列，標出走到開發、手機試用、內部測試、Google 審查、公開的哪一站，附版本、收費方式、下一步輪到誰，以及等使用者做的事。暖灰底、黑字、磚紅重點，像站牌路線圖。也可稱為 app list、上架看板、release tracker。">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#23201d);--ink:light-dark(#16130f,#f3efe9);--soft:light-dark(#5d564d,#b5aca1);--line:light-dark(#cfc9c0,#3d3833);--hot:light-dark(#c8371e,#f0674c);--on:light-dark(#fff,#171513)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+main{max-width:1100px;margin:auto;padding:clamp(24px,4vw,52px) max(16px,4vw)}
+h1{font-size:clamp(32px,6vw,48px);line-height:1.1;font-weight:900;margin:0}
+h2{font-size:24px;line-height:1.2;margin:44px 0 12px}
+p{margin:0}.sum{color:var(--soft);margin:10px 0 24px}
+.app{background:var(--panel);display:grid;grid-template-columns:64px minmax(0,1fr) minmax(0,1.25fr);gap:6px 18px;padding:20px;border-bottom:1px solid var(--line)}
+#apps{border-top:4px solid var(--ink)}
+.icon{width:64px;height:64px;border-radius:15px;display:block}
+.icon.none{display:grid;place-items:center;background:var(--ink);color:var(--panel);font-weight:900;font-size:28px}
+h3{margin:0;font-size:20px;line-height:1.25}
+.meta{color:var(--soft);font-size:14px}
+.next{grid-column:2/-1;font-size:15px;padding-top:6px}
+.who{display:inline-block;font-weight:700;font-size:13px;border:1.5px solid var(--ink);border-radius:99px;padding:0 10px;margin-right:8px}
+.who.you{background:var(--hot);border-color:var(--hot);color:var(--on)}
+a{color:inherit;text-underline-offset:3px}a:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+ol.track{list-style:none;margin:6px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.track li{position:relative;text-align:center;font-size:13px;color:var(--soft);padding-top:26px;line-height:1.3}
+.track li::before{content:"";position:absolute;top:9px;left:-50%;width:100%;height:4px;background:var(--line)}
+.track li:first-child::before{display:none}
+.track li::after{content:"";z-index:1;position:absolute;top:3px;left:calc(50% - 8px);width:16px;height:16px;border-radius:50%;background:var(--panel);border:4px solid var(--line)}
+.track .done::before,.track .now::before{background:var(--ink)}
+.track .done::after{background:var(--ink);border-color:var(--ink)}
+.track .now{color:var(--ink);font-weight:700}
+.track .now::after{top:0;left:calc(50% - 11px);width:22px;height:22px;background:var(--hot);border-color:var(--ink)}
+.hold .now::after{background:var(--panel)}
+ul.todo{list-style:none;margin:0;padding:0;border-top:4px solid var(--hot);background:var(--panel)}
+.todo li{padding:14px 20px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:9em minmax(0,1fr);gap:4px 16px}
+.todo b{font-weight:700}
+@media(max-width:700px){.app{grid-template-columns:52px minmax(0,1fr);padding:18px 14px}.icon{width:52px;height:52px}.track,.next{grid-column:1/-1}.todo li{grid-template-columns:1fr;padding:12px 14px}}
+</style></head><body><main>
+<h1>我的 App 清單</h1>
+<p class="sum">{{SUM}}</p>
+<div id="apps">
+{{APPS}}
+</div>
+<h2>等你做的事</h2>
+<ul class="todo">
+{{ASKS}}
+</ul>
+</main></body></html>

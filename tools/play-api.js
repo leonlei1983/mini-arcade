@@ -4,6 +4,8 @@
 // node tools/play-api.js upload <套件名> <aab> <說明檔> --go     真的放到「內部測試」；要使用者同意這一版才加
 // node tools/play-api.js promote <套件名> <versionCode>         內部測試那一版推到正式版：只檢查，不生效（試跑）
 // node tools/play-api.js promote <套件名> <versionCode> --go    真的推到正式版並送審，審查過就公開；要使用者說「發佈 vN」才加
+// node tools/play-api.js listing <套件名>                     商店頁（文字、圖、聯絡方式）跟本機差在哪；不改任何東西，有差就 exit 1
+// node tools/play-api.js listing <套件名> --go                把不一樣的換成本機的並送出；已公開的 App 會直接送審，要使用者同意這次的內容才加
 // upload 會先看 aab 有沒有壓縮混淆，沒有就不傳（tools/bundle-check.js），再掃開源套件（tools/deps-check.py）。upload 只動內部測試；promote 只收已經在內部測試、比正式版新的那一版，不能直接傳檔案到正式版。審查中會被擋下。說明檔格式：{"zh-TW":"…","en-US":"…"}
 const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
 const KEY = path.join(os.homedir(), '.android-keys/play-upload.json'), HOST = 'https://androidpublisher.googleapis.com';
@@ -41,15 +43,15 @@ const folder = pkg => { const root = path.join(__dirname, '../games'); return fs
 
 const main = async () => {
   const [cmd, pkg, ...more] = process.argv.slice(2), go = more.includes('--go'), args = more.filter(x => x !== '--go'), [aab, notes] = args;
-  const want = { status: 0, upload: 2, promote: 1 }[cmd];
-  if (want === undefined || args.length !== want || !/^dev\.leilab\.[a-z0-9]+$/.test(pkg || '') || (cmd === 'promote' && !/^[1-9]\d*$/.test(aab))) die('用法：node tools/play-api.js status <套件名>｜upload <套件名> <aab> <說明檔> [--go]｜promote <套件名> <versionCode> [--go]');
+  const want = { status: 0, listing: 0, upload: 2, promote: 1 }[cmd];
+  if (want === undefined || args.length !== want || !/^dev\.leilab\.[a-z0-9]+$/.test(pkg || '') || (cmd === 'promote' && !/^[1-9]\d*$/.test(aab))) die('用法：node tools/play-api.js status <套件名>｜listing <套件名> [--go]｜upload <套件名> <aab> <說明檔> [--go]｜promote <套件名> <versionCode> [--go]');
   if (cmd === 'upload') { const bad = require('./bundle-check.js').check(aab); if (bad.length) die('不合上架標準（要壓縮混淆），沒有上傳：\n  ' + bad.join('\n  ')); }
   if (cmd === 'upload') { const dir = folder(pkg); if (!dir) die(`games/ 裡找不到 ${pkg}`); const r = require('child_process').spawnSync('python3', ['-I', path.join(__dirname, 'deps-check.py'), dir], { encoding: 'utf8' }); if (r.status !== 0) die('開源套件檢查沒過，沒有上傳：\n' + (r.stdout || '') + (r.stderr || '')); }
   const token = await login(), base = `/androidpublisher/v3/applications/${pkg}/edits`;
   const call = async (method, url, body, type = 'application/json', ms = 30000) => {
     const r = await fetch(HOST + url, { method, headers: { authorization: `Bearer ${token}`, ...(body ? { 'content-type': type } : {}) }, body, signal: AbortSignal.timeout(ms) });
     const t = await r.text(); let j = {}; try { j = t ? JSON.parse(t) : {}; } catch (_) { }
-    if (/status draft may be created on draft app/.test(t)) die('這款還沒公開過，Google 不讓 API 推第一個正式版：到 Play Console「正式版 → 建立新版本 → 從檔案庫新增」，存好後在「發布總覽」送審');
+    if (/status draft may be created on draft app/.test(t)) die(cmd === 'upload' ? '這款還是草稿，Google 只收草稿版本' : '這款還沒公開過，Google 不讓 API 推第一個正式版：到 Play Console「正式版 → 建立新版本 → 從檔案庫新增」，存好後在「發布總覽」送審');
     if (!r.ok) die(`Play 回 ${r.status}：${(j.error && j.error.message) || t.slice(0, 200)}`);
     return j;
   };
@@ -57,6 +59,18 @@ const main = async () => {
   try {
     const show = async () => { for (const t of (await call('GET', `${base}/${edit}/tracks`)).tracks || []) for (const r of t.releases || []) console.log(`  ${t.track}：${r.name || '（沒名稱）'}　versionCode ${(r.versionCodes || []).join('、') || '無'}　${r.status}`); };
     if (cmd === 'status') { console.log(`✅ 連得上 ${pkg}`); await show(); return; }
+    if (cmd === 'listing') {
+      const page = require('./store-page.js'), dir = folder(pkg); if (!dir) die(`games/ 裡找不到 ${pkg}`);
+      const want = page.local(path.join(__dirname, '../games', dir)), url = `${base}/${edit}/`;
+      const get = async u => { try { return await call('GET', url + u); } catch (e) { if (/^Play 回 404/.test(e.message)) return null; throw e; } }, list = await page.diff(want, get);
+      for (const c of list) console.log(`  ${c.what}`);
+      if (!list.length) { console.log('✅ 商店頁跟本機一樣'); return; }
+      if (!go) die(`商店頁有 ${list.length} 處跟本機不一樣`);
+      await page.apply(want, list, { put: (u, b, m) => call(m, url + u, JSON.stringify(b)), del: u => call('DELETE', url + u), upload: (u, b) => call('POST', `/upload${url}${u}?uploadType=media`, b, 'image/png', 120000) });
+      const rest = await page.diff(want, get); if (rest.length) die('換完還是不一樣，沒有送出：' + rest.map(c => c.what).join('、'));
+      await call('POST', `${base}/${edit}:validate`); await call('POST', `${base}/${edit}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW`); done = true;
+      console.log(`✅ 商店頁已更新 ${list.length} 處`); return;
+    }
     if (cmd === 'promote') {
       const dir = folder(pkg); if (!dir) die(`games/ 裡找不到 ${pkg}`);
       const lack = require('./tested.js').check(path.join(__dirname, '../games', dir), aab); if (lack.length) die('還沒測完，不能推到正式版：\n  ' + lack.join('\n  '));
@@ -73,11 +87,12 @@ const main = async () => {
     const file = fs.readFileSync(aab), sha = crypto.createHash('sha256').update(file).digest('hex');
     const up = await call('POST', `/upload${base}/${edit}/bundles?uploadType=media`, file, 'application/octet-stream', 540000);
     if (up.sha256 && up.sha256 !== sha) die('Play 收到的檔案跟本機不一樣');
-    await call('PUT', `${base}/${edit}/tracks/internal`, JSON.stringify({ track: 'internal', releases: [{ versionCodes: [String(up.versionCode)], status: 'completed', releaseNotes: Object.entries(text).map(([language, t]) => ({ language, text: t })) }] }));
-    await call('POST', `${base}/${edit}:validate`);
+    const put = async status => { await call('PUT', `${base}/${edit}/tracks/internal`, JSON.stringify({ track: 'internal', releases: [{ versionCodes: [String(up.versionCode)], status, releaseNotes: Object.entries(text).map(([language, t]) => ({ language, text: t })) }] })); await call('POST', `${base}/${edit}:validate`); };
+    let draft = false; try { await put('completed'); } catch (e) { if (!/^這款還是草稿/.test(e.message)) throw e; draft = true; await put('draft'); }
+    if (draft) console.log('這款還沒公開過：只能先放成草稿，之後到 Play Console「內部測試」按發布');
     if (!go) { console.log(`✅ 試跑通過：versionCode ${up.versionCode}，SHA-256 ${sha}。還沒生效，使用者同意後加 --go`); return; }
     await call('POST', `${base}/${edit}:commit?changesInReviewBehavior=ERROR_IF_IN_REVIEW`); done = true;
-    console.log(`✅ versionCode ${up.versionCode} 已放到內部測試，SHA-256 ${sha}`);
+    console.log(`✅ versionCode ${up.versionCode} ${draft ? '已放成內部測試草稿' : '已放到內部測試'}，SHA-256 ${sha}`);
   } finally { if (!done) await call('DELETE', `${base}/${edit}`).catch(() => { }); }
 };
 if (require.main === module) main().catch(e => { console.error('❌ ' + e.message); process.exit(1); });

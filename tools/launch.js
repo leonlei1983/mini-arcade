@@ -3,7 +3,7 @@
 // node tools/launch.js <app-alarm|game-white-cell…>            不改任何東西；還有缺就 exit 1
 // node tools/launch.js <資料夾> --offline                     不連網，只查檔案
 // node tools/launch.js <資料夾> build                         打包正式版：先查環境、開源套件、有沒有沒提交的檔、這一版是不是已經在 Play，全過才打包。打包一律走這裡
-// 網頁後台才做得到、程式查不到的步驟（問卷、商品），做完在該款 docs/launch.json 記日期：{"forms":"2026-12-27","product":"…"}；沒有內購寫 "product":"none"；先停著的寫 "hold":"原因"；"title"＝顯示的名字、"task"＝pm 編號、"who"＝自己指定等誰
+// 網頁後台才做得到、程式查不到的步驟（問卷、商品），做完在該款 docs/launch.json 記日期：{"forms":{"內容分級":"2026-12-27",…},"product":"…"}（每款要填哪些由 store-page.js 照權限算）；沒有內購寫 "product":"none"；先停著的寫 "hold":"原因"；"title"＝顯示的名字、"task"＝pm 編號、"who"＝自己指定等誰；"pay"、"asks" 給 app-list.js
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const SITE = 'https://apps.leilab.dev';
 const read = p => fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : '';
@@ -38,7 +38,8 @@ async function table() {
   rows.sort((a, b) => a.rank - b.rank || a.name.localeCompare(b.name));
   for (const r of rows) console.log(`${['⚠', '▶', '⏸', '✅'][r.rank]} ${r.name}｜本機 ${r.ver || '－'}｜${r.live || '還沒上架'}${r.dirty ? `｜${r.dirty} 檔沒提交` : ''}｜${r.next}`);
   console.log(`共 ${rows.length} 款：要處理 ${rows.filter(r => r.rank < 2).length}、先停著 ${rows.filter(r => r.rank === 2).length}、已公開沒事 ${rows.filter(r => r.rank === 3).length}`);
-  process.exit(rows.some(r => r.failed) ? 1 : 0);
+  const list = require('./app-list.js'), late = rows.filter(r => r.known && list.stale(list.entry(r, list.notesOf(r.name)))); if (late.length) console.log(`❌ ${late.map(r => r.title).join('、')}有變，${list.HOW}`);
+  process.exit(late.length || rows.some(r => r.failed) ? 1 : 0);
 }
 
 (async () => {
@@ -94,27 +95,34 @@ async function table() {
     add(r.ok, '上傳工具有權限', r.ok ? '' : `【使用者】Play Console「使用者和權限」幫 play-upload 加這款 App。${r.out.split('\n').pop().slice(0, 100)}`);
     const inside = codes('internal'), prod = codes('production');
     // 線上現況跟下一版的準備分開：這一版已經送去正式版，打包那幾步就是下一版的事
-    shop = await require('./play-status.js').shown(pkg).catch(() => '?'); sent = prod.some(c => c >= Number(code)); tested = inside.some(c => c >= Number(code)); known = shop !== '?' && (r.ok || /Package not found/.test(r.out)); // 查不到就不要報給產品頁
+    shop = await require('./play-status.js').shown(pkg).catch(() => '?'); sent = prod.some(c => c >= Number(code)); tested = inside.some(c => c >= Number(code)); known = shop !== '?' && (r.ok || /Package not found|Play 回 403/.test(r.out)); // 查不到就不要報給產品頁；403＝還沒開上傳權限，是待辦不是查不到（2026-12-27 每小時的更新因此失敗）
     live = shop ? `線上 ${shop}` : prod.length ? '還沒公開' : inside.length ? `內測 ${Math.max(...inside)}` : '';
     if (sent) for (const s of steps) if (s[0] === false && /^(正式版檔案|壓縮混淆|開源套件安全)/.test(s[1])) { s[0] = null; s[2] = '這一版已經送出，下一版打包時會再查'; }
     add(inside.concat(prod).some(c => c >= Number(code)), '這一版放到內部測試', '使用者同意這一版後 play-api.js upload … --go（第一次可能要在網頁手動上傳）');
     add(!!notes.product, '內購商品', '要先有一版上傳過才能建；沒有內購在 docs/launch.json 寫 "product":"none"');
-    add(!!notes.forms, '後台問卷（資料安全、廣告、分級、目標年齡、權限聲明、隱私權網址）', '我填，送出前把每題答案給使用者確認');
+    const manifest = ['app/src/main', 'app/src/store', 'android/app/src/main'].map(d => read(path.join(dir, d, 'AndroidManifest.xml'))).join('\n'), forms = require('./store-page.js').formsLeft(manifest, notes.forms);
+    add(!forms.length, '後台問卷與設定', `還沒填：${forms.join('、')}\n       一次把全部答案給使用者確認，連同要代他同意的條款（內容分級＝IARC 服務條款），同意後我填，填一項記一項`);
+    const page = r.ok ? run('node', [path.join(__dirname, 'play-api.js'), 'listing', pkg]) : { ok: false, out: '要先有上傳權限' }, pageStep = () => add(page.ok, '商店頁放上去了，跟本機一樣', `${page.out.replace(/^❌ /m, '').split('\n').map(t => t.trim()).join('；').slice(0, 300)}\n       使用者同意內容後 node tools/play-api.js listing ${pkg} --go`);
+    if (!shop) pageStep(); // 還沒公開：送審前就要放好。已公開的：新版上線後才換，免得說明比 App 新
     const untested = sent ? [] : require('./tested.js').check(dir, code), mine = untested.filter(t => !t.startsWith('手機：'));
     add(!untested.length, `${untested.length && !mine.length ? '【使用者】' : ''}該測的都測完`, untested.join('\n       ')); // 看測試清單，不看天數；promote 也會擋
     add(prod.some(c => c >= Number(code)), '【使用者】說「發佈」後推到正式版', 'play-api.js promote … --go');
     add(shop === ver, `商店上是這一版（${ver}）`, sent ? `已送出，等 Google 審查；商店上現在是 ${shop || '還沒公開'}` : '推到正式版之後');
+    if (shop) pageStep();
     add(!!site.published, '開發人員網站首頁列出來', '公開後 site.json 的 published 改 true 再 build；當天到 AdMob 連結商店網址並按檢查更新（使用者已同意，不用再問）');
   }
-  if (flag === '--json') {
+  const list = require('./app-list.js'), info = () => {
     const n = steps.find(s => s[0] === false), rank = notes.hold ? 2 : n ? 1 : 3;
     // 給 hub「產品」頁：階段看線上實況；等誰＝使用者／agent／外部
     const review = !!n && /^商店上是這一版/.test(n[1]) && sent, stage = notes.hold ? '先停著' : review ? '審查中' : shop ? '已上線' : tested ? '測試' : '準備中';
     const who = notes.who || (notes.hold ? (/^等使用者|會說/.test(notes.hold) ? '使用者' : '') : !n ? '' : review ? '外部' : /^【使用者】/.test(n[1]) ? '使用者' : 'agent');
     const links = { ...(shop ? { 商店: `https://play.google.com/store/apps/details?id=${pkg}` } : {}), ...(site.slug ? { 隱私權政策: `${SITE}/privacy/${site.slug}/` } : {}) };
     const more = { known, title: notes.title || (site.title || name).split('：')[0], stage, who, online: shop, local: ver || null, task: notes.task || null, links, checked: new Date().toISOString() };
-    return process.stdout.write(JSON.stringify({ ...more, rank, name, ver: ver && `${ver}（${code}）`, live, dirty: dirty ? dirty.split('\n').length : 0, next: notes.hold ? `先停著：${notes.hold}` : n ? (/^商店上是這一版/.test(n[1]) ? '審查中，等 Google' : `下一步：${n[1]}`) : '這一版已公開，沒有待辦' }), () => process.exit(0)); // 沒讀完的網頁連線會讓程式多等 20 秒
-  }
+    return { ...more, rank, name, ver: ver && `${ver}（${code}）`, live, dirty: dirty ? dirty.split('\n').length : 0, next: notes.hold ? `先停著：${notes.hold}` : n ? (/^商店上是這一版/.test(n[1]) ? '審查中，等 Google' : `下一步：${n[1]}`) : '這一版已公開，沒有待辦' };
+  };
+  if (flag === '--json') return process.stdout.write(JSON.stringify(info()), () => process.exit(0)); // 沒讀完的網頁連線會讓程式多等 20 秒
   for (const [ok, what, how] of steps) console.log(`${ok ? '✅' : ok === null ? '－' : '❌'} ${what}${ok || !how ? '' : `\n     → ${how}`}`);
-  const next = steps.find(s => s[0] === false); console.log(next ? `\n下一步：${next[1]}` : offline ? '\n檔案都齊了。上傳、測試、發佈沒查，要連網再跑一次' : '\n都完成了'); process.exit(next ? 1 : 0);
+  const next = steps.find(s => s[0] === false); console.log(next ? `\n下一步：${next[1]}` : offline ? '\n檔案都齊了。上傳、測試、發佈沒查，要連網再跑一次' : '\n都完成了');
+  const now = info(), late = !offline && now.known && list.stale(list.entry(now, notes)); if (late) console.log(`\n❌ ${list.HOW}`); // 使用者看的清單要跟著更新（2026-12-27）
+  process.exit(next || late ? 1 : 0);
 })();
