@@ -64,6 +64,7 @@ async function table() {
     const src = run('git', ['-c', 'core.quotepath=off', 'ls-files', '--', 'app/src/main', 'app/src/store', 'app/build.gradle.kts', 'core/src/main', 'web', 'android/app/build.gradle']).out.split('\n').filter(f => f && fs.existsSync(path.join(dir, f)));
     const last = Math.max(0, ...src.map(f => fs.statSync(path.join(dir, f)).mtimeMs / 1000));
     add(files.length > 0 && !dirty && fs.statSync(files[0]).mtimeMs / 1000 >= last, `正式版檔案 ${ver || '？'}（${code || '？'}）`, !files.length ? '還沒打包：./run.sh release（App）或 tools/build-app.js --release（遊戲）' : dirty ? '還有沒提交的檔' : '打包後又改過程式，重新打包');
+    bad = files.length ? require('./bundle-check.js').check(files[0]) : ['打包後才看得到']; add(!bad.length, '壓縮混淆', bad.join('；')); // 每款的標準，上傳時也會擋
   } else add(false, '包成 App', '還沒有 Android 專案');
   if (pkg && !offline) {
     const r = run('node', [path.join(__dirname, 'play-api.js'), 'status', pkg]), codes = t => [...r.out.matchAll(new RegExp(`${t}：.*versionCode ([\\d、]+)`, 'g'))].flatMap(m => m[1].split('、').map(Number));

@@ -4,7 +4,7 @@
 // node tools/play-api.js upload <套件名> <aab> <說明檔> --go     真的放到「內部測試」；要使用者同意這一版才加
 // node tools/play-api.js promote <套件名> <versionCode>         內部測試那一版推到正式版：只檢查，不生效（試跑）
 // node tools/play-api.js promote <套件名> <versionCode> --go    真的推到正式版並送審，審查過就公開；要使用者說「發佈 vN」才加
-// upload 只動內部測試；promote 只收已經在內部測試、比正式版新的那一版，不能直接傳檔案到正式版。審查中會被擋下。說明檔格式：{"zh-TW":"…","en-US":"…"}
+// upload 會先看 aab 有沒有壓縮混淆，沒有就不傳（tools/bundle-check.js）。upload 只動內部測試；promote 只收已經在內部測試、比正式版新的那一版，不能直接傳檔案到正式版。審查中會被擋下。說明檔格式：{"zh-TW":"…","en-US":"…"}
 const fs = require('fs'), os = require('os'), path = require('path'), crypto = require('crypto');
 const KEY = path.join(os.homedir(), '.android-keys/play-upload.json'), HOST = 'https://androidpublisher.googleapis.com';
 const die = m => { throw new Error(m); };
@@ -40,6 +40,7 @@ const main = async () => {
   const [cmd, pkg, ...more] = process.argv.slice(2), go = more.includes('--go'), args = more.filter(x => x !== '--go'), [aab, notes] = args;
   const want = { status: 0, upload: 2, promote: 1 }[cmd];
   if (want === undefined || args.length !== want || !/^dev\.leilab\.[a-z0-9]+$/.test(pkg || '') || (cmd === 'promote' && !/^[1-9]\d*$/.test(aab))) die('用法：node tools/play-api.js status <套件名>｜upload <套件名> <aab> <說明檔> [--go]｜promote <套件名> <versionCode> [--go]');
+  if (cmd === 'upload') { const bad = require('./bundle-check.js').check(aab); if (bad.length) die('不合上架標準（要壓縮混淆），沒有上傳：\n  ' + bad.join('\n  ')); }
   const token = await login(), base = `/androidpublisher/v3/applications/${pkg}/edits`;
   const call = async (method, url, body, type = 'application/json', ms = 30000) => {
     const r = await fetch(HOST + url, { method, headers: { authorization: `Bearer ${token}`, ...(body ? { 'content-type': type } : {}) }, body, signal: AbortSignal.timeout(ms) });
