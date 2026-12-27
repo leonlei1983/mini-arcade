@@ -116,5 +116,5 @@ async function table() {
     return process.stdout.write(JSON.stringify({ ...more, rank, name, ver: ver && `${ver}（${code}）`, live, dirty: dirty ? dirty.split('\n').length : 0, next: notes.hold ? `先停著：${notes.hold}` : n ? (/^商店上是這一版/.test(n[1]) ? '審查中，等 Google' : `下一步：${n[1]}`) : '這一版已公開，沒有待辦' }), () => process.exit(0)); // 沒讀完的網頁連線會讓程式多等 20 秒
   }
   for (const [ok, what, how] of steps) console.log(`${ok ? '✅' : ok === null ? '－' : '❌'} ${what}${ok || !how ? '' : `\n     → ${how}`}`);
-  const next = steps.find(s => s[0] === false); console.log(next ? `\n下一步：${next[1]}` : '\n都完成了'); process.exit(next ? 1 : 0);
+  const next = steps.find(s => s[0] === false); console.log(next ? `\n下一步：${next[1]}` : offline ? '\n檔案都齊了。上傳、測試、發佈沒查，要連網再跑一次' : '\n都完成了'); process.exit(next ? 1 : 0);
 })();
