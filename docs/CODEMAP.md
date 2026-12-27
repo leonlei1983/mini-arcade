@@ -167,10 +167,10 @@
 - tools/check-runner-tilt.js｜55｜公路小隊：傾斜操控＋存檔 v1→v2 升級的瀏覽器檢查（手機尺寸、觸控）
 - tools/check-sound.js｜39｜瀏覽器實測聲音核心（shared/sound.js）：點畫面後聲音系統在跑；暫停（模擬鎖屏/切 App）時 live() 要是 false（不排音效）；
 - tools/check-update.js｜29｜實測「自動檢查新版」：用假網址把 repo 當網站，version.json 回比頁面新的版號，
-- tools/deps-check.py｜177｜開源套件安全檢查：python3 -I tools/deps-check.py [app-files|app-alarm|…]，不帶參數＝全部 App。不合就…｜http, gradle, npm, osv, about, remote +3
+- tools/deps-check.py｜222｜開源套件安全檢查：python3 -I tools/deps-check.py [app-files|app-alarm|…]，不帶參數＝全部 App。不合就…｜http, gradle, npm, licence, npm_licences, verdict +6
 - tools/doodle-levels.js｜13｜塗鴉守衛隊平衡檢查：每關跑三種機器人，印出剩幾條命、花多久
 - tools/games.js｜52｜上架遊戲總覽：games/ 底下每個 game-*、app-* repo 的狀態。
-- tools/launch.js｜132｜上架走到哪、下一步誰做：每次都從檔案、線上網站、Google Play 現況算出來，不靠記憶｜listing, images, table
+- tools/launch.js｜135｜上架走到哪、下一步誰做：每次都從檔案、線上網站、Google Play 現況算出來，不靠記憶｜listing, images, table
 - tools/make-bgm.sh｜37｜把素材工廠交來的一首 FLAC 做成遊戲 BGM：交付登記（aimm deliver，帶 usage 標記）→ 照節拍切循環段 → 壓到 -28 LUFS 轉…
 - tools/parking-levels.js｜25｜叭叭停車場關卡檢查：每關的車數、要分幾波、一開始能直接開走幾台、亂點平均撞幾次｜randomBumps
 - tools/pin-levels.js｜52｜除錯用：看拔插銷救援的關卡（純 node、不開伺服器）｜png, draw

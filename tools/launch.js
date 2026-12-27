@@ -78,10 +78,13 @@ async function table() {
     if (!flag || build) { const r = run('python3', ['-I', path.join(__dirname, 'deps-check.py'), name]); if (!r.ok && !fs.existsSync(memo)) scan = r.out.slice(-200); }
     const last2 = JSON.parse(read(memo) || 'null'), sets = ['app/build.gradle.kts', 'core/build.gradle.kts', 'package-lock.json', 'android/app/build.gradle', 'android/gradle.properties'].map(f => path.join(dir, f)).filter(f => fs.existsSync(f));
     const why = !last2 ? scan || `還沒掃過：${depsCmd}` : Date.now() / 1000 - last2.at > 7 * 86400 || sets.some(f => fs.statSync(f).mtimeMs / 1000 > last2.at) ? `要重掃：${depsCmd}` : last2.bad.join('\n       ');
-    add(!why, '開源套件安全（木馬、漏洞、指紋、版本寫死）', why); // 上傳時也會擋
+    add(!why, '開源套件安全（木馬、漏洞、指紋、版本寫死、授權）', why); // 上傳時也會擋
+    // 寬鬆授權（Apache、MIT…）不用公開原始碼，但 App 裡要附授權聲明（使用者 2026-12-27：「使用開源套件要注意這個, 請寫到流程內」）
+    const notice = run('git', ['-c', 'core.quotepath=off', 'ls-files', '--', 'app/src', 'web']).out.split('\n').some(f => /licen[sc]es?\/index\.json$/.test(f));
+    add(notice, 'App 裡看得到開源授權', '加「開放原始碼授權」頁：照 app-files 的 tools/make_licenses.py 與 LicenseScreen，清單放 licenses/index.json');
   } else add(false, '包成 App', '還沒有 Android 專案');
   if (build) {
-    const lack = steps.filter(([ok, what]) => !ok && /^(打包環境|開源套件安全|上傳金鑰)/.test(what)).map(([, what, how]) => `${what}：${how}`);
+    const lack = steps.filter(([ok, what]) => !ok && /^(打包環境|開源套件安全|App 裡看得到開源授權|上傳金鑰)/.test(what)).map(([, what, how]) => `${what}：${how}`);
     if (fs.existsSync(path.join(dir, 'tools/store-images.sh'))) {   // 使用者 2026-12-27：「舊畫面能換就盡量換」→ 打包前用現在的畫面重做商店圖，有變就先停
       const r = run('bash', ['tools/store-images.sh']), old = run('git', ['status', '--porcelain', '--', 'store/out']).out.trim();
       if (!r.ok) lack.push('商店圖做不出來：' + r.out.slice(-150)); else if (old) lack.push(`商店圖還是舊畫面，已經重做（${[...old.matchAll(/([\w-]+\.png)/g)].map(m => m[1]).join('、')}）：看過再提交，使用者同意後換到商店頁`);
@@ -101,7 +104,7 @@ async function table() {
     // 線上現況跟下一版的準備分開：這一版已經送去正式版，打包那幾步就是下一版的事
     shop = await require('./play-status.js').shown(pkg).catch(() => '?'); sent = prod.some(c => c >= Number(code)); tested = inside.some(c => c >= Number(code)); known = shop !== '?' && (r.ok || /Package not found|Play 回 403/.test(r.out)); // 查不到就不要報給產品頁；403＝還沒開上傳權限，是待辦不是查不到（2026-12-27 每小時的更新因此失敗）
     live = shop ? `線上 ${shop}` : prod.length ? '還沒公開' : inside.length ? `內測 ${Math.max(...inside)}` : '';
-    if (sent) for (const s of steps) if (s[0] === false && /^(正式版檔案|壓縮混淆|開源套件安全)/.test(s[1])) { s[0] = null; s[2] = '這一版已經送出，下一版打包時會再查'; }
+    if (sent) for (const s of steps) if (s[0] === false && /^(正式版檔案|壓縮混淆|開源套件安全|App 裡看得到開源授權)/.test(s[1])) { s[0] = null; s[2] = '這一版已經送出，下一版打包時會再查'; }
     add(inside.concat(prod).some(c => c >= Number(code)), '這一版放到內部測試', '使用者同意這一版後 play-api.js upload … --go（第一次可能要在網頁手動上傳）');
     add(!!notes.product, '內購商品', '要先有一版上傳過才能建；沒有內購在 docs/launch.json 寫 "product":"none"');
     const manifest = ['app/src/main', 'app/src/store', 'android/app/src/main'].map(d => read(path.join(dir, d, 'AndroidManifest.xml'))).join('\n'), forms = require('./store-page.js').formsLeft(manifest, notes.forms);
