@@ -102,7 +102,7 @@ async function table() {
     add(!!notes.product, '內購商品', '要先有一版上傳過才能建；沒有內購在 docs/launch.json 寫 "product":"none"');
     const manifest = ['app/src/main', 'app/src/store', 'android/app/src/main'].map(d => read(path.join(dir, d, 'AndroidManifest.xml'))).join('\n'), forms = require('./store-page.js').formsLeft(manifest, notes.forms);
     add(!forms.length, '後台問卷與設定', `還沒填：${forms.join('、')}\n       一次把全部答案給使用者確認，連同要代他同意的條款（內容分級＝IARC 服務條款），同意後我填，填一項記一項`);
-    const page = r.ok ? run('node', [path.join(__dirname, 'play-api.js'), 'listing', pkg]) : { ok: false, out: '要先有上傳權限' }, pageStep = () => add(page.ok, '商店頁放上去了，跟本機一樣', `${page.out.replace(/^❌ /m, '').split('\n').map(t => t.trim()).join('；').slice(0, 300)}\n       使用者同意內容後 node tools/play-api.js listing ${pkg} --go`);
+    const page = r.ok ? run('node', [path.join(__dirname, 'play-api.js'), 'listing', pkg]) : { ok: false, out: '要先有上傳權限' }, pageStep = () => add(page.ok, '商店頁放上去了，跟本機一樣', `${page.out.replace(/^❌ /m, '').split('\n').map(t => t.trim()).join('；').slice(0, 300)}${/還沒上傳過任何版本/.test(page.out) ? '' : `\n       使用者同意內容後 node tools/play-api.js listing ${pkg} --go`}`);
     if (!shop) pageStep(); // 還沒公開：送審前就要放好。已公開的：新版上線後才換，免得說明比 App 新
     const untested = sent ? [] : require('./tested.js').check(dir, code), mine = untested.filter(t => !t.startsWith('手機：'));
     add(!untested.length, `${untested.length && !mine.length ? '【使用者】' : ''}該測的都測完`, untested.join('\n       ')); // 看測試清單，不看天數；promote 也會擋

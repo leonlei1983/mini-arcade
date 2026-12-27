@@ -44,7 +44,7 @@ async function apply(want, changes, { put, del, upload }) {
 }
 
 // 後台要人填、API 查不到的：每一款都要的，加上用到某個權限才要的
-const BASE = ['隱私權政策', '廣告', '登入詳細資料', '內容分級', '目標對象', '資料安全性', '廣告 ID', '政府', '金融', '健康', '應用程式類別', '測試人員名單', '發布國家'];
+const BASE = ['隱私權政策', '廣告', '登入詳細資料', '內容分級', '目標對象', '資料安全性', '廣告 ID', '政府', '金融', '健康', 'AI 素材聲明', '應用程式類別', '測試人員名單', '發布國家'];
 const BY_PERMISSION = { MANAGE_EXTERNAL_STORAGE: '所有檔案存取權', REQUEST_INSTALL_PACKAGES: '安裝套件權限', FOREGROUND_SERVICE_MEDIA_PLAYBACK: '前景服務（附示範影片）', FOREGROUND_SERVICE_DATA_SYNC: '前景服務（附示範影片）', FOREGROUND_SERVICE_SPECIAL_USE: '前景服務（附示範影片）', FOREGROUND_SERVICE_SYSTEM_EXEMPTED: '前景服務（附示範影片）', USE_FULL_SCREEN_INTENT: '全螢幕通知', USE_EXACT_ALARM: '精確鬧鐘', QUERY_ALL_PACKAGES: '查看所有 App', READ_MEDIA_IMAGES: '相片和影片權限', READ_MEDIA_VIDEO: '相片和影片權限', ACCESS_BACKGROUND_LOCATION: '背景定位' };
 /** forms：舊款寫一個日期＝全部填過；新款寫 {"內容分級":"2026-12-27",…} */
 function formsLeft(manifest, forms) {

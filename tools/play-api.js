@@ -4,6 +4,7 @@
 // node tools/play-api.js upload <套件名> <aab> <說明檔> --go     真的放到「內部測試」；要使用者同意這一版才加
 // node tools/play-api.js promote <套件名> <versionCode>         內部測試那一版推到正式版：只檢查，不生效（試跑）
 // node tools/play-api.js promote <套件名> <versionCode> --go    真的推到正式版並送審，審查過就公開；要使用者說「發佈 vN」才加
+// node tools/play-api.js access <套件名>                      能不能改商店頁：在會丟掉的草稿裡試寫一次，後台不會變；不能就 exit 1
 // node tools/play-api.js listing <套件名>                     商店頁（文字、圖、聯絡方式）跟本機差在哪；不改任何東西，有差就 exit 1
 // node tools/play-api.js listing <套件名> --go                把不一樣的換成本機的並送出；已公開的 App 會直接送審，要使用者同意這次的內容才加
 // upload 會先看 aab 有沒有壓縮混淆，沒有就不傳（tools/bundle-check.js），再掃開源套件（tools/deps-check.py）。upload 只動內部測試；promote 只收已經在內部測試、比正式版新的那一版，不能直接傳檔案到正式版。審查中會被擋下。說明檔格式：{"zh-TW":"…","en-US":"…"}
@@ -41,31 +42,41 @@ function planPromote(tracks, code) {
 // 套件名 → games/ 底下的資料夾
 const folder = pkg => { const root = path.join(__dirname, '../games'); return fs.readdirSync(root).find(n => ['app/build.gradle.kts', 'android/app/build.gradle'].some(f => { const p = path.join(root, n, f); return fs.existsSync(p) && fs.readFileSync(p, 'utf8').includes(`"${pkg}"`); })); };
 
+// Google 規定：一個版本都沒上傳過的新 App，API 不能改（送出時回 403），也讀不到後台存的草稿（2026-12-27 檔案櫃）
+const uploaded = tracks => (tracks || []).some(t => (t.releases || []).some(r => (r.versionCodes || []).length));
+const FIRST = '這款還沒上傳過任何版本，Google 只准在網頁上改，API 也讀不到後台的草稿：用瀏覽器放商店頁，並在網頁上傳第一版；之後就能用這支工具';
+
 const main = async () => {
   const [cmd, pkg, ...more] = process.argv.slice(2), go = more.includes('--go'), args = more.filter(x => x !== '--go'), [aab, notes] = args;
-  const want = { status: 0, listing: 0, upload: 2, promote: 1 }[cmd];
-  if (want === undefined || args.length !== want || !/^dev\.leilab\.[a-z0-9]+$/.test(pkg || '') || (cmd === 'promote' && !/^[1-9]\d*$/.test(aab))) die('用法：node tools/play-api.js status <套件名>｜listing <套件名> [--go]｜upload <套件名> <aab> <說明檔> [--go]｜promote <套件名> <versionCode> [--go]');
+  const want = { status: 0, access: 0, listing: 0, upload: 2, promote: 1 }[cmd];
+  if (want === undefined || args.length !== want || !/^dev\.leilab\.[a-z0-9]+$/.test(pkg || '') || (cmd === 'promote' && !/^[1-9]\d*$/.test(aab))) die('用法：node tools/play-api.js status <套件名>｜access <套件名>｜listing <套件名> [--go]｜upload <套件名> <aab> <說明檔> [--go]｜promote <套件名> <versionCode> [--go]');
   if (cmd === 'upload') { const bad = require('./bundle-check.js').check(aab); if (bad.length) die('不合上架標準（要壓縮混淆），沒有上傳：\n  ' + bad.join('\n  ')); }
   if (cmd === 'upload') { const dir = folder(pkg); if (!dir) die(`games/ 裡找不到 ${pkg}`); const r = require('child_process').spawnSync('python3', ['-I', path.join(__dirname, 'deps-check.py'), dir], { encoding: 'utf8' }); if (r.status !== 0) die('開源套件檢查沒過，沒有上傳：\n' + (r.stdout || '') + (r.stderr || '')); }
   const token = await login(), base = `/androidpublisher/v3/applications/${pkg}/edits`;
+  const edit0 = `/${pkg}/edits`;
   const call = async (method, url, body, type = 'application/json', ms = 30000) => {
     const r = await fetch(HOST + url, { method, headers: { authorization: `Bearer ${token}`, ...(body ? { 'content-type': type } : {}) }, body, signal: AbortSignal.timeout(ms) });
     const t = await r.text(); let j = {}; try { j = t ? JSON.parse(t) : {}; } catch (_) { }
     if (/status draft may be created on draft app/.test(t)) die(cmd === 'upload' ? '這款還是草稿，Google 只收草稿版本' : '這款還沒公開過，Google 不讓 API 推第一個正式版：到 Play Console「正式版 → 建立新版本 → 從檔案庫新增」，存好後在「發布總覽」送審');
-    if (r.status === 403 && cmd === 'listing' && method !== 'GET') die('Play 回 403：play-upload 沒有改商店頁的權限，沒有改到任何東西。【使用者】Play Console「使用者和權限」→ play-upload →「應用程式權限」→ 點這款 App → 勾「商店發布」底下的「管理商店發布情況」→ 套用 → 儲存變更');
-    if (!r.ok) die(`Play 回 ${r.status}：${(j.error && j.error.message) || t.slice(0, 200)}`);
+    if (!r.ok) die(`Play 回 ${r.status}（${method} ${url.split(edit0).pop().split('?')[0]}）：${(j.error && j.error.message) || t.slice(0, 200)}`);
     return j;
   };
   const edit = (await call('POST', base, '{}')).id; let done = false;
   try {
     const show = async () => { for (const t of (await call('GET', `${base}/${edit}/tracks`)).tracks || []) for (const r of t.releases || []) console.log(`  ${t.track}：${r.name || '（沒名稱）'}　versionCode ${(r.versionCodes || []).join('、') || '無'}　${r.status}`); };
     if (cmd === 'status') { console.log(`✅ 連得上 ${pkg}`); await show(); return; }
+    if (cmd === 'access') {
+      const { CONTACT } = require('./store-page.js'), url = `${base}/${edit}/`, bad = [], first = await call('GET', url + 'details'), lang = first.defaultLanguage || 'zh-TW', l = await call('GET', `${url}listings/${lang}`).catch(() => ({ title: '試寫' }));
+      for (const [what, u, b] of [['聯絡方式', 'details', CONTACT], ['文字', `listings/${lang}`, { language: lang, title: l.title }]]) { try { await call('PATCH', url + u, JSON.stringify(b)); console.log(`✅ 能改${what}`); } catch (e) { bad.push(what); console.log(`  不能改${what}：${e.message}`); } }
+      if (bad.length) die(`不能改${bad.join('、')}`); return;
+    }
     if (cmd === 'listing') {
       const page = require('./store-page.js'), dir = folder(pkg); if (!dir) die(`games/ 裡找不到 ${pkg}`);
       const want = page.local(path.join(__dirname, '../games', dir)), url = `${base}/${edit}/`;
       const get = async u => { try { return await call('GET', url + u); } catch (e) { if (/^Play 回 404/.test(e.message)) return null; throw e; } }, list = await page.diff(want, get);
       for (const c of list) console.log(`  ${c.what}`);
       if (!list.length) { console.log('✅ 商店頁跟本機一樣'); return; }
+      if (!uploaded((await call('GET', `${base}/${edit}/tracks`)).tracks)) die(FIRST);
       if (!go) die(`商店頁有 ${list.length} 處跟本機不一樣`);
       await page.apply(want, list, { put: (u, b, m) => call(m, url + u, JSON.stringify(b)), del: u => call('DELETE', url + u), upload: (u, b) => call('POST', `/upload${url}${u}?uploadType=media`, b, 'image/png', 120000) });
       const rest = await page.diff(want, get); if (rest.length) die('換完還是不一樣，沒有送出：' + rest.map(c => c.what).join('、'));
@@ -97,4 +108,4 @@ const main = async () => {
   } finally { if (!done) await call('DELETE', `${base}/${edit}`).catch(() => { }); }
 };
 if (require.main === module) main().catch(e => { console.error('❌ ' + e.message); process.exit(1); });
-module.exports = { planPromote };
+module.exports = { planPromote, uploaded };
