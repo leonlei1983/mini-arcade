@@ -109,6 +109,8 @@ async function table() {
     add(!!notes.product, '內購商品', '要先有一版上傳過才能建；沒有內購在 docs/launch.json 寫 "product":"none"');
     const manifest = ['app/src/main', 'app/src/store', 'android/app/src/main'].map(d => read(path.join(dir, d, 'AndroidManifest.xml'))).join('\n'), forms = require('./store-page.js').formsLeft(manifest, notes.forms);
     add(!forms.length, '後台問卷與設定', `還沒填：${forms.join('、')}\n       一次把全部答案給使用者確認，連同要代他同意的條款（內容分級＝IARC 服務條款），同意後我填，填一項記一項`);
+    // 廣告每款都要在 AdMob 後台各自發布同意訊息，沒發布的話歐洲使用者不會被詢問（候鳥鐘、檔案櫃漏過）；後台查不到，發布後記 docs/launch.json 的 consent
+    if (/gms\.ads\.APPLICATION_ID/.test(manifest)) add(!!notes.consent, '歐盟同意視窗', 'AdMob「隱私權與訊息 → 歐洲法規」替這一款建立並發布（要先有公開的隱私權政策網址），使用者同意後做，做完在 docs/launch.json 記 "consent":"日期"');
     const page = r.ok ? run('node', [path.join(__dirname, 'play-api.js'), 'listing', pkg]) : { ok: false, out: '要先有上傳權限' }, pageStep = () => add(page.ok, '商店頁放上去了，跟本機一樣', `${page.out.replace(/^❌ /m, '').split('\n').map(t => t.trim()).join('；').slice(0, 300)}${/還沒上傳過任何版本/.test(page.out) ? '' : `\n       使用者同意內容後 node tools/play-api.js listing ${pkg} --go`}`);
     if (!shop) pageStep(); // 還沒公開：送審前就要放好。已公開的：新版上線後才換，免得說明比 App 新
     const untested = sent ? [] : require('./tested.js').check(dir, code), mine = untested.filter(t => !t.startsWith('手機：'));

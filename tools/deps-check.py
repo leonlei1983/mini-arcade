@@ -17,7 +17,7 @@ from email.utils import parsedate_to_datetime
 
 ROOT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'games')
 # App → (gradle 所在資料夾, 要看的版本)
-CONF = {'game-white-cell': ('android', ['releaseRuntimeClasspath']), 'app-files': ('', ['storeReleaseRuntimeClasspath', 'ownReleaseRuntimeClasspath']), 'app-alarm': ('', ['storeReleaseRuntimeClasspath', 'ownReleaseRuntimeClasspath']), 'app-ssh': ('', ['releaseRuntimeClasspath'])}
+CONF = {'game-white-cell': ('android', ['releaseRuntimeClasspath']), 'game-jelly-shop': ('android', ['releaseRuntimeClasspath']), 'app-files': ('', ['storeReleaseRuntimeClasspath', 'ownReleaseRuntimeClasspath']), 'app-alarm': ('', ['storeReleaseRuntimeClasspath', 'ownReleaseRuntimeClasspath']), 'app-ssh': ('', ['releaseRuntimeClasspath'])}
 REPOS = ['https://dl.google.com/dl/android/maven2/', 'https://repo1.maven.org/maven2/']
 DAYS = 7
 MEMO = os.path.join(os.path.dirname(ROOT), '.run/deps')
