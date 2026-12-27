@@ -1,0 +1,14 @@
+{
+  "androidx.appcompat:appcompat|剪貼簿": "Google 官方元件：輸入框的貼上",
+  "androidx.browser:browser|剪貼簿": "Google 官方元件：長按連結的「複製」",
+  "androidx.compose.foundation:foundation-android|剪貼簿": "Google 官方元件：輸入框的複製貼上",
+  "androidx.compose.ui:ui-android|剪貼簿": "Google 官方元件：輸入框的複製貼上",
+  "androidx.compose.ui:ui-android|無障礙控制": "Google 官方元件：讓報讀軟體讀得到畫面，不是去控制別的 App",
+  "androidx.compose.material3:material3-android|無障礙控制": "Google 官方元件：查報讀軟體有沒有開，提示停久一點",
+  "androidx.core:core|無障礙控制": "Google 官方元件：查報讀軟體有沒有開",
+  "com.google.android.material:material|無障礙控制": "Google 官方元件：查報讀軟體有沒有開，提示停久一點",
+  "com.google.android.gms:play-services-basement|載入外面的程式": "Google 官方：DynamiteModule，從手機上的 Google Play 服務載入模組",
+  "com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk|載入外面的程式": "Google 廣告套件本身，程式打亂過看不到細節；信任來源是 Google 官方倉庫與指紋",
+  "com.google.android.libraries.ads.mobile.sdk:ads-mobile-sdk|剪貼簿": "Google 廣告套件本身，程式打亂過看不到細節；信任來源是 Google 官方倉庫與指紋",
+  "org.chromium.net:cronet|載入外面的程式": "Google 的 Chromium 連線元件，找 App 自己分開安裝的模組"
+}

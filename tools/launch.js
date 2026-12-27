@@ -65,6 +65,12 @@ async function table() {
     const last = Math.max(0, ...src.map(f => fs.statSync(path.join(dir, f)).mtimeMs / 1000));
     add(files.length > 0 && !dirty && fs.statSync(files[0]).mtimeMs / 1000 >= last, `正式版檔案 ${ver || '？'}（${code || '？'}）`, !files.length ? '還沒打包：./run.sh release（App）或 tools/build-app.js --release（遊戲）' : dirty ? '還有沒提交的檔' : '打包後又改過程式，重新打包');
     bad = files.length ? require('./bundle-check.js').check(files[0]) : ['打包後才看得到']; add(!bad.length, '壓縮混淆', bad.join('；')); // 每款的標準，上傳時也會擋
+    // 開源套件：單款現掃；總表和離線看上次的紀錄（同時跑太多 Gradle 會卡），套件設定改過或超過 7 天要重掃
+    const memo = path.join(__dirname, '../.run/deps', `${name}.json`), depsCmd = `python3 -I tools/deps-check.py ${name}`; let scan = '';
+    if (!flag) { const r = run('python3', ['-I', path.join(__dirname, 'deps-check.py'), name]); if (!r.ok && !fs.existsSync(memo)) scan = r.out.slice(-200); }
+    const last2 = JSON.parse(read(memo) || 'null'), sets = ['app/build.gradle.kts', 'core/build.gradle.kts', 'package-lock.json', 'android/app/build.gradle', 'android/gradle.properties'].map(f => path.join(dir, f)).filter(f => fs.existsSync(f));
+    const why = !last2 ? scan || `還沒掃過：${depsCmd}` : Date.now() / 1000 - last2.at > 7 * 86400 || sets.some(f => fs.statSync(f).mtimeMs / 1000 > last2.at) ? `要重掃：${depsCmd}` : last2.bad.join('\n       ');
+    add(!why, '開源套件安全（木馬、漏洞、指紋、版本寫死）', why); // 上傳時也會擋
   } else add(false, '包成 App', '還沒有 Android 專案');
   if (pkg && !offline) {
     const r = run('node', [path.join(__dirname, 'play-api.js'), 'status', pkg]), codes = t => [...r.out.matchAll(new RegExp(`${t}：.*versionCode ([\\d、]+)`, 'g'))].flatMap(m => m[1].split('、').map(Number));
