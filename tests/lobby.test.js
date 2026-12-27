@@ -12,7 +12,11 @@ let n = 0;
 for (const g of games) {
   assert.ok(g.slug && g.title && g.desc, `games.js 每筆要有 slug、title、desc：${JSON.stringify(g)}`);
   assert.ok(fs.existsSync(path.join(ROOT, g.slug, 'index.html')), `${g.slug}/index.html 不存在`);
-  if (g.status === 'play') {
+  if (g.status === 'store') {
+    assert.ok(/^https:\/\/play\.google\.com\/store\/apps\/details\?id=dev\.leilab\./.test(g.store || ''), `${g.slug} 要填 store（Google Play 網址）`);
+    assert.ok(fs.readFileSync(path.join(ROOT, g.slug, 'index.html'), 'utf8').includes(g.store) && !fs.existsSync(path.join(ROOT, g.slug, 'js')), `${g.slug} 已上架：網頁版程式要拿掉，index.html 只留指路`);
+  }
+  if (g.status !== 'soon') {
     assert.ok(g.cover, `${g.slug} 沒有封面（games.js 的 cover）。用 node tools/shoot-covers.js ${g.slug} 截一張`);
     const file = path.join(ROOT, g.cover.split('?')[0]);
     assert.ok(fs.existsSync(file), `${g.slug} 的封面 ${g.cover} 不存在`);

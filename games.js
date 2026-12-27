@@ -1,5 +1,6 @@
 // 大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。
 // status: 'play'（可以玩）| 'soon'（製作中，卡片不能點）
+// status: 'store'（已上架，網頁版拿掉）：store 填 Google Play 網址，卡片直接連過去；<slug>/index.html 留一頁指路，舊連結才不會壞
 // cover: 封面截圖（能玩的遊戲必填，tests/lobby.test.js 會擋；用 node tools/shoot-covers.js <slug> 截）
 window.ARCADE_GAMES = [
   {
@@ -35,7 +36,8 @@ window.ARCADE_GAMES = [
     desc: '圓滾滾的白血球被細菌大軍包圍！攻擊全自動，你只管走位撿能量升級，武器越疊越多，一圈一圈清掉幾百隻細菌，打倒病毒王。',
     tags: ['割草', '自動攻擊', '升級'],
     color: '#3fbf7f',
-    status: 'play',
+    status: 'store',
+    store: 'https://play.google.com/store/apps/details?id=dev.leilab.whitecell',
     cover: 'white-cell/cover.jpg?v=1',
   },
   {

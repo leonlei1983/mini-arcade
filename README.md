@@ -40,7 +40,7 @@ for f in /Users/leon.lei/workspace/mini-arcade/tests/*.test.js; do node "$f" || 
 | `runner` | 公路小隊（跑酷射擊，10 關＋升級商店） | 第一版可以玩 |
 | `jelly-shop` | 果凍點心舖（打史萊姆→做布丁→賣給顧客→解鎖擴建，10 個解鎖約 20 分鐘） | 第一版可以玩 |
 | `cat-guard` | 黑貓保衛戰（畫線保護，18 關，墨水越少星星越多） | 第一版可以玩 |
-| `white-cell` | 白血球出動（俯視割草，約 5 分鐘打倒病毒王，夥伴解鎖） | 第一版可以玩 |
+| `white-cell` | 白血球出動（俯視割草） | 已上架 Google Play，這裡只留指路頁 |
 | `chalk-home` | 粉筆放學路（畫線帶小朋友回同色的家，同時出發不能相撞，躲水坑、車、狗，12 關，一次成功三星） | 第一版可以玩 |
 | `doodle-guard` | 塗鴉守衛隊（塔防：鉛筆塔、墨水瓶、膠水塔擋墨漬蟲偷吃餅乾，12 關，一口都沒被咬三星） | 第一版可以玩 |
 | `ant-march` | 螞蟻大遠征（人數門跑酷：左右二選一算數門、撞紅螞蟻相減、籬笆分路、終點大軍，15 關，剩越多星越多） | 第一版可以玩 |
@@ -60,7 +60,7 @@ for f in /Users/leon.lei/workspace/mini-arcade/tests/*.test.js; do node "$f" || 
 | 角色、場景、道具 | 手寫 SVG（`runner/js/chars.js`、`art.js`、`cat-guard/js/chars.js`、`jelly-shop/js/theme.js`），本專案原創 | 自有 | 可 |
 | 音效 | WebAudio 即時合成（各遊戲 `js/audio.js`），沒有音檔 | 自有 | 可 |
 | Matter.js 0.20.0（`cat-guard/vendor/`） | 2D 物理引擎；檔頭標 MIT，SHA-256 與 npm 官方建置（unpkg）一致 | MIT | 可（保留檔頭版權聲明） |
-| 背景音樂（`runner/`、`cat-guard/`、`jelly-shop/`、`white-cell/`、`pin-rescue/` 的 `audio/bgm.mp3`） | 各遊戲 BGM；ai-multimodal 素材工廠用 ACE-Step 1.5 生成（2026-12-13 交付，T-1246），原始 FLAC 不進 git，mp3 由 ffmpeg 轉出 | 依 `audio/bgm.mp3.usage.json`：commercial、無附帶條件 | 可 |
+| 背景音樂（`runner/`、`cat-guard/`、`jelly-shop/`、`pin-rescue/` 的 `audio/bgm.mp3`） | 各遊戲 BGM；ai-multimodal 素材工廠用 ACE-Step 1.5 生成（2026-12-13 交付，T-1246），原始 FLAC 不進 git，mp3 由 ffmpeg 轉出 | 依 `audio/bgm.mp3.usage.json`：commercial、無附帶條件 | 可 |
 | 背景音樂（`paper-tower/`、`three-doors/`、`toy-cannon/`、`honk-parking/`、`chalk-home/`、`doodle-guard/`、`ant-march/` 的 `audio/bgm.mp3`） | 紙塔大胃王、古宅三扇門、玩具砲台大進擊、叭叭停車場、粉筆放學路、塗鴉守衛隊、螞蟻大遠征 BGM（`tools/make-bgm.sh` 產生）；ai-multimodal 素材工廠用 ACE Music V1 Flash 生成（2026-12-14～15），照節拍切成約 57–64 秒循環段、壓到 -28 LUFS；原始 FLAC 不進 git | 依 `audio/bgm.mp3.usage.json`：commercial＋條件：遊戲標題畫面要顯示「ACE Music」並連到 https://acemusic.ai（已加）；不可拿來訓練模型；不可放在付費音樂生成 API 後面；年營收首次超過 50 萬美元要通知 | 可（照條件） |
 | 大廳封面 `*/cover.jpg` | 自己遊戲的截圖 | 自有 | 可 |
 | Playwright（只在本機測試用，不隨網頁發布） | 瀏覽器自動測試 | Apache-2.0 | 可 |

@@ -58,16 +58,16 @@
 <script>
   const grid = document.getElementById('grid');
   for (const g of window.ARCADE_GAMES) {
-    const playable = g.status === 'play';
+    const store = g.status === 'store', playable = store || g.status === 'play';
     const el = document.createElement(playable ? 'a' : 'div');
     el.className = 'card' + (playable ? '' : ' soon');
-    if (playable) el.href = `./${g.slug}/`;
+    if (playable) el.href = store ? g.store : `./${g.slug}/`;
     const cover = document.createElement('div');
     cover.className = 'cover';
     cover.style.background = `linear-gradient(135deg, ${g.color}, ${g.color}cc)`;
     if (g.cover) { const img = document.createElement('img'); img.src = './' + g.cover; img.alt = ''; img.loading = 'lazy'; cover.append(img); }
     const name = document.createElement('span'); name.textContent = g.title; cover.append(name);
-    if (!playable) { const b = document.createElement('span'); b.className = 'badge'; b.textContent = '製作中'; b.style.marginLeft = 'auto'; cover.append(b); }
+    if (store || !playable) { const b = document.createElement('span'); b.className = 'badge'; b.textContent = store ? 'Google Play' : '製作中'; b.style.marginLeft = 'auto'; cover.append(b); }
     const body = document.createElement('div');
     body.className = 'body';
     const p = document.createElement('p'); p.className = 'desc'; p.textContent = g.desc;

@@ -3,11 +3,11 @@
 由 `codemap`（lei-tools skill）產生，勿手改；commit 時 pre-commit 自動重產（手動：`codemap.py <repo>`）。
 索引只說「哪個檔管什麼」，改之前仍要讀該檔。格式：`repo 內路徑｜行數｜檔頭說明｜頂層名稱`（依目錄分節；grep 一行即可複製路徑）。
 
-## 程式檔（135 檔）
+## 程式檔（123 檔）
 
 ### （根目錄）
 
-- games.js｜113｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
+- games.js｜115｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
 
 ### `ant-march/`
 
@@ -166,7 +166,6 @@
 - tools/check-runner-tilt.js｜55｜公路小隊：傾斜操控＋存檔 v1→v2 升級的瀏覽器檢查（手機尺寸、觸控）
 - tools/check-sound.js｜39｜瀏覽器實測聲音核心（shared/sound.js）：點畫面後聲音系統在跑；暫停（模擬鎖屏/切 App）時 live() 要是 false（不排音效）；
 - tools/check-update.js｜29｜實測「自動檢查新版」：用假網址把 repo 當網站，version.json 回比頁面新的版號，
-- tools/check-white-cell-joy.js｜18｜白血球出動：搖桿不會卡住。node tools/check-white-cell-joy.js（不對就 exit 1）
 - tools/deps-check.py｜176｜開源套件安全檢查：python3 -I tools/deps-check.py [app-files|app-alarm|…]，不帶參數＝全部 App。不合就…｜http, gradle, npm, osv, about, remote +3
 - tools/doodle-levels.js｜13｜塗鴉守衛隊平衡檢查：每關跑三種機器人，印出剩幾條命、花多久
 - tools/games.js｜52｜上架遊戲總覽：games/ 底下每個 game-*、app-* repo 的狀態。
@@ -187,12 +186,11 @@
 - tools/play-status.js｜18｜商店上實際看得到哪一版：node tools/play-status.js 看 games/ 每個 App 的 Google Play 公開頁（套件名讀各款的…
 - tools/play-three-doors.js｜61｜古宅三扇門瀏覽器實測：手機尺寸開遊戲，真的點門：第 1 關選對、第 1 關選錯（火）、第 7 關連過兩道門、第 9 關熄燈門牌、第 10 關限時到、每種門後的…
 - tools/play-toy-cannon.js｜54｜玩具砲台大進擊瀏覽器實測：手機尺寸，真的用指標按住拖曳（追最划算的門）打第 1、第 8 關，鬆手停火、紅兵攻到砲台會輸、存檔、fps
-- tools/play-white-cell.js｜71｜白血球出動：瀏覽器實測（手機尺寸）。截圖：標題、開局、升級卡、後期混戰、王戰、結算；檢查主控台錯誤
 - tools/product-status.js｜32｜把每款 App 的現況寫給 hub「產品」頁：node tools/product-status.js [--check] （--check 只檢查格式不寫入）｜product
 - tools/route-levels.js｜49｜粉筆放學路關卡檢查：每關的 sol 能不能過、全部畫直線會怎樣（應該要失敗）｜runSubset, candidates, solve
 - tools/serve-games.py｜69｜上架前遊戲的試玩伺服器：只聽 127.0.0.1，手機經 Tailscale 連。｜games, Handler, title, Server
 - tools/serve-games.sh｜15｜上架前遊戲試玩網址。用法：tools/serve-games.sh start | stop | status
-- tools/shoot-covers.js｜163｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
+- tools/shoot-covers.js｜150｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
 - tools/tower-levels.js｜9｜紙塔大胃王關卡檢查：每關能不能贏、最高戰力、最佳順序、貪心玩法拿幾星（調關卡用）
 
 ### `toy-cannon/`
@@ -208,25 +206,8 @@
 - toy-cannon/js/render.js｜120｜玩具砲台大進擊：畫面（棋盤底圖、小兵先畫成小圖、門、積木城堡與國王、砲台與小隊長、碰撞小煙、城堡倒塌）
 - toy-cannon/js/sim.js｜121｜玩具砲台大進擊：遊戲邏輯（純邏輯，瀏覽器與 node 測試共用）：砲台射小兵、穿過倍增門變多、跟紅兵互撞、推倒城堡
 
-### `white-cell/`
-
-- white-cell/style.css｜82｜（無說明）
-
-### `white-cell/js/`
-
-- white-cell/js/art.js｜58｜白血球出動：載入 theme.js 的素材（SVG 字串或 PNG 檔），烘成點陣圖；細菌另外烘一份白色剪影（被打中閃白用）
-- white-cell/js/audio.js｜47｜白血球出動：音效（WebAudio 即時合成；聲音核心、背景音樂、防爆音在 shared/sound.js）
-- white-cell/js/data.js｜95｜白血球出動：遊戲資料（武器、被動、進化、敵人、出怪時間表、夥伴）。調數值只改這個檔。
-- white-cell/js/fx.js｜165｜白血球出動：特效系統（打擊感／爽感，業界叫 game feel、juice）
-- white-cell/js/main.js｜260｜白血球出動：輸入（搖桿／鍵盤）、畫面切換（標題、升級卡、寶箱、暫停、結算）、存檔、主迴圈
-- white-cell/js/render.js｜171｜白血球出動：畫面（Canvas 2D）。小白永遠在畫面中間、地圖無限延伸。
-- white-cell/js/sim.js｜377｜白血球出動：遊戲邏輯（純計算，不碰畫面；node 可直接測）
-- white-cell/js/theme.js｜528｜白血球出動：主題素材（換主題或換圖只改這個檔）
-- white-cell/js/weapons.js｜175｜白血球出動：武器與夥伴的行為（數值在 data.js）
-
-## 缺檔頭說明（4）
+## 缺檔頭說明（3）
 
 - cat-guard/style.css
 - jelly-shop/style.css
 - runner/style.css
-- white-cell/style.css

@@ -43,19 +43,6 @@ const SHOTS = {
       await page.waitForTimeout(800);
     },
   },
-  // 白血球出動：快轉到中期（一堆細菌圍上來、好幾種武器在打）
-  'white-cell': {
-    clipY: 290,
-    async go(page) {
-      await page.waitForSelector('#title:not(.hidden)', { timeout: 15000 });
-      await page.tap('#btnStart');
-      const BOT = require('fs').readFileSync(require('path').join(__dirname, 'play-white-cell.js'), 'utf8').match(/const BOT = `([\s\S]*?)`;/)[1];
-      await page.evaluate(`(${BOT})(140)`);
-      await page.waitForTimeout(500);
-      await page.evaluate(`(${BOT})(1.5)`);
-      await page.waitForTimeout(250);
-    },
-  },
   // 拔插銷救援：第 3 關先拔錯（岩漿往冒險家頭上倒），驚嚇＋「糟了！」那一刻
   'pin-rescue': {
     clipY: 520,
