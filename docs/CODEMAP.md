@@ -170,7 +170,7 @@
 - tools/deps-check.py｜222｜開源套件安全檢查：python3 -I tools/deps-check.py [app-files|app-alarm|…]，不帶參數＝全部 App。不合就…｜http, gradle, npm, licence, npm_licences, verdict +6
 - tools/doodle-levels.js｜13｜塗鴉守衛隊平衡檢查：每關跑三種機器人，印出剩幾條命、花多久
 - tools/games.js｜53｜上架遊戲總覽：games/ 底下每個 game-*、app-* repo 的狀態。
-- tools/launch.js｜137｜上架走到哪、下一步誰做：每次都從檔案、線上網站、Google Play 現況算出來，不靠記憶｜listing, images, table
+- tools/launch.js｜143｜上架走到哪、下一步誰做：每次都從檔案、線上網站、Google Play 現況算出來，不靠記憶｜listing, images, table
 - tools/make-bgm.sh｜37｜把素材工廠交來的一首 FLAC 做成遊戲 BGM：交付登記（aimm deliver，帶 usage 標記）→ 照節拍切循環段 → 壓到 -28 LUFS 轉…
 - tools/pace.js｜19｜正式版不要更新太密：距離上次推到正式版不到 14 天就擋（play-api.js promote 會看）｜early, record
 - tools/parking-levels.js｜25｜叭叭停車場關卡檢查：每關的車數、要分幾波、一開始能直接開走幾台、亂點平均撞幾次｜randomBumps

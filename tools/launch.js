@@ -27,7 +27,9 @@ function images(dir) {
   for (const n of shots) { const [w, h] = at(n), a = Math.min(w, h), b = Math.max(w, h); if (a < 320 || b > 3840 || b > a * 2.3) bad.push(`${n} 尺寸 ${w}×${h} 不合`); }
   return bad;
 }
-module.exports = { listing, images };
+// 免廣告、完整版只說「買一次就好，不用再付」，不承諾永久（使用者 2026-12-28：「把「永久」改成「買一次」」「請在流程上修改文字, 就是免廣告的描述」）；同一行有買賣或廣告的字才算，遊戲裡的永久強化不管
+const forever = text => text.split('\n').map(t => t.trim()).filter(t => /永久|永遠|終身|終生|一輩子|forever|lifetime|permanent/i.test(t) && /買|購|付費|完整版|廣告|purchase|\bbuy|\bads?\b|full version/i.test(t));
+module.exports = { listing, images, forever };
 if (require.main !== module) return;
 
 // 總表：每款各開一個查詢，同時最多 6 個
@@ -55,6 +57,10 @@ async function table() {
 
   let bad = listing(read(path.join(dir, 'docs/store-listing.md'))); add(!bad.length, '商店文字', bad.join('；') || '');
   bad = images(path.join(dir, 'store/out')); add(!bad.length, '商店圖', bad.join('；'));
+  if (notes.product !== 'none') {
+    const hit = run('git', ['-c', 'core.quotepath=off', 'ls-files', '--', 'app/src/main', 'app/src/store', 'web', 'docs/store-listing.md']).out.split('\n').filter(f => /\.(kt|xml|js|html|md)$/.test(f)).flatMap(f => forever(read(path.join(dir, f))).map(t => `${f}：${t.slice(0, 60)}`));
+    add(!hit.length, '付費說明不寫「永久」', `改成「買一次就好，不用再付」：\n       ${hit.join('\n       ')}`);
+  }
   const policy = fs.existsSync(path.join(dir, 'docs/privacy-policy.md')); add(policy, '隱私權政策寫好', '照程式實際行為寫 docs/privacy-policy.md');
   add(!!site.approved, '【使用者】同意隱私權政策', '給使用者看重點，同意後在 docs/site.json 填 approved');
   const policyLive = site.slug ? await online(`${SITE}/privacy/${site.slug}/`) : false; add(policyLive, '隱私權政策已公開', 'node tools/app-site.js build → 提交 → games.js push → check');
@@ -84,7 +90,7 @@ async function table() {
     add(notice, 'App 裡看得到開源授權', '加「開放原始碼授權」頁：照 app-files 的 tools/make_licenses.py 與 LicenseScreen，清單放 licenses/index.json');
   } else add(false, '包成 App', '還沒有 Android 專案');
   if (build) {
-    const lack = steps.filter(([ok, what]) => !ok && /^(打包環境|開源套件安全|App 裡看得到開源授權|上傳金鑰)/.test(what)).map(([, what, how]) => `${what}：${how}`);
+    const lack = steps.filter(([ok, what]) => !ok && /^(打包環境|開源套件安全|App 裡看得到開源授權|上傳金鑰|付費說明不寫)/.test(what)).map(([, what, how]) => `${what}：${how}`);
     if (fs.existsSync(path.join(dir, 'tools/store-images.sh'))) {   // 使用者 2026-12-27：「舊畫面能換就盡量換」→ 打包前用現在的畫面重做商店圖，有變就先停
       const r = run(QUIET, ['bash', 'tools/store-images.sh']), old = run('git', ['status', '--porcelain', '--', 'store/out']).out.trim();
       if (!r.ok) lack.push('商店圖做不出來：' + r.out.slice(-150)); else if (old) lack.push(`商店圖還是舊畫面，已經重做（${[...old.matchAll(/([\w-]+\.png)/g)].map(m => m[1]).join('、')}）：看過再提交，使用者同意後換到商店頁`);
