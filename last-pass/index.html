@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#1a1412">
+<title>一夫當關 · mini-arcade</title>
+<link rel="stylesheet" href="style.css?v=1">
+<script src="../shared/update.js?v=1" data-slug="last-pass" data-v="1"></script>
+</head>
+<body>
+<div id="game">
+  <canvas id="view"></canvas>
+  <div id="labels"></div>
+  <div id="flash"></div>
+
+  <div id="hud" class="hidden">
+    <div class="top"><div id="bossBox"><div class="bn"><span id="bossName"></span><b id="bossHp"></b></div><div class="bar"><i id="bossLag"></i><i id="bossBar"></i></div></div><button id="btnMenu" aria-label="暫停">Ⅱ</button></div>
+    <div id="tip" class="hidden"></div>
+    <div id="warn" class="hidden">敵軍逼近！</div>
+  </div>
+
+  <div id="title" class="screen hidden">
+    <div class="logo">一夫當關</div>
+    <div class="intro" id="intro"></div>
+    <div class="grow"></div>
+    <div class="pick" id="pick"></div>
+    <button class="btn main" id="btnPlay">守住隘口</button>
+    <div class="row"><button class="btn" id="btnMute">聲音：開</button><a class="btn" href="../">回大廳</a></div>
+  </div>
+
+  <div id="end" class="screen hidden">
+    <div class="grow"></div>
+    <div class="etitle" id="endTitle"></div>
+    <div class="stats" id="stats"></div>
+    <button class="btn main" id="btnAgain">再守一次</button>
+    <div class="row"><button class="btn" id="btnHome">換一隊人</button></div>
+    <div class="grow"></div>
+  </div>
+</div>
+<script src="lib/three.min.js?v=1"></script>
+<script src="../shared/save.js?v=1"></script>
+<script src="../shared/sound.js?v=1"></script>
+<script src="js/sim.js?v=1"></script>
+<script src="js/themes.js?v=1"></script>
+<script src="js/models.js?v=1"></script>
+<script src="js/scene.js?v=1"></script>
+<script src="js/render.js?v=1"></script>
+<script src="js/audio.js?v=1"></script>
+<script src="js/main.js?v=1"></script>
+</body>
+</html>

@@ -3,11 +3,11 @@
 由 `codemap`（lei-tools skill）產生，勿手改；commit 時 pre-commit 自動重產（手動：`codemap.py <repo>`）。
 索引只說「哪個檔管什麼」，改之前仍要讀該檔。格式：`repo 內路徑｜行數｜檔頭說明｜頂層名稱`（依目錄分節；grep 一行即可複製路徑）。
 
-## 程式檔（128 檔）
+## 程式檔（137 檔）
 
 ### （根目錄）
 
-- games.js｜115｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
+- games.js｜124｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
 
 ### `ant-march/`
 
@@ -91,6 +91,20 @@
 - jelly-shop/js/render.js｜272｜果凍點心舖：畫面（canvas 2D，俯視角，鏡頭跟著主角）
 - jelly-shop/js/sim.js｜336｜果凍點心舖：遊戲邏輯（純邏輯，不碰 DOM；node 測試會載入）
 - jelly-shop/js/theme.js｜343｜果凍點心舖：主題素材（換主題或換圖只改這個檔）
+
+### `last-pass/`
+
+- last-pass/style.css｜48｜一夫當關：畫面版型（標題選陣營、血條、頭上數字、結算）
+
+### `last-pass/js/`
+
+- last-pass/js/audio.js｜35｜一夫當關：音效與戰鼓（WebAudio 即時合成；聲音核心、防爆音在 shared/sound.js）
+- last-pass/js/main.js｜85｜一夫當關：畫面切換（選陣營、戰鬥、結算）、拖曳操作、頭上數字、主迴圈
+- last-pass/js/models.js｜179｜一夫當關：3D 模型（全部用基本形狀拼，正常人比例約 7 頭身，不用外部模型檔）
+- last-pass/js/render.js｜131｜一夫當關：畫面。人海用 InstancedMesh（一種兵一次畫完），走路在顯示卡上算；屍體、碎片、火花、鏡頭震動也在這裡。只讀局面，不改規則
+- last-pass/js/scene.js｜68｜一夫當關：場景（峽谷、地面、火把、囚車、大門、重兵器、旗子）與打光
+- last-pass/js/sim.js｜152｜一夫當關：遊戲規則（純邏輯，瀏覽器與 node 測試共用）
+- last-pass/js/themes.js｜25｜一夫當關：三個陣營的設定表（模型名、配色、打光、文字）。加一個陣營＝加一列，不改規則與畫面程式
 
 ### `paper-tower/`
 
@@ -182,6 +196,7 @@
 - tools/play-doodle-guard.js｜72｜塗鴉守衛隊瀏覽器實測：手機尺寸、用真的點擊。第 1 關點空位蓋鉛筆塔、按出兵、升級，加速打完要三星；
 - tools/play-honk-parking.js｜45｜叭叭停車場瀏覽器實測：手機尺寸，用真的點擊（點車子所在的格子）過第 1 關三星、第 8 關故意撞一次與叫醒睡車、存檔、fps
 - tools/play-jelly-shop.js｜92｜果凍點心舖瀏覽器實測：手機 390x844。真的用手指拖曳搖桿走一段，再用機器人快轉幾分鐘，截圖、檢查存檔與主控台錯誤。
+- tools/play-last-pass.js｜25｜一夫當關瀏覽器實測：手機尺寸，真的用指標按住拖曳打完一局（贏），再不動一局（輸），換三個陣營、暫停、存檔、每秒幾格
 - tools/play-paper-tower.js｜67｜紙塔大胃王瀏覽器實測：手機尺寸開遊戲，真的用指標拖主角玩第 1 關、第 4 關照最佳順序三星、拖到大敵人會輸、存檔、fps
 - tools/play-pin-rescue.js｜47｜拔插銷救援瀏覽器實測：手機尺寸開遊戲、真的點插銷玩第 1 關到過關、看第 3 關水碰岩漿、失敗畫面、存檔。
 - tools/play-runner.js｜71｜公路小隊瀏覽器實測：手機尺寸 390x844、觸控，自動玩完第 1 關，檢查角色圖、存檔、主控台錯誤。
@@ -193,7 +208,7 @@
 - tools/route-levels.js｜49｜粉筆放學路關卡檢查：每關的 sol 能不能過、全部畫直線會怎樣（應該要失敗）｜runSubset, candidates, solve
 - tools/serve-games.py｜69｜上架前遊戲的試玩伺服器：只聽 127.0.0.1，手機經 Tailscale 連。｜games, Handler, title, Server
 - tools/serve-games.sh｜15｜上架前遊戲試玩網址。用法：tools/serve-games.sh start | stop | status
-- tools/shoot-covers.js｜150｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
+- tools/shoot-covers.js｜159｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
 - tools/store-page.js｜55｜商店頁（名稱、說明、圖、聯絡方式）：本機 docs/store-listing.md、store/out 跟 Google Play 後台差在哪；play-a…｜local, diff, apply, formsLeft
 - tools/tested.js｜22｜這一版該測的都測完了沒：沒測完不能推到正式版（launch.js 與 play-api.js promote 都會看）｜left, check
 - tools/tower-levels.js｜9｜紙塔大胃王關卡檢查：每關能不能贏、最高戰力、最佳順序、貪心玩法拿幾星（調關卡用）

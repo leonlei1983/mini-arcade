@@ -130,11 +130,20 @@ const SHOTS = {
       await page.waitForTimeout(120);
     },
   },
+  // 一夫當關：打開囚車、六個戰友衝出來的瞬間
+  'last-pass': {
+    clipY: 262,
+    async go(page) {
+      await page.waitForSelector('#title:not(.hidden)', { timeout: 15000 });
+      await page.evaluate(() => { const p = window.__pass; p.pick('han'); p.start(77); p.bot = 'smart'; p.pause(true); const g = p.g; while (g.t < 68.5) { window.Pass.bot(g, 'smart'); window.Pass.step(g, 1 / 60); g.events.length = 0; } for (let i = 0; i < 45; i++) p.tick(1 / 60); document.getElementById('tip').classList.add('hidden'); });
+      await page.waitForTimeout(250);
+    },
+  },
 };
 
 (async () => {
   const want = process.argv.slice(2);
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ args: ['--use-angle=metal', '--enable-gpu'] }); // 3D 的要用顯示卡畫，不然很慢
   for (const [slug, s] of Object.entries(SHOTS)) {
     if (want.length && !want.includes(slug)) continue;
     const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });

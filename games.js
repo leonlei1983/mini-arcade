@@ -112,4 +112,13 @@ window.ARCADE_GAMES = [
     status: 'play',
     cover: 'ant-march/cover.jpg?v=2',
   },
+  {
+    slug: 'last-pass',
+    title: '一夫當關',
+    desc: '隘口只剩你一個兵！按住左右拖：左邊救戰友、右邊打破大門放出整隊援軍，中間的千軍萬馬一直壓過來。漢軍弩兵、羅馬軍團、現代步兵三隊任選。',
+    tags: ['3D', '人海', '取捨'],
+    color: '#b8452c',
+    status: 'play',
+    cover: 'last-pass/cover.jpg?v=1',
+  },
 ];
