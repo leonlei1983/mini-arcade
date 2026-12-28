@@ -78,7 +78,7 @@ async function table() {
     const src = run('git', ['-c', 'core.quotepath=off', 'ls-files', '--', 'app/src/main', 'app/src/store', 'app/build.gradle.kts', 'core/src/main', 'web', 'android/app/build.gradle']).out.split('\n').filter(f => f && fs.existsSync(path.join(dir, f)));
     const last = Math.max(0, ...src.map(f => fs.statSync(path.join(dir, f)).mtimeMs / 1000));
     add(files.length > 0 && !dirty && fs.statSync(files[0]).mtimeMs / 1000 >= last, `正式版檔案 ${ver || '？'}（${code || '？'}）`, !files.length ? `還沒打包：node tools/launch.js ${name} build` : dirty ? '還有沒提交的檔' : `打包後又改過程式：改版號再 node tools/launch.js ${name} build`);
-    bad = files.length ? require('./bundle-check.js').check(files[0]) : ['打包後才看得到']; add(!bad.length, '壓縮混淆', bad.join('；')); // 每款的標準，上傳時也會擋
+    bad = files.length ? require('./bundle-check.js').check(files[0]) : ['打包後才看得到']; add(!bad.length, '成品：簽章金鑰、壓縮混淆', bad.join('；')); // 每款的標準，上傳時也會擋
     // 開源套件：單款現掃；總表和離線看上次的紀錄（同時跑太多 Gradle 會卡），套件設定改過或超過 7 天要重掃
     const memo = path.join(__dirname, '../.run/deps', `${name}.json`), depsCmd = `python3 -I tools/deps-check.py ${name}`; let scan = '';
     if (!flag || build) { const r = run('python3', ['-I', path.join(__dirname, 'deps-check.py'), name]); if (!r.ok && !fs.existsSync(memo)) scan = r.out.slice(-200); }

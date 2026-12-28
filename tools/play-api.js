@@ -50,7 +50,7 @@ const main = async () => {
   const [cmd, pkg, ...more] = process.argv.slice(2), go = more.includes('--go'), args = more.filter(x => x !== '--go'), [aab, notes] = args;
   const want = { status: 0, access: 0, listing: 0, upload: 2, promote: 1 }[cmd];
   if (want === undefined || args.length !== want || !/^dev\.leilab\.[a-z0-9]+$/.test(pkg || '') || (cmd === 'promote' && !/^[1-9]\d*$/.test(aab))) die('用法：node tools/play-api.js status <套件名>｜access <套件名>｜listing <套件名> [--go]｜upload <套件名> <aab> <說明檔> [--go]｜promote <套件名> <versionCode> [--go]');
-  if (cmd === 'upload') { const bad = require('./bundle-check.js').check(aab); if (bad.length) die('不合上架標準（要壓縮混淆），沒有上傳：\n  ' + bad.join('\n  ')); }
+  if (cmd === 'upload') { const bad = require('./bundle-check.js').check(aab); if (bad.length) die('不合上架標準（簽章金鑰、壓縮混淆），沒有上傳：\n  ' + bad.join('\n  ')); }
   if (cmd === 'upload') { const dir = folder(pkg); if (!dir) die(`games/ 裡找不到 ${pkg}`); const r = require('child_process').spawnSync('python3', ['-I', path.join(__dirname, 'deps-check.py'), dir], { encoding: 'utf8' }); if (r.status !== 0) die('開源套件檢查沒過，沒有上傳：\n' + (r.stdout || '') + (r.stderr || '')); }
   const token = await login(), base = `/androidpublisher/v3/applications/${pkg}/edits`;
   const edit0 = `/${pkg}/edits`;

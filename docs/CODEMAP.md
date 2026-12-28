@@ -174,7 +174,7 @@
 - tools/app-site.js｜147｜開發人員網站 https://apps.leilab.dev ：首頁與每款 App 的隱私權政策都由這支產生，不要手改 games/leilab-apps 裡…｜render, policy, load, files, build, check
 - tools/bgm-loopcut.py｜37｜背景音樂循環段：找節拍對齊、接縫最像的一段（至少 55 秒），切出來並在接縫做 40ms 交叉淡化；由 tools/make-bgm.sh 呼叫｜feat
 - tools/bump.js｜23｜升一款遊戲的版號：index.html 所有 ?v=、main.js 的 BUILD、version.json 一起改
-- tools/bundle-check.js｜38｜上架標準：正式版一定要壓縮混淆，而且帶著對照檔（使用者 2026-12-27）。看成品 aab，不看設定檔怎麼寫｜renamed, judge, check
+- tools/bundle-check.js｜54｜上架標準：正式版一定要壓縮混淆，而且帶著對照檔（使用者 2026-12-27）。看成品 aab，不看設定檔怎麼寫｜renamed, judge, signer, certs, check
 - tools/cannon-levels.js｜15｜玩具砲台關卡檢查：三種機器人（追最划算的門／一直射中間／對著壞門）各打一次，印結果、秒數、剩彈、人數高峰（調關卡用）｜run
 - tools/check-bgm.js｜28｜實測背景音樂：用假網址把 repo 當網站（file:// 不放音樂），點一下後 bgm 要解碼完成並循環
 - tools/check-doodle-menu.js｜42｜塗鴉守衛隊蓋塔選單檢查（使用者 12-15：「手機觸控點建築…常常輕觸一下就按到選單，很難控制」）

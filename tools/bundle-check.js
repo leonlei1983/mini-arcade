@@ -25,14 +25,30 @@ function judge(names, read) {
   if (maps.length) bad.push(`對照檔不能放進 App：${maps[0]}`);
   return bad;
 }
+// 簽章：看成品真的是哪一把簽的，不看設定檔怎麼寫（使用者 2026-12-28：「有沒有地方會檢查或阻擋?」）
+// 憑證指紋是公開資訊（每個 App 檔裡都看得到），不是密碼。遊戲 games/game-*、工具 games/app-*
+const CERT = { game: '6D:21:28:E3:68:1E:B6:3B:B3:63:0C:68:AC:C7:C1:FA:CB:B0:C2:47:BC:5B:D3:A4:CB:D3:14:37:35:5D:4E:60', app: '48:4E:CC:C4:F5:C5:5B:CC:02:77:3A:CE:06:26:6C:E4:E0:DB:49:B4:C6:FF:0E:41:66:6F:A9:E4:20:C0:93:30' };
+const NAME = { game: '遊戲共用（白血球）', app: '工具共用（候鳥鐘）' };
+function signer(file, certs) {
+  const kind = (/\/games\/(game|app)-[^/]+\//.exec(file) || [])[1]; if (!kind) return ['看不出是遊戲還是工具，不能確認簽章：檔案要在 games/game-* 或 games/app-* 裡'];
+  if (!certs.length) return ['沒有簽章，或簽章壞了'];
+  const wrong = [...new Set(certs)].filter(c => c !== CERT[kind]); if (!wrong.length) return [];
+  const who = Object.keys(CERT).find(k => CERT[k] === wrong[0]);
+  return [`簽錯金鑰：要用${NAME[kind]}那把，現在是${who ? NAME[who] + '那把' : `不認得的（${wrong[0].slice(0, 23)}…）`}`];
+}
+function certs(aab) {
+  const bin = require('path').join(require('os').homedir(), 'Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home/bin/'), run = (c, a) => spawnSync(bin + c, a, { encoding: 'utf8', maxBuffer: 1 << 28, env: { ...process.env, LC_ALL: 'C' } });
+  if (!/jar verified/.test(run('jarsigner', ['-J-Duser.language=en', '-verify', aab]).stdout || '')) return [];
+  return [...(run('keytool', ['-J-Duser.language=en', '-printcert', '-jarfile', aab]).stdout || '').matchAll(/SHA256: ([0-9A-F:]{95})/g)].map(m => m[1]);
+}
 function check(aab) {
   const zip = (...a) => { const r = spawnSync('unzip', a, { maxBuffer: 1 << 29 }); if (r.status !== 0) throw new Error(`打不開 ${aab}`); return r.stdout.toString('utf8'); };
-  return judge(zip('-Z1', aab).split('\n').filter(Boolean), n => zip('-p', aab, n));
+  return [...signer(require('path').resolve(aab), certs(aab)), ...judge(zip('-Z1', aab).split('\n').filter(Boolean), n => zip('-p', aab, n))];
 }
-module.exports = { judge, check, MAP };
+module.exports = { judge, check, MAP, signer, CERT };
 if (require.main === module) {
   let bad; try { bad = process.argv[2] ? check(process.argv[2]) : ['用法：node tools/bundle-check.js <aab>']; } catch (e) { bad = [e.message]; }
   for (const b of bad) console.error('❌ ' + b);
-  if (!bad.length) console.log('✅ 有壓縮混淆，對照檔在裡面');
+  if (!bad.length) console.log('✅ 簽章金鑰正確；有壓縮混淆，對照檔在裡面');
   process.exit(bad.length ? 1 : 0);
 }
