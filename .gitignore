@@ -21,3 +21,6 @@ docs/previews/*.png
 *.flac
 # 等使用者刪的東西（只搬不刪）
 _to-delete/
+# 守門 hook：本機設定與命中紀錄（規則本身在 .claude/guard/rules.json，要進 git）
+.claude/settings.local.json
+.claude/guard/hits.jsonl

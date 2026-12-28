@@ -3,11 +3,15 @@
 由 `codemap`（lei-tools skill）產生，勿手改；commit 時 pre-commit 自動重產（手動：`codemap.py <repo>`）。
 索引只說「哪個檔管什麼」，改之前仍要讀該檔。格式：`repo 內路徑｜行數｜檔頭說明｜頂層名稱`（依目錄分節；grep 一行即可複製路徑）。
 
-## 程式檔（137 檔）
+## 程式檔（138 檔）
 
 ### （根目錄）
 
 - games.js｜124｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
+
+### `.claude/guard/`
+
+- .claude/guard/guard.py｜26｜lei-tools:guard 轉發檔（install.py 產生，勿手改）：程式在 lei-tools 一份，這裡只指過去；規則在同目錄 rules.jso…｜newest_cache
 
 ### `ant-march/`
 

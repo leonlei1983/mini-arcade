@@ -1,0 +1,46 @@
+{
+ "_doc": "專案守門規則（lei-tools:guard）。通用規則在 lei-tools skills/guard/rules/base.json（pkill、git stash、git add -A、secrets 進 git、worktree remove、tailscale reset）。這裡只放本專案特有的規則（bash／brief，每條要 source＋examples）；關通用規則用 disable［{id, why}］；補專案提示用 hints{通用規則 id: 一句話}。改完跑 python3 .claude/guard/guard.py selftest。",
+ "disable": [],
+ "hints": {},
+ "bash": [
+  {
+   "id": "no-rm",
+   "deny": "(?m)(?:(?:^|[;&|({`!]|-c\\s+['\\\"])\\s*|(?:^|[\\s;&|({`])(?:then|do|else|sudo|command|exec|nohup|time|nice|env|xargs|-exec|-execdir|-ok)\\s+(?:-\\S+\\s+(?:\\d+\\s+)?|\\w+=\\S*\\s+)*)(?:\\w+=\\S*\\s+)*\\\\?(?:/(?:usr/)?bin/)?(?:rm|unlink)(?=\\s|$)|(?:^|[;&|({`])\\s*find\\b[^;|\\n]*\\s-delete\\b",
+   "msg": "不准 rm／unlink／find -delete（單檔、-f、暫存檔都一樣）：用 mv -n 搬到 _to-delete/<專案>/（寫完整路徑），再列給使用者，由使用者決定刪不刪。使用者同意要刪時，請使用者自己用「! 指令」執行。",
+   "source": "使用者 2026-12-17「你一直給我 rm -f 指令, 我有點怕誤刪」；2026-12-28「\"rm -f\" 要小心不要亂使用, 或者詢問我, 也可以先搬移到一個目錄, 再問我能不能做」，11:44「ok 加入」",
+   "requires": [],
+   "examples": {
+    "deny": [
+     "rm -f /dev/null 2>/dev/null; node a.js",
+     "rm a.txt",
+     "cd x && rm -rf y",
+     "for f in *; do rm $f; done",
+     "find . -name '*.log' -exec rm {} +",
+     "ls | xargs -0 rm -f",
+     "find . -name x -delete",
+     "/bin/rm a",
+     "\\rm a",
+     "bash -c 'rm a'",
+     "nice -n 19 rm a",
+     "A=1 rm a",
+     "echo hi\nrm b",
+     "cd x && find . -type f -delete"
+    ],
+    "allow": [
+     "mv -n a _to-delete/x/",
+     "git rm --cached a",
+     "docker run --rm x",
+     "node a.js --rm",
+     "adb -s emulator-5580 shell rm /sdcard/t.txt",
+     "echo 不要用 rm 指令",
+     "grep -rn rm tools",
+     "git commit -F - <<'EOF'\nrm 不能用\nEOF",
+     "npm run rm-old",
+     "ls .cache/rm",
+     "pm note T-1 \"擋 rm／unlink／find -delete\""
+    ]
+   }
+  }
+ ],
+ "brief": []
+}
