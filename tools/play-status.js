@@ -13,6 +13,7 @@ if (require.main === module) (async () => {
     const g = ['app/build.gradle.kts', 'android/app/build.gradle'].map(f => path.join(root, n, f)).find(f => fs.existsSync(f)), t = g ? fs.readFileSync(g, 'utf8') : '';
     const id = (t.match(/applicationId\s*=?\s*"([^"]+)"/) || [])[1], ver = (t.match(/versionName\s*=?\s*"([^"]+)"/) || [])[1];
     if (!id) return console.log(`－ ${n}：還沒包成 App`);
-    const v = await shown(id); console.log(v === null ? `⏳ ${n}：還沒公開` : v === ver ? `✅ ${n}：${v} 已公開` : `🔄 ${n}：商店上是 ${v}，本機是 ${ver}`);
+    const v = await shown(id); if (v !== null && require('./pace.js').opened(path.join(root, n))) console.log(`🎉 ${n}：第一次公開，日期記到 store/published.json（要 commit）；當天做 AdMob 連商店、網站、App 清單`);
+    console.log(v === null ? `⏳ ${n}：還沒公開` : v === ver ? `✅ ${n}：${v} 已公開` : `🔄 ${n}：商店上是 ${v}，本機是 ${ver}`);
   }));
 })().then(() => process.exit(0), e => { console.error('❌ 查不到：' + e.message); process.exit(1); });

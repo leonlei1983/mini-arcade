@@ -3,11 +3,11 @@
 由 `codemap`（lei-tools skill）產生，勿手改；commit 時 pre-commit 自動重產（手動：`codemap.py <repo>`）。
 索引只說「哪個檔管什麼」，改之前仍要讀該檔。格式：`repo 內路徑｜行數｜檔頭說明｜頂層名稱`（依目錄分節；grep 一行即可複製路徑）。
 
-## 程式檔（138 檔）
+## 程式檔（154 檔）
 
 ### （根目錄）
 
-- games.js｜124｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
+- games.js｜133｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
 
 ### `.claude/guard/`
 
@@ -69,6 +69,27 @@
 - doodle-guard/js/main.js｜237｜塗鴉守衛隊：畫面切換（標題、選關、遊戲、結算）、點空位蓋塔／點塔升級賣掉、出兵鈕、加速、存檔、主迴圈
 - doodle-guard/js/render.js｜197｜塗鴉守衛隊：畫面（筆記本紙底圖、鉛筆畫的路、空位、塔、墨漬蟲、子彈、噴濺、飄字、泡泡、小餅乾表情）
 - doodle-guard/js/sim.js｜282｜塗鴉守衛隊：純邏輯（node 可測）。墨漬蟲沿著鉛筆畫的路爬向小餅乾；在空位蓋塔（鉛筆、墨水瓶、膠水），
+
+### `fish-tank/`
+
+- fish-tank/style.css｜22｜小小水族箱：畫面版型（整片都是水，只有上緣幾顆玻璃按鈕、一句提示、暫停）
+
+### `fish-tank/js/`
+
+- fish-tank/js/audio.js｜22｜小小水族箱：輕柔的水聲（WebAudio 即時合成；聲音核心、防爆音在 shared/sound.js），沒有背景音樂
+- fish-tank/js/bits.js｜23｜小小水族箱：小東西（飄著的浮粒、氣泡、飼料），全部用點畫
+- fish-tank/js/env.js｜117｜小小水族箱：不會動的景（沙地、青苔圓石、金繕陶罐）、水面底面、遠處水色
+- fish-tank/js/field.js｜34｜小小水族箱：手指推水（純邏輯，node 可測）。wave＝水紋（波動方程，畫面用來扭曲），flow＝水流位移（彈簧，水草與浮粒用來被推開）
+- fish-tank/js/fishdraw.js｜149｜小小水族箱：魚的畫法（脊椎彎曲、鱗片反光、花紋、半透明鰭、會看人的眼睛）
+- fish-tank/js/fishmesh.js｜80｜小小水族箱：三種魚的外形（身體剖面曲線、嘴、鰭的輪廓），產生網格。單位＝身長；s 從嘴 0 到尾柄 1，up 向上，side 向側面
+- fish-tank/js/gl.js｜57｜小小水族箱：WebGL2 小工具（編譯、網格、貼圖、畫布外緩衝），不管畫什麼
+- fish-tank/js/glsl.js｜49｜小小水族箱：所有 shader 共用的片段（每格參數、水色與霧、光紋、雜訊、水面波形）
+- fish-tank/js/layout.js｜51｜小小水族箱：魚缸尺寸、沙地高低、石頭、陶罐、水草的擺放（純邏輯，node 可測；畫面與魚的行為共用同一份）
+- fish-tank/js/main.js｜67｜小小水族箱：手指操作、按鈕、設定存檔、主迴圈（分頁隱藏或暫停就停止畫；畫不動自動降畫質）
+- fish-tank/js/plants.js｜58｜小小水族箱：水草（長帶草、紅銅寬葉、羽葉、前景短草）。一片葉子一個實例，隨水流擺、被手指推開，逆光會透亮
+- fish-tank/js/post.js｜53｜小小水族箱：光紋貼圖（水面把光折射到缸底）、光束、柔光、水紋扭曲與最後調色
+- fish-tank/js/render.js｜50｜小小水族箱：把每一層依序畫出來、日夜的光、自動降畫質。只讀局面，不改規則
+- fish-tank/js/sim.js｜169｜小小水族箱：魚的行為、飼料、氣泡、手勢判斷（純邏輯，node 可測；固定每步 1/60 秒，同種子結果相同）
 
 ### `honk-parking/`
 
@@ -190,7 +211,7 @@
 - tools/games.js｜53｜上架遊戲總覽：games/ 底下每個 game-*、app-* repo 的狀態。
 - tools/launch.js｜148｜上架走到哪、下一步誰做：每次都從檔案、線上網站、Google Play 現況算出來，不靠記憶｜listing, images, wordy, table
 - tools/make-bgm.sh｜37｜把素材工廠交來的一首 FLAC 做成遊戲 BGM：交付登記（aimm deliver，帶 usage 標記）→ 照節拍切循環段 → 壓到 -28 LUFS 轉…
-- tools/pace.js｜19｜正式版不要更新太密：距離上次推到正式版不到 14 天就擋（play-api.js promote 會看）｜early, record
+- tools/pace.js｜24｜正式版不要更新太密：距離上次推到正式版不到 14 天就擋（play-api.js promote 會看）｜early, record, opened
 - tools/parking-levels.js｜25｜叭叭停車場關卡檢查：每關的車數、要分幾波、一開始能直接開走幾台、亂點平均撞幾次｜randomBumps
 - tools/pin-levels.js｜52｜除錯用：看拔插銷救援的關卡（純 node、不開伺服器）｜png, draw
 - tools/play-ant-march.js｜59｜螞蟻大遠征瀏覽器實測：手機尺寸，用真的按住拖曳。第 1 關照最佳走法拖過去要贏三星；第 3 關一直不動（走右邊）要輸；
@@ -198,13 +219,14 @@
 - tools/play-cat-guard.js｜76｜黑貓保衛戰瀏覽器實測：手機尺寸 390x844、觸控。用真的滑鼠拖曳畫出第 1 關解法，等過關，檢查存檔、主控台錯誤；再畫一關岩漿關截圖。｜drawSolution
 - tools/play-chalk-home.js｜60｜粉筆放學路瀏覽器實測：手機尺寸，用真的手指拖曳畫線。第 1 關一次過三星；第 4 關先畫直線相撞、再只重畫一條過關（兩星）；
 - tools/play-doodle-guard.js｜72｜塗鴉守衛隊瀏覽器實測：手機尺寸、用真的點擊。第 1 關點空位蓋鉛筆塔、按出兵、升級，加速打完要三星；
+- tools/play-fish-tank.js｜34｜小小水族箱瀏覽器實測：真的用觸控撒飼料、劃水、停住、切日夜、暫停、靜音、轉向，三種尺寸 console 0 錯誤，量每格時間
 - tools/play-honk-parking.js｜45｜叭叭停車場瀏覽器實測：手機尺寸，用真的點擊（點車子所在的格子）過第 1 關三星、第 8 關故意撞一次與叫醒睡車、存檔、fps
 - tools/play-jelly-shop.js｜92｜果凍點心舖瀏覽器實測：手機 390x844。真的用手指拖曳搖桿走一段，再用機器人快轉幾分鐘，截圖、檢查存檔與主控台錯誤。
 - tools/play-last-pass.js｜25｜一夫當關瀏覽器實測：手機尺寸，真的用指標按住拖曳打完一局（贏），再不動一局（輸），換三個陣營、暫停、存檔、每秒幾格
 - tools/play-paper-tower.js｜67｜紙塔大胃王瀏覽器實測：手機尺寸開遊戲，真的用指標拖主角玩第 1 關、第 4 關照最佳順序三星、拖到大敵人會輸、存檔、fps
 - tools/play-pin-rescue.js｜47｜拔插銷救援瀏覽器實測：手機尺寸開遊戲、真的點插銷玩第 1 關到過關、看第 3 關水碰岩漿、失敗畫面、存檔。
 - tools/play-runner.js｜71｜公路小隊瀏覽器實測：手機尺寸 390x844、觸控，自動玩完第 1 關，檢查角色圖、存檔、主控台錯誤。
-- tools/play-status.js｜18｜商店上實際看得到哪一版：node tools/play-status.js 看 games/ 每個 App 的 Google Play 公開頁（套件名讀各款的…
+- tools/play-status.js｜19｜商店上實際看得到哪一版：node tools/play-status.js 看 games/ 每個 App 的 Google Play 公開頁（套件名讀各款的…
 - tools/play-three-doors.js｜61｜古宅三扇門瀏覽器實測：手機尺寸開遊戲，真的點門：第 1 關選對、第 1 關選錯（火）、第 7 關連過兩道門、第 9 關熄燈門牌、第 10 關限時到、每種門後的…
 - tools/play-toy-cannon.js｜54｜玩具砲台大進擊瀏覽器實測：手機尺寸，真的用指標按住拖曳（追最划算的門）打第 1、第 8 關，鬆手停火、紅兵攻到砲台會輸、存檔、fps
 - tools/product-status.js｜36｜把每款 App 的現況寫給 hub「產品」頁：node tools/product-status.js [--check] （--check 只檢查格式不寫入）｜product
@@ -212,7 +234,7 @@
 - tools/route-levels.js｜49｜粉筆放學路關卡檢查：每關的 sol 能不能過、全部畫直線會怎樣（應該要失敗）｜runSubset, candidates, solve
 - tools/serve-games.py｜69｜上架前遊戲的試玩伺服器：只聽 127.0.0.1，手機經 Tailscale 連。｜games, Handler, title, Server
 - tools/serve-games.sh｜15｜上架前遊戲試玩網址。用法：tools/serve-games.sh start | stop | status
-- tools/shoot-covers.js｜159｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
+- tools/shoot-covers.js｜164｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
 - tools/store-page.js｜55｜商店頁（名稱、說明、圖、聯絡方式）：本機 docs/store-listing.md、store/out 跟 Google Play 後台差在哪；play-a…｜local, diff, apply, formsLeft
 - tools/tested.js｜22｜這一版該測的都測完了沒：沒測完不能推到正式版（launch.js 與 play-api.js promote 都會看）｜left, check
 - tools/tower-levels.js｜9｜紙塔大胃王關卡檢查：每關能不能贏、最高戰力、最佳順序、貪心玩法拿幾星（調關卡用）

@@ -23,6 +23,7 @@ for f in /Users/leon.lei/workspace/mini-arcade/tests/*.test.js; do node "$f" || 
 | `doodle-guard/js/` | 塗鴉守衛隊：`sim.js` 路徑、蓋塔／升級／賣、出兵與波次、子彈與護甲、機器人（純邏輯，node 可測）、`levels.js` 12 關、`draw.js` 筆記本塗鴉風的塔、墨漬蟲、小餅乾、`render.js` 畫面、`audio.js` 音效、`main.js` 畫面切換、蓋塔選單與存檔 |
 | `ant-march/js/` | 螞蟻大遠征：`sim.js` 隊伍前進、算數門、紅螞蟻相減、籬笆、終點大軍、機器人（最佳／貪心／直走，純邏輯，node 可測）、`levels.js` 15 關（含 par）、`draw.js` 野餐風螞蟻、隊長、將軍、蛋糕城、`render.js` 捲動畫面、`audio.js` 音效、`main.js` 畫面切換、左右拖與存檔 |
 | `honk-parking/js/` | 叭叭停車場：`sim.js` 格子停車場、誰擋誰、用種子產生保證可解的關卡（純邏輯，node 可測，含機器人）、`levels.js` 15 關、`draw.js` 車頭燈眼睛的小車與管理員阿伯、`render.js` 開走／撞到動畫、`audio.js` 音效、`main.js` 畫面切換、點車與存檔 |
+| `fish-tank/js/` | 小小水族箱：`sim.js` 魚的個性、吃飼料、躲藏（純邏輯，node 可測）、`layout.js` 造景擺位、`field.js` 水流與漣漪、`fishmesh.js`／`fishdraw.js` 魚的曲面與花紋、`env.js`、`plants.js`、`bits.js` 水面、沙石、水草、氣泡、`gl.js`、`glsl.js`、`post.js`、`render.js` 原生 WebGL2 畫面、`audio.js` 音效、`main.js` 操作與自動降畫質 |
 | `last-pass/js/` | 一夫當關：`sim.js` 規則與機器人（純邏輯，node 可測）、`themes.js` 三個陣營設定表、`models.js` 士兵與大王的 3D 模型（基本形狀拼）、`scene.js` 峽谷與道具、`render.js` 人海與特效、`audio.js` 音效與戰鼓、`main.js` 介面與操作 |
 | `toy-cannon/js/` | 玩具砲台大進擊：`sim.js` 小兵、倍增門、紅兵互撞、城堡血量（純邏輯，node 可測，含機器人）、`levels.js` 15 關、`draw.js` 玩具桌遊風小兵、國王、小隊長、`render.js` 畫面、`audio.js` 音效、`main.js` 畫面切換、按住拖曳與存檔 |
 | `three-doors/js/` | 古宅三扇門：`sim.js` 選門規則、限時、門牌真假推理（純邏輯，node 可測）、`levels.js` 20 關、`draw.js` 月夜古宅漫畫風角色與怪物、`render.js` 門與線索、開門後的下場動畫、`audio.js` 音效、`main.js` 畫面切換、點門與存檔 |
@@ -45,6 +46,7 @@ for f in /Users/leon.lei/workspace/mini-arcade/tests/*.test.js; do node "$f" || 
 | `chalk-home` | 粉筆放學路（畫線帶小朋友回同色的家，同時出發不能相撞，躲水坑、車、狗，12 關，一次成功三星） | 第一版可以玩 |
 | `doodle-guard` | 塗鴉守衛隊（塔防：鉛筆塔、墨水瓶、膠水塔擋墨漬蟲偷吃餅乾，12 關，一口都沒被咬三星） | 第一版可以玩 |
 | `last-pass` | 一夫當關（3D 人海守隘口：左救人、右破門、中擋敵，三個陣營，一局約 95 秒） | demo，等使用者評 |
+| `fish-tank` | 小小水族箱（側面看的一缸水：餵魚、劃水、手指引魚、日夜；養成還沒做） | 畫面試作，等使用者評 |
 | `ant-march` | 螞蟻大遠征（人數門跑酷：左右二選一算數門、撞紅螞蟻相減、籬笆分路、終點大軍，15 關，剩越多星越多） | 第一版可以玩 |
 | `honk-parking` | 叭叭停車場（點車往車頭方向開出去，排出不會撞的順序，15 關，撞幾次決定星數） | 第一版可以玩 |
 | `toy-cannon` | 玩具砲台大進擊（按住拖曳發射小兵，穿過倍增門推倒城堡，15 關，砲台剩幾顆心就幾星） | 第一版可以玩 |

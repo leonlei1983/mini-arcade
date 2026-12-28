@@ -139,6 +139,11 @@ const SHOTS = {
       await page.waitForTimeout(250);
     },
   },
+  // 小小水族箱：三種魚都看得到的一刻（?t= 先跑幾秒，&seed 固定）
+  'fish-tank': {
+    clipY: 372, query: '?t=0&hq=1',
+    async go(page) { await page.waitForFunction(() => window.__tank && window.__tank.S, null, { timeout: 15000 }); await page.waitForTimeout(400); },
+  },
 };
 
 (async () => {
@@ -148,7 +153,7 @@ const SHOTS = {
     if (want.length && !want.includes(slug)) continue;
     const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
     const page = await ctx.newPage();
-    await page.goto('file://' + path.join(ROOT, slug, 'index.html'));
+    await page.goto('file://' + path.join(ROOT, slug, 'index.html') + (s.query || ''));
     await s.go(page);
     const out = path.join(ROOT, slug, 'cover.jpg');
     await page.screenshot({ path: out, type: 'jpeg', quality: 80, clip: { x: 0, y: s.clipY, width: W, height: Math.round(W * 0.62) } });

@@ -121,4 +121,13 @@ window.ARCADE_GAMES = [
     status: 'play',
     cover: 'last-pass/cover.jpg?v=1',
   },
+  {
+    slug: 'fish-tank',
+    title: '小小水族箱',
+    desc: '把臉湊近玻璃看一缸水：點水面撒飼料，魚會游過來張嘴吃；手指停在水裡，好奇的會靠過來、膽小的躲進水草；劃一下，水就跟著動。',
+    tags: ['療癒', '養成試作', '3D'],
+    color: '#2a9bb5',
+    status: 'play',
+    cover: 'fish-tank/cover.jpg?v=1',
+  },
 ];
