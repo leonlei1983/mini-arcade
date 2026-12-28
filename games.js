@@ -130,4 +130,13 @@ window.ARCADE_GAMES = [
     status: 'play',
     cover: 'fish-tank/cover.jpg?v=1',
   },
+  {
+    slug: 'window-garden',
+    title: '窗邊一盆',
+    desc: '在窗台種下一顆種子，按住澆水、撥撥葉子、拉開窗簾讓陽光照進來，一分多鐘就從發芽長到開花。每顆種子長出來都不一樣。',
+    tags: ['療癒', '養成試作', '3D'],
+    color: '#6f9e54',
+    status: 'play',
+    cover: 'window-garden/cover.jpg?v=1',
+  },
 ];

@@ -144,6 +144,11 @@ const SHOTS = {
     clipY: 372, query: '?t=0&hq=1',
     async go(page) { await page.waitForFunction(() => window.__tank && window.__tank.S, null, { timeout: 15000 }); await page.waitForTimeout(400); },
   },
+  // 窗邊一盆：標題畫面那株開好的花
+  'window-garden': {
+    clipY: 120,
+    async go(page) { await page.waitForFunction(() => window.__garden && window.__garden.pose, null, { timeout: 15000 }); await page.addStyleTag({ content: '#title,#hud{visibility:hidden!important}' }); await page.waitForTimeout(900); },
+  },
 };
 
 (async () => {

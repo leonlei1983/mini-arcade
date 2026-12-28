@@ -3,11 +3,11 @@
 由 `codemap`（lei-tools skill）產生，勿手改；commit 時 pre-commit 自動重產（手動：`codemap.py <repo>`）。
 索引只說「哪個檔管什麼」，改之前仍要讀該檔。格式：`repo 內路徑｜行數｜檔頭說明｜頂層名稱`（依目錄分節；grep 一行即可複製路徑）。
 
-## 程式檔（154 檔）
+## 程式檔（171 檔）
 
 ### （根目錄）
 
-- games.js｜133｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
+- games.js｜142｜大廳遊戲清單：新增一款遊戲 = 在這裡加一筆 + 建一個子資料夾。｜ARCADE_GAMES
 
 ### `.claude/guard/`
 
@@ -229,12 +229,13 @@
 - tools/play-status.js｜19｜商店上實際看得到哪一版：node tools/play-status.js 看 games/ 每個 App 的 Google Play 公開頁（套件名讀各款的…
 - tools/play-three-doors.js｜61｜古宅三扇門瀏覽器實測：手機尺寸開遊戲，真的點門：第 1 關選對、第 1 關選錯（火）、第 7 關連過兩道門、第 9 關熄燈門牌、第 10 關限時到、每種門後的…
 - tools/play-toy-cannon.js｜54｜玩具砲台大進擊瀏覽器實測：手機尺寸，真的用指標按住拖曳（追最划算的門）打第 1、第 8 關，鬆手停火、紅兵攻到砲台會輸、存檔、fps
+- tools/play-window-garden.js｜36｜窗邊一盆瀏覽器實測：真的用觸控種一顆、按住澆水、滑葉子、拖太陽、拉窗簾、換時段、暫停、開花、再種，並量每格時間
 - tools/product-status.js｜36｜把每款 App 的現況寫給 hub「產品」頁：node tools/product-status.js [--check] （--check 只檢查格式不寫入）｜product
 - tools/quiet.sh｜11｜吃 CPU 的指令（測試、量難度、建置、模擬器測試）一律用這支跑：全機一次只跑一支、優先權最低、每支最多 3 個程序
 - tools/route-levels.js｜49｜粉筆放學路關卡檢查：每關的 sol 能不能過、全部畫直線會怎樣（應該要失敗）｜runSubset, candidates, solve
 - tools/serve-games.py｜69｜上架前遊戲的試玩伺服器：只聽 127.0.0.1，手機經 Tailscale 連。｜games, Handler, title, Server
 - tools/serve-games.sh｜15｜上架前遊戲試玩網址。用法：tools/serve-games.sh start | stop | status
-- tools/shoot-covers.js｜164｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
+- tools/shoot-covers.js｜169｜大廳封面截圖：每款遊戲開一個代表性的遊戲畫面，截一塊存成 <slug>/cover.jpg（大廳卡片用）。
 - tools/store-page.js｜55｜商店頁（名稱、說明、圖、聯絡方式）：本機 docs/store-listing.md、store/out 跟 Google Play 後台差在哪；play-a…｜local, diff, apply, formsLeft
 - tools/tested.js｜22｜這一版該測的都測完了沒：沒測完不能推到正式版（launch.js 與 play-api.js promote 都會看）｜left, check
 - tools/tower-levels.js｜9｜紙塔大胃王關卡檢查：每關能不能贏、最高戰力、最佳順序、貪心玩法拿幾星（調關卡用）
@@ -251,6 +252,28 @@
 - toy-cannon/js/main.js｜150｜玩具砲台大進擊：畫面切換（標題、選關、遊戲、結算）、按住拖曳瞄準發射、存檔、主迴圈
 - toy-cannon/js/render.js｜120｜玩具砲台大進擊：畫面（棋盤底圖、小兵先畫成小圖、門、積木城堡與國王、砲台與小隊長、碰撞小煙、城堡倒塌）
 - toy-cannon/js/sim.js｜121｜玩具砲台大進擊：遊戲邏輯（純邏輯，瀏覽器與 node 測試共用）：砲台射小兵、穿過倍增門變多、跟紅兵互撞、推倒城堡
+
+### `window-garden/`
+
+- window-garden/style.css｜46｜窗邊一盆：畫面版型（直排標題、右上時段鈕、左上暫停、下方一句提示、暫停卡）
+
+### `window-garden/js/`
+
+- window-garden/js/audio.js｜36｜窗邊一盆：輕柔音效（WebAudio 即時合成；聲音核心、防爆音在 shared/sound.js）
+- window-garden/js/gl.js｜53｜窗邊一盆：WebGL2 小工具（程式、網格、畫布、矩陣）。不懂遊戲，只管跟顯示卡講話
+- window-garden/js/grow.js｜39｜窗邊一盆：養成規則（純邏輯，node 可測）。水、光 → 長多快、垂不垂、往哪邊彎。植物不會死，缺水只會垂下來、停止生長
+- window-garden/js/input.js｜25｜窗邊一盆：手勢。按下去先看按在哪：太陽 → 拖光；窗簾 → 拉窗簾；其他地方：滑動＝撥葉子、停住不動＝澆水（澆水時手指可以帶著壺走）
+- window-garden/js/main.js｜103｜窗邊一盆：流程（標題 → 種下 → 長大 → 開花 → 再種）、手勢接到植物與光、提示字、主迴圈、掉幀自動降畫質
+- window-garden/js/mats-plant.js｜78｜窗邊一盆：植物的材質 shader：葉與花瓣（逆光透光、葉脈、邊緣）、莖、顆粒（土粒、花藥、種子）、水珠
+- window-garden/js/mats-room.js｜104｜窗邊一盆：場景的材質 shader：窗外散景、窗簾、木窗台、陶盆與底盤的釉、土、澆水壺、光塵、水流
+- window-garden/js/plant.js｜132｜窗邊一盆：植物的基因與長相（純邏輯，node 可測）。種子碼 → 基因；基因＋生長進度 g → 莖的曲線、每片葉子花瓣的姿勢
+- window-garden/js/post.js｜30｜窗邊一盆：後製：光束、柔光暈（bloom）、調色、暗角、細顆粒
+- window-garden/js/quality.js｜20｜窗邊一盆：掉幀自動降畫質的判斷（純邏輯，node 可測）。餵每格毫秒，回傳要不要換級數
+- window-garden/js/render.js｜89｜窗邊一盆：畫面總管：鏡頭、陰影、各層順序、自動降畫質。只讀局面，不改規則
+- window-garden/js/shaders.js｜87｜窗邊一盆：共用 shader 片段（雜訊、陽光與窗簾、軟陰影、環境光、彎曲薄片公式）與開場一次烘好的貼圖（葉脈、花瓣、木紋、雜訊）
+- window-garden/js/shapes.js｜40｜窗邊一盆：網格形狀（手拉坯盆、底盤、土面、窗台、澆水壺、管子、球、薄片格）。只產生頂點，不管材質
+- window-garden/js/sky.js｜14｜窗邊一盆：白天／黃昏／夜晚的光與窗外顏色表（線性色）。切換時整張表慢慢混過去
+- window-garden/js/water.js｜113｜窗邊一盆：水。澆水壺跟著手指、水絲往下落（打到葉子就斷在葉子上）、葉上水珠會變大滑落、滴到窗台留下濕印、開花時的花粉光點
 
 ## 缺檔頭說明（3）
 

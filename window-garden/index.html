@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#5d7a3c">
+<title>窗邊一盆 · mini-arcade</title>
+<link rel="stylesheet" href="style.css?v=1">
+<script src="../shared/update.js?v=1" data-slug="window-garden" data-v="1"></script>
+</head>
+<body>
+<div id="game">
+  <canvas id="view" aria-label="窗台上的一盆植物"></canvas>
+
+  <div id="hud" class="hidden">
+    <button id="btnMenu" class="round" aria-label="暫停"><svg viewBox="0 0 24 24"><path d="M9 6v12M15 6v12"/></svg></button>
+    <button id="btnSky" class="round" data-p="0" aria-label="換時段">
+      <svg viewBox="0 0 24 24" class="p0"><circle cx="12" cy="12" r="4"/><path d="M12 3v2.500M12 18.500V21M3 12h2.500M18.500 12H21M5.600 5.600l1.800 1.800M16.600 16.600l1.800 1.800M18.400 5.600l-1.800 1.800M7.400 16.600l-1.800 1.800"/></svg>
+      <svg viewBox="0 0 24 24" class="p1"><path d="M7 16a5 5 0 0 1 10 0M3 16h18M7 20h10M12 5v3M5.200 9.200l1.700 1.700M18.800 9.200l-1.700 1.700"/></svg>
+      <svg viewBox="0 0 24 24" class="p2"><path d="M19 14.500A8 8 0 0 1 9.500 5a7.500 7.500 0 1 0 9.500 9.500z"/></svg>
+    </button>
+    <div id="again" class="hidden"><button id="btnAgain" class="btn main">再種一顆</button></div>
+  </div>
+  <div id="tip" role="status"></div>
+
+  <div id="title">
+    <h1>窗邊一盆</h1>
+    <div class="foot">
+      <a class="btn" href="../">回大廳</a><button class="btn main" id="btnPlay">種下一顆種子</button><button class="btn mute">聲音：開</button>
+    </div>
+  </div>
+
+  <div id="menu" class="sheet hidden" role="dialog" aria-label="暫停">
+    <div class="card"><button class="btn main" id="btnGo">繼續</button><button class="btn" id="btnRe">再種一顆</button><button class="btn mute">聲音：開</button><a class="btn" href="../">回大廳</a></div>
+  </div>
+  <div id="nogl" class="sheet solid hidden">
+    <div class="card"><p id="noglText">這個瀏覽器開不了立體畫面。更新系統，或換一個瀏覽器再試試。</p><button class="btn main" id="btnReload">再試一次</button><a class="btn" href="../">回大廳</a></div>
+  </div>
+</div>
+<script src="../shared/save.js?v=1"></script>
+<script src="../shared/sound.js?v=1"></script>
+<script src="js/plant.js?v=1"></script>
+<script src="js/grow.js?v=1"></script>
+<script src="js/gl.js?v=1"></script>
+<script src="js/shapes.js?v=1"></script>
+<script src="js/shaders.js?v=1"></script>
+<script src="js/mats-plant.js?v=1"></script>
+<script src="js/mats-room.js?v=1"></script>
+<script src="js/post.js?v=1"></script>
+<script src="js/sky.js?v=1"></script>
+<script src="js/render.js?v=1"></script>
+<script src="js/water.js?v=1"></script>
+<script src="js/input.js?v=1"></script>
+<script src="js/audio.js?v=1"></script>
+<script src="js/quality.js?v=1"></script>
+<script src="js/main.js?v=1"></script>
+</body>
+</html>

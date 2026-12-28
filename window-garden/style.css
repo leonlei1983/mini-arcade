@@ -1,0 +1,46 @@
+/* 窗邊一盆：畫面版型（直排標題、右上時段鈕、左上暫停、下方一句提示、暫停卡） */
+:root { --ink: #26331d; --paper: rgba(252, 248, 236, .84); --leaf: #3f6b2c; --serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif; --sat: env(safe-area-inset-top, 0px); --sab: env(safe-area-inset-bottom, 0px); --sal: env(safe-area-inset-left, 0px); --sar: env(safe-area-inset-right, 0px); }
+* { box-sizing: border-box; margin: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; background: #1f2917; color: var(--ink); font-family: "Noto Sans TC", "PingFang TC", system-ui, sans-serif; overflow: hidden; overscroll-behavior: none; }
+#game { position: fixed; inset: 0; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+#view { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.hidden { display: none !important; }
+button, a { font-family: inherit; color: inherit; text-decoration: none; touch-action: manipulation; }
+
+.round { position: absolute; top: calc(12px + var(--sat)); width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--paper); display: grid; place-items: center; padding: 0; }
+.round svg { width: 26px; height: 26px; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+#btnMenu { left: calc(14px + var(--sal)); }
+#btnSky { right: calc(14px + var(--sar)); }
+#btnSky svg { display: none; }
+#btnSky[data-p="0"] .p0, #btnSky[data-p="1"] .p1, #btnSky[data-p="2"] .p2 { display: block; }
+
+#tip { position: absolute; left: 50%; bottom: calc(60px + var(--sab)); transform: translate(-50%, 6px); padding: 10px 20px; border-radius: 22px; background: var(--paper); font: 600 17px/1.4 var(--serif); white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .6s, transform .6s; }
+#tip.on { opacity: 1; transform: translate(-50%, 0); }
+
+#title { position: absolute; inset: 0; pointer-events: none; }
+#title h1 { position: absolute; left: calc(22px + var(--sal)); top: calc(34px + var(--sat)); writing-mode: vertical-rl; font: 700 50px/1 var(--serif); letter-spacing: .1em; text-shadow: 0 0 18px rgba(255, 252, 235, .9), 0 0 4px rgba(255, 252, 235, .7); }
+.foot { position: absolute; left: 0; right: 0; bottom: calc(60px + var(--sab)); display: flex; align-items: center; justify-content: center; gap: 8px; padding: 0 12px; }
+.foot .btn:not(.main) { padding: 0 13px; font-size: 15px; white-space: nowrap; }
+.foot .btn.main { padding: 0 22px; white-space: nowrap; }
+.foot .btn, #again .btn { pointer-events: auto; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px; border: 0; border-radius: 23px; background: var(--paper); font-size: 16px; }
+.btn.main { min-height: 56px; padding: 0 34px; border-radius: 28px; background: var(--leaf); color: #fdfaee; font: 700 19px/1 var(--serif); letter-spacing: .06em; }
+.btn:active, .round:active { transform: scale(.97); }
+.btn:focus-visible, .round:focus-visible { outline: 3px solid #f3c34a; outline-offset: 2px; }
+#again { position: absolute; left: 0; right: 0; bottom: calc(58px + var(--sab)); display: flex; justify-content: center; pointer-events: none; animation: rise .9s ease-out; }
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+
+.sheet { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(24, 32, 18, .42); padding: 20px; }
+.sheet.solid { background: #dfe6cb; }
+.card { display: flex; flex-direction: column; gap: 12px; width: min(300px, 100%); }
+.card p { font: 600 18px/1.7 var(--serif); margin-bottom: 8px; }
+
+@media (min-aspect-ratio: 1/1) { #title h1 { color: #fdf8e6; text-shadow: 0 1px 10px rgba(24, 38, 16, .75), 0 0 3px rgba(24, 38, 16, .5); } }
+@media (max-height: 480px) {
+  #title h1 { font-size: 38px; top: 16px; }
+  .foot { bottom: calc(54px + var(--sab)); }
+  .btn.main { min-height: 48px; }
+  #tip, #again { bottom: calc(54px + var(--sab)); }
+  .card { flex-flow: row wrap; width: auto; justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) { #tip { transition: none; } #again { animation: none; } }
