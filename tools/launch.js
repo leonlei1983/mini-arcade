@@ -29,7 +29,9 @@ function images(dir) {
 }
 // 免廣告、完整版只說「買一次就好，不用再付」，不承諾永久（使用者 2026-12-28：「把「永久」改成「買一次」」「請在流程上修改文字, 就是免廣告的描述」）；同一行有買賣或廣告的字才算，遊戲裡的永久強化不管
 const forever = text => text.split('\n').map(t => t.trim()).filter(t => /永久|永遠|終身|終生|一輩子|forever|lifetime|permanent/i.test(t) && /買|購|付費|完整版|廣告|purchase|\bbuy|\bads?\b|full version/i.test(t));
-module.exports = { listing, images, forever };
+// 授權清單裡沒規定要寫的：不是開源的 SDK、版本號
+function wordy(list) { return list.flatMap(e => /不是開源/.test(e.license) ? [e.title] : (e.libs || []).some(l => /[ :]\d+\.\d/.test(l)) ? [`${e.title} 的版本號`] : []); }
+module.exports = { listing, images, forever, wordy };
 if (require.main !== module) return;
 
 // 總表：每款各開一個查詢，同時最多 6 個
@@ -85,16 +87,19 @@ async function table() {
     const last2 = JSON.parse(read(memo) || 'null'), sets = ['app/build.gradle.kts', 'core/build.gradle.kts', 'package-lock.json', 'android/app/build.gradle', 'android/gradle.properties'].map(f => path.join(dir, f)).filter(f => fs.existsSync(f));
     const why = !last2 ? scan || `還沒掃過：${depsCmd}` : Date.now() / 1000 - last2.at > 7 * 86400 || sets.some(f => fs.statSync(f).mtimeMs / 1000 > last2.at) ? `要重掃：${depsCmd}` : last2.bad.join('\n       ');
     add(!why, '開源套件安全（木馬、漏洞、指紋、版本寫死、授權）', why); // 上傳時也會擋
+    // 打包時只列有規定要附的、不寫版本號（使用者 2026-12-28：「除非有規定我們再寫就好」）；沒規定的例：Google SDK 本身
     // 寬鬆授權（Apache、MIT…）不用公開原始碼，但 App 裡要附授權聲明（使用者 2026-12-27：「使用開源套件要注意這個, 請寫到流程內」）
     const notice = run('git', ['-c', 'core.quotepath=off', 'ls-files', '--', 'app/src', 'web']).out.split('\n').some(f => /licen[sc]es?\/index\.json$/.test(f));
     add(notice, 'App 裡看得到開源授權', '加「開放原始碼授權」頁：照 app-files 的 tools/make_licenses.py 與 LicenseScreen，清單放 licenses/index.json');
   } else add(false, '包成 App', '還沒有 Android 專案');
   if (build) {
+    const lic = gradle && run('git', ['-c', 'core.quotepath=off', 'ls-files']).out.split('\n').find(f => /licen[sc]es?\/index\.json$/.test(f)), extra = lic ? wordy(JSON.parse(read(path.join(dir, lic)))) : [];
     const lack = steps.filter(([ok, what]) => !ok && /^(打包環境|開源套件安全|App 裡看得到開源授權|上傳金鑰|付費說明不寫)/.test(what)).map(([, what, how]) => `${what}：${how}`);
     if (fs.existsSync(path.join(dir, 'tools/store-images.sh'))) {   // 使用者 2026-12-27：「舊畫面能換就盡量換」→ 打包前用現在的畫面重做商店圖，有變就先停
       const r = run(QUIET, ['bash', 'tools/store-images.sh']), old = run('git', ['status', '--porcelain', '--', 'store/out']).out.trim();
       if (!r.ok) lack.push('商店圖做不出來：' + r.out.slice(-150)); else if (old) lack.push(`商店圖還是舊畫面，已經重做（${[...old.matchAll(/([\w-]+\.png)/g)].map(m => m[1]).join('、')}）：看過再提交，使用者同意後換到商店頁`);
     }
+    if (extra.length) lack.push(`授權頁多寫了沒規定要附的（照 game-jelly-shop 的 tools/make_licenses.py 改）：${extra.slice(0, 3).join('、')}`);
     if (!gradle) lack.push('還沒有 Android 專案'); if (dirty) lack.push('還有沒提交的檔');
     const now = pkg ? run('node', [path.join(__dirname, 'play-api.js'), 'status', pkg]) : { ok: false, out: '' }, used = [...now.out.matchAll(/versionCode ([\d、]+)/g)].flatMap(m => m[1].split('、').map(Number));
     if (!now.ok && !/Package not found/.test(now.out)) lack.push('查不到 Google Play 上的版本：' + now.out.split('\n').pop().slice(0, 100)); else if (used.some(c => c >= Number(code))) lack.push(`versionCode ${code} 已經傳過（Play 最新 ${Math.max(...used)}），要先改版號`);
