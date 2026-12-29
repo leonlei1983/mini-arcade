@@ -8,7 +8,7 @@
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const SITE = 'https://apps.leilab.dev', MAIL = 'leilab.dev@gmail.com';
 const games = process.env.APP_SITE_GAMES || path.join(__dirname, '../games'), out = path.join(games, 'leilab-apps');
-const HOME = path.join(__dirname, 'app-site'), STAT = ''; // STAT：Cloudflare 給這個網站的識別碼，會公開在網頁裡，不是密碼
+const HOME = path.join(__dirname, 'app-site'), STAT = '4cb2ed9bb337437aadf51b69f2f821c7'; // STAT：Cloudflare 給這個網站的識別碼，會公開在網頁裡，不是密碼
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const die = m => { throw new Error(m); };
 
@@ -108,7 +108,7 @@ ${tag ? `<p class="tag">${esc(tag)}</p>\n` : ''}<p class="desc">${esc(a.desc)}</
 <section class="about"><img src="/img/leilab.png" alt="LeiLab 的標誌：竹林裡戴斗笠、圍紅圍巾的旅人背影" width="150" height="150"><div><h2>一個人的工作室</h2><p>這裡的 App 都是自己想用、想玩才做的。不用註冊，打開就能用。</p></div></section>
 </main>
 <footer><div class="wrap"><span>用起來有問題，或想要什麼功能，寫信給我：<a href="mailto:${MAIL}">${MAIL}</a></span>${STAT && '<span>這個首頁用 Cloudflare 統計瀏覽次數。</span>'}</div></footer>
-${STAT && `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${STAT}"}'></script>\n`}</body></html>
+${STAT && `<script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${STAT}"}'></script>\n`}</body></html>
 `;
 function files(apps) {
   const f = { 'style.css': CSS }, shown = apps.filter(a => a.published);
