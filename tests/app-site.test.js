@@ -10,7 +10,13 @@ let f = T.files(T.load()), h = f['privacy/x/index.html'];
 assert.ok(h.includes('<li>見 <a href="https://policies.google.com/x">') && h.includes('<h2>1. 資料</h2>') && h.includes('Effective date'));
 assert.ok(!h.includes('內部註記') && !h.includes('/Users/'), '--- 以上的內部註記被公開了');
 assert.ok(!f['index.html'].includes('測試'), '還沒上架的不能出現在首頁');
-put({ ...site, published: true }, ok); assert.ok(T.files(T.load())['index.html'].includes('/privacy/x/'));
+put({ ...site, published: true }, ok); assert.throws(() => T.load(), /兩張 shots/);
+put({ ...site, published: true, shots: ['a.png', 'b.png'] }, ok); f = T.files(T.load()); assert.ok(f['index.html'].includes('/privacy/x/') && f['index.html'].includes('/img/x-2.jpg'));
+assert.ok(!f['privacy/x/index.html'].includes('cloudflareinsights'), '隱私權頁不放訪客統計');
+// policyRef：下一版政策的草稿不能先公開
+const git = (...a) => require('child_process').execFileSync('git', ['-C', d, '-c', 'user.name=t', '-c', 'user.email=t@example.invalid', ...a], { stdio: 'pipe' });
+git('init', '-q', '-b', 'main'); git('add', 'privacy-policy.md'); git('commit', '-q', '-m', 'x');
+put({ ...site, policyRef: 'main' }, ok.replace('- 見', '- 草稿')); assert.ok(!T.files(T.load())['privacy/x/index.html'].includes('草稿'));
 const bad = (s, p, re) => { put(s, p); assert.throws(() => T.files(T.load()), re); };
 bad({ ...site, approved: undefined }, ok, /缺 approved/);
 bad(site, ok.replace('- 見', '- **見**'), /不支援的寫法/);

@@ -3,7 +3,7 @@
 由 `codemap`（lei-tools skill）產生，勿手改；commit 時 pre-commit 自動重產（手動：`codemap.py <repo>`）。
 索引只說「哪個檔管什麼」，改之前仍要讀該檔。格式：`repo 內路徑｜行數｜檔頭說明｜頂層名稱`（依目錄分節；grep 一行即可複製路徑）。
 
-## 程式檔（171 檔）
+## 程式檔（172 檔）
 
 ### （根目錄）
 
@@ -196,7 +196,7 @@
 
 - tools/ant-levels.js｜17｜螞蟻大遠征平衡檢查：每關跑三種機器人，印出結果與剩幾隻
 - tools/app-list.js｜49｜「我的 App 清單」頁（使用者的 claude.ai 私人頁）：從 launch.js 的現況產生，內容不用手寫｜entry, page
-- tools/app-site.js｜147｜開發人員網站 https://apps.leilab.dev ：首頁與每款 App 的隱私權政策都由這支產生，不要手改 games/leilab-apps 裡…｜render, policy, load, files, build, check
+- tools/app-site.js｜166｜開發人員網站 https://apps.leilab.dev ：首頁與每款 App 的隱私權政策都由這支產生，不要手改 games/leilab-apps 裡…｜render, policy, load, files, build, check
 - tools/bgm-loopcut.py｜37｜背景音樂循環段：找節拍對齊、接縫最像的一段（至少 55 秒），切出來並在接縫做 40ms 交叉淡化；由 tools/make-bgm.sh 呼叫｜feat
 - tools/bump.js｜23｜升一款遊戲的版號：index.html 所有 ?v=、main.js 的 BUILD、version.json 一起改
 - tools/bundle-check.js｜54｜上架標準：正式版一定要壓縮混淆，而且帶著對照檔（使用者 2026-12-27）。看成品 aab，不看設定檔怎麼寫｜renamed, judge, signer, certs, check
@@ -240,6 +240,10 @@
 - tools/tested.js｜22｜這一版該測的都測完了沒：沒測完不能推到正式版（launch.js 與 play-api.js promote 都會看）｜left, check
 - tools/tower-levels.js｜9｜紙塔大胃王關卡檢查：每關能不能贏、最高戰力、最佳順序、貪心玩法拿幾星（調關卡用）
 
+### `tools/app-site/`
+
+- tools/app-site/home.css｜40｜（無說明）
+
 ### `toy-cannon/`
 
 - toy-cannon/style.css｜78｜玩具砲台大進擊：畫面版型（HUD、標題、選關、結算），玩具桌遊風：木頭色、圓角塑膠按鈕、粗邊
@@ -275,8 +279,9 @@
 - window-garden/js/sky.js｜14｜窗邊一盆：白天／黃昏／夜晚的光與窗外顏色表（線性色）。切換時整張表慢慢混過去
 - window-garden/js/water.js｜113｜窗邊一盆：水。澆水壺跟著手指、水絲往下落（打到葉子就斷在葉子上）、葉上水珠會變大滑落、滴到窗台留下濕印、開花時的花粉光點
 
-## 缺檔頭說明（3）
+## 缺檔頭說明（4）
 
 - cat-guard/style.css
 - jelly-shop/style.css
 - runner/style.css
+- tools/app-site/home.css

@@ -2,10 +2,13 @@
 // node tools/app-site.js build   讀每款 repo 的 docs/site.json＋docs/privacy-policy.md，寫進 games/leilab-apps（不會推，推用 games.js push）
 // node tools/app-site.js check   本機有沒有漏產生、線上內容是否一致、https；另外列出 Play 商店頁填的網址對不對
 // docs/site.json：{ slug, title, en, desc, package, icon（repo 內 png 路徑）, published（true 才出現在首頁）, approved（使用者同意公開政策的日期） }
+// 選填 shots：[兩張直式截圖路徑]，首頁用；policyRef：線上該放哪個 git 版本的政策（例 "main"，下一版在別的分支先改了政策時用）
+// 首頁的樣式與圖放 tools/app-site/；訪客統計是 Cloudflare Web Analytics，只放首頁，看數字到 Cloudflare 後台
 // docs/privacy-policy.md：第一條「---」以上是內部註記，不會公開；以下公開。寫法只收 # ## - 和一般段落
 const fs = require('fs'), path = require('path'), { spawnSync } = require('child_process');
 const SITE = 'https://apps.leilab.dev', MAIL = 'leilab.dev@gmail.com';
 const games = process.env.APP_SITE_GAMES || path.join(__dirname, '../games'), out = path.join(games, 'leilab-apps');
+const HOME = path.join(__dirname, 'app-site'), STAT = ''; // STAT：Cloudflare 給這個網站的識別碼，會公開在網頁裡，不是密碼
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 const die = m => { throw new Error(m); };
 
@@ -58,8 +61,10 @@ function render(md, where) {
   flush(); return h;
 }
 
-function policy(file) {
-  const all = fs.readFileSync(file, 'utf8').split(/^---$/m).slice(1).map(s => s.trim()).filter(Boolean);
+function policy(file, ref) {
+  let raw;
+  if (ref) { const r = spawnSync('git', ['-C', path.dirname(file), 'show', `${ref}:./${path.basename(file)}`], { encoding: 'utf8' }); if (r.status !== 0) die(`${file} 讀不到 ${ref} 版本`); raw = r.stdout; } else raw = fs.readFileSync(file, 'utf8');
+  const all = raw.split(/^---$/m).slice(1).map(s => s.trim()).filter(Boolean);
   if (all.length !== 2) die(`${file}：第一條 --- 之後要剛好兩段（中文、英文），現在 ${all.length} 段`);
   const text = all.join('\n');
   for (const [re, why] of [[/\/Users\/|workspace|TODO|待補|pm note/i, '內部字樣'], [/docs\.google\.com\/document\/d\/(?!e\/)/, 'Google 文件的編輯連結']]) if (re.test(text)) die(`${file} 公開段落裡有${why}`);
@@ -74,7 +79,8 @@ function load() {
     const a = JSON.parse(fs.readFileSync(path.join(d, 'docs/site.json'), 'utf8'));
     for (const k of ['slug', 'title', 'en', 'desc', 'package', 'icon', 'approved']) if (!a[k]) die(`${n}/docs/site.json 缺 ${k}${k === 'approved' ? '（使用者看過並同意公開政策的日期，例 2026-12-24）' : ''}`);
     if (!/^[a-z0-9-]+$/.test(a.slug) || !/^dev\.leilab\.[a-z0-9]+$/.test(a.package) || !/^\d{4}-\d\d-\d\d$/.test(a.approved)) die(`${n}/docs/site.json 的 slug、package 或 approved 格式不對`);
-    return { ...a, dir: d, parts: policy(path.join(d, 'docs/privacy-policy.md')) };
+    if (a.published && (!Array.isArray(a.shots) || a.shots.length !== 2)) die(`${n}/docs/site.json 公開後要有兩張 shots（首頁截圖）`);
+    return { ...a, dir: d, parts: policy(path.join(d, 'docs/privacy-policy.md'), a.policyRef) };
   });
   if (!apps.length) die('沒有任何一款有 docs/site.json');
   if (new Set(apps.map(a => a.slug)).size !== apps.length) die('slug 重複');
@@ -82,21 +88,32 @@ function load() {
 }
 
 const play = a => `https://play.google.com/store/apps/details?id=${a.package}`;
+const LINE = '做自己每天會用的工具，和幾分鐘就能玩一局的遊戲。';
+const home = shown => `<!DOCTYPE html>
+<!-- 由 mini-arcade 的 tools/app-site.js 產生，不要手改 -->
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LeiLab｜手機小遊戲與工具</title>
+<meta name="description" content="${LINE}">
+<meta property="og:title" content="LeiLab"><meta property="og:description" content="${LINE}"><meta property="og:image" content="${SITE}/img/hero.jpg"><meta property="og:url" content="${SITE}/">
+<link rel="icon" href="/img/leilab.png">
+<link rel="stylesheet" href="/home.css">
+</head><body>
+<header><img src="/img/hero.jpg" alt="" width="1920" height="1080"><div class="wrap"><h1>LeiLab</h1><p>${LINE.replace('，', '，<br>')}</p></div></header>
+<main class="wrap">
+${shown.map(a => { const [name, tag] = a.title.split('：'); return `<section class="app"><div>
+<div class="name"><img src="/img/${a.slug}.png" alt="" width="76" height="76"><div><h2>${esc(name)}</h2><div class="en" lang="en">${esc(a.en)}</div></div></div>
+${tag ? `<p class="tag">${esc(tag)}</p>\n` : ''}<p class="desc">${esc(a.desc)}</p>
+<div class="act"><a class="go" href="${play(a)}">在 Google Play 下載</a><a class="more" href="/privacy/${a.slug}/">隱私權政策</a></div>
+</div><div class="shots">${[1, 2].map(i => `<img src="/img/${a.slug}-${i}.jpg" alt="${esc(name)}的畫面" width="420" height="747" loading="lazy">`).join('')}</div></section>`; }).join('\n')}
+<section class="about"><img src="/img/leilab.png" alt="LeiLab 的標誌：竹林裡戴斗笠、圍紅圍巾的旅人背影" width="150" height="150"><div><h2>一個人的工作室</h2><p>這裡的 App 都是自己想用、想玩才做的。不用註冊，打開就能用。</p></div></section>
+</main>
+<footer><div class="wrap"><span>用起來有問題，或想要什麼功能，寫信給我：<a href="mailto:${MAIL}">${MAIL}</a></span>${STAT && '<span>這個首頁用 Cloudflare 統計瀏覽次數。</span>'}</div></footer>
+${STAT && `<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "${STAT}"}'></script>\n`}</body></html>
+`;
 function files(apps) {
   const f = { 'style.css': CSS }, shown = apps.filter(a => a.published);
-  f['index.html'] = page('LeiLab｜手機小遊戲與工具', 'LeiLab 開發的 Android 小遊戲與工具。', shown[0] && `/img/${shown[0].slug}.png`, `<main>
-<h1>LeiLab</h1>
-<p>手機小遊戲與工具 · Android games and tools</p>
-${shown.map(a => `<article>
-<img src="/img/${a.slug}.png" alt="${esc(a.title)}的圖示" width="104" height="104">
-<div>
-<h2>${esc(a.title)}</h2>
-<div class="en" lang="en">${esc(a.en)}</div>
-<p>${esc(a.desc)}</p>
-<a class="go" href="${play(a)}">在 Google Play 下載</a><a class="more" href="/privacy/${a.slug}/">隱私權政策</a>
-</div>
-</article>`).join('\n')}
-</main>`);
+  f['home.css'] = fs.readFileSync(path.join(HOME, 'home.css'), 'utf8');
+  f['index.html'] = home(shown);
   for (const a of apps) f[`privacy/${a.slug}/index.html`] = page(a.parts[0].split('\n')[0].replace(/^# /, ''), `${a.title}的隱私權政策`, `/img/${a.slug}.png`, `<main>
 <a href="/">LeiLab</a>　<a href="#en" lang="en">English</a>
 <section>
@@ -112,6 +129,8 @@ function build(apps) {
   for (const [n, s] of Object.entries(files(apps))) { const p = path.join(out, n), old = fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null; if (old === s) continue; fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, s); console.log(`${old === null ? '新增' : '更新'} ${n}`); }
   fs.mkdirSync(path.join(out, 'img'), { recursive: true });
   for (const a of apps) { const p = path.join(out, 'img', a.slug + '.png'); if (fs.existsSync(p)) continue; const r = spawnSync('sips', ['-Z', '256', path.join(a.dir, a.icon), '--out', p]); if (r.status !== 0 || !fs.existsSync(p)) die(`${a.slug} 圖示轉不出來：${a.icon}`); console.log(`新增 img/${a.slug}.png（換圖示時先把舊的搬走再 build）`); }
+  for (const n of ['hero.jpg', 'leilab.png']) fs.copyFileSync(path.join(HOME, n), path.join(out, 'img', n));
+  for (const a of apps.filter(a => a.published)) a.shots.forEach((src, i) => { const p = path.join(out, 'img', `${a.slug}-${i + 1}.jpg`); if (fs.existsSync(p)) return; const r = spawnSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '84', '--resampleWidth', '420', path.join(a.dir, src), '--out', p]); if (r.status !== 0 || !fs.existsSync(p)) die(`${a.slug} 截圖轉不出來：${src}`); console.log(`新增 img/${a.slug}-${i + 1}.jpg（換截圖時先把舊的搬走再 build）`); });
   console.log(`✅ ${apps.length} 款。看過畫面後在 games/leilab-apps 提交，再 node tools/games.js push，約 1 分鐘後跑 check`);
 }
 
