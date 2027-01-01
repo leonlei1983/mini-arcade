@@ -38,7 +38,6 @@
 - 手機試玩：http://macmini:8941/ 列出所有 `game-*`（只走 Tailscale；`tools/serve-games.sh start`，重開機要重啟）。新遊戲放進 `games/` 就會出現，不用再開 port。
 - 派工：該遊戲有開著的 session 就用訊息交給它，**不要兩邊同時改同一個 repo**；沒有就派子代理進該資料夾，先讀那個 repo 的 CLAUDE.md。
 - **開發人員網站與隱私權政策統一管理**（使用者 2026-12-24）：`https://apps.leilab.dev`，公開 repo `games/leilab-apps/`，全部 App 共用一份 `app-ads.txt`。html 由 `node tools/app-site.js build` 產生，不要手改；`check` 看線上。內容來源在各款 repo 的 `docs/site.json` 與 `docs/privacy-policy.md`。做法看 skill `mini-arcade-ops`。
-- `games/site/`（`leonlei1983.github.io`）是舊網址，AdMob 驗證過、Play Console 換好前不要動（`MINI-ARCADE-T-78`）。
 - 進度一律記 pm，一款一個 Task；套件名 `dev.leilab.<slug 去連字號>`，上架後不能改。
 
 - **打包、上架只記一件事：跑 `node tools/launch.js <資料夾>`**（使用者 2026-12-27：「所以流程才需要有一個固定工具, 這樣你記憶只要記得一件事, 打包上架要跑流程工具」）。打包用 `… build`；不要直接叫各款的打包腳本。新發現要注意的事，加成它的一個檢查步驟，不要只寫成規則。

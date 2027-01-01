@@ -34,8 +34,8 @@ const testsOk = () => {
   if (fail.length) console.log('❌ mini-arcade：測試沒過，不推'); return !fail.length;
 };
 let bad = cmd === 'push' ? (testsOk() ? push('mini-arcade', path.join(__dirname, '..'), false) : 1) : 0;
-// 開發人員網站（公開，app-ads.txt 在這裡），不是遊戲，只跟著推：leilab-apps＝apps.leilab.dev；site＝舊網址 leonlei1983.github.io，換過去前兩份都留著
-for (const n of ['leilab-apps', 'site']) { const d = path.join(root, n); if (cmd === 'push' && fs.existsSync(path.join(d, '.git'))) bad += push(n, d, false); }
+// 開發人員網站（公開，app-ads.txt 在這裡），不是遊戲，只跟著推：leilab-apps＝apps.leilab.dev
+for (const n of ['leilab-apps']) { const d = path.join(root, n); if (cmd === 'push' && fs.existsSync(path.join(d, '.git'))) bad += push(n, d, false); }
 for (const n of all) {
   let d; try { d = fs.realpathSync(path.join(root, n)); } catch (_) { console.log(`❌ ${n}：捷徑指到不存在的資料夾`); bad++; continue; }
   if (path.resolve(git(d, 'rev-parse', '--show-toplevel')) !== d) { console.log(`❌ ${n}：不是獨立的 git repo`); bad++; continue; }
